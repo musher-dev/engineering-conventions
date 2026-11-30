@@ -9,8 +9,9 @@
 # required approvals instead.
 # .github/rulesets/main-branch.json pairs `required_approving_review_count: 0`
 # with `require_code_owner_review: true`, so a pull request that touches an
-# owned path waits for its owner and any other pull request merges on green
-# checks. GitHub waives the requirement on the owner's own pull requests.
+# owned path waits for the owning team and any other pull request merges on
+# green checks. The author's own approval never counts, so another member of
+# the team approves; an organization admin can bypass.
 #
 # What is owned, and why:
 #   /.github/          the gate itself: this file, the rulesets, the workflows
@@ -38,10 +39,11 @@
 #     pull request.
 #   - A root-anchored path must exist (COMM-10): after a rename, the old line
 #     protects nothing.
-#   - Individual @handles until GitHub teams (@musher-dev/<team>) exist.
+#   - Owners are teams, never individual @handles: the `owner` that
+#     .repo/repository.toml declares.
 
-/.github/                                @justinmerrell
-/.repo/                                  @justinmerrell
-/engineering-conventions/definitions/    @justinmerrell
-/.claude/hooks/                          @justinmerrell
-/.claude/settings.json                   @justinmerrell
+/.github/                                @musher-dev/engineering
+/.repo/                                  @musher-dev/engineering
+/engineering-conventions/definitions/    @musher-dev/engineering
+/.claude/hooks/                          @musher-dev/engineering
+/.claude/settings.json                   @musher-dev/engineering

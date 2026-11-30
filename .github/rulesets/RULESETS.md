@@ -25,10 +25,10 @@ review requirement.
 ## The review gate
 
 `main-branch.json` pairs `required_approving_review_count: 0` with
-`require_code_owner_review: true`. `.github/CODEOWNERS` is a single `*` line, so
-every PR is codeowned: a PR from anyone other than the owner waits for the
-owner's approval, and the owner's own PRs merge on green checks, because GitHub
-waives the code-owner requirement for the PR author.
+`require_code_owner_review: true`. `.github/CODEOWNERS` gives a few paths to
+`@musher-dev/engineering`: a PR that touches one waits for an approval from
+another member of that team, because the author's own never counts, and every
+other PR merges on green checks. An organization admin can bypass.
 `require_last_push_approval` MUST stay `false`: combined with zero approvals it
 makes a PR unmergeable.
 

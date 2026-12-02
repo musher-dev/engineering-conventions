@@ -1,0 +1,4 @@
+# Lower-case field names are valid (RFC 9309).
+user-agent: *
+allow: /
+sitemap: https://docs.example.com/sitemap.xml # the generated sitemap

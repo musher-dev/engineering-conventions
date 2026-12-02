@@ -3,5 +3,10 @@
     "id": "COPY-03",
     "path": ".config/prose/vale.ini",
     "severity": "warning"
+  },
+  {
+    "id": "SITE-01",
+    "path": ".repo/repository.toml",
+    "severity": "warning"
   }
 ]

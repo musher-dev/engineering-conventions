@@ -38,7 +38,7 @@
     [".config/mise/config.toml", "ADOPT-09", "warning", "nothing pins the conventions release this repository is checked against; add \"github:musher-dev/engineering-conventions\" = \"<release>\" under [tools] in .config/mise/config.toml, or conventions.version to .repo/conventions.toml", true]
   ],
   "adopt-10-unknown-family": [
-    [".repo/conventions.toml", "ADOPT-10", "warning", "[adoption] enforce names \"GH\", which is not a family this release defines; use one of \"ADOPT\", \"AGENT\", \"BRANCH\", \"COMM\", \"COMMIT\", \"CONF\", \"COPY\", \"DEC\", \"DEPS\", \"DEVC\", \"ENVS\", \"GHA\", \"HOOKS\", \"IFACE\", \"IMAGE\", \"OAS\", \"OUT\", \"REL\", \"REPO\", \"RETRY\", \"STATUS\", \"TASK\", \"TOFU\", \"TOOL\", \"TRUST\"", true]
+    [".repo/conventions.toml", "ADOPT-10", "warning", "[adoption] enforce names \"GH\", which is not a family this release defines; use one of \"ADOPT\", \"AGENT\", \"BRANCH\", \"COMM\", \"COMMIT\", \"CONF\", \"COPY\", \"DEC\", \"DEPS\", \"DEVC\", \"ENVS\", \"GHA\", \"HOOKS\", \"IFACE\", \"IMAGE\", \"OAS\", \"OUT\", \"REL\", \"REPO\", \"RETRY\", \"SITE\", \"STATUS\", \"TASK\", \"TOFU\", \"TOOL\", \"TRUST\"", true]
   ],
   "adopt-11-adoption-expired": [
     [".github/workflows/validate.yml", "GHA-07", "warning", "name \"CI\" should be \"Validate\": a workflow's name is its filename stem in Title Case", true],
@@ -295,17 +295,26 @@
     [".config/security/gitleaks.toml", "CONF-21", "warning", "the gitleaks configuration has an [extend] without useDefault = true, so the default rules are dropped; set useDefault = true and allowlist a finding beside its reason", true]
   ],
   "conf-21-passes-default-with-allowlist": [],
-  "copy-01-passes-website-with-vale-config": [],
+  "copy-01-passes-website-with-vale-config": [
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+  ],
   "copy-01-site-without-vale-config": [
-    [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true]
+    [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
+    [".repo/outputs.toml", "SITE-01", "warning", "site output \"docs-site\" does not say whether search engines may index it; add indexable = true or indexable = false", true]
   ],
   "copy-02-package-by-name": [
-    [".config/prose/vale.ini", "COPY-02", "warning", "Packages names MusherProse by name, which installs whatever release is latest when vale sync runs; use https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip", true]
+    [".config/prose/vale.ini", "COPY-02", "warning", "Packages names MusherProse by name, which installs whatever release is latest when vale sync runs; use https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip", true],
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
-  "copy-02-passes-pinned-urls": [],
-  "copy-03-passes-markdown-only": [],
+  "copy-02-passes-pinned-urls": [
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+  ],
+  "copy-03-passes-markdown-only": [
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+  ],
   "copy-03-unmapped-svelte": [
-    [".config/prose/vale.ini", "COPY-03", "warning", "[site/src/**/*.{md,svelte}] matches .svelte files, which Vale skips without a format; add svelte = html under [formats]", true]
+    [".config/prose/vale.ini", "COPY-03", "warning", "[site/src/**/*.{md,svelte}] matches .svelte files, which Vale skips without a format; add svelte = html under [formats]", true],
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "dec-01-directory-form": [
     ["docs/adrs/0002-loose.md", "DEC-01", "warning", "docs/adrs/0002-loose.md is a file in docs/adrs, whose records are directories; move it to docs/adrs/NNNN-slug/+page.md, or out of the decisions directory", true]
@@ -1127,7 +1136,8 @@
     [".repo/outputs.toml", "OUT-06", "warning", "output \"api-image\" names \"deploy.yml\", whose responsibility is neither publish nor release; name the workflow that publishes it", true]
   ],
   "out-06-passes-deploy-site": [
-    [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true]
+    [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
+    [".repo/outputs.toml", "SITE-01", "warning", "site output \"docs-site\" does not say whether search engines may index it; add indexable = true or indexable = false", true]
   ],
   "out-06-passes-release-workflow": [
     [".github/workflows/release.yml", "REL-02", "warning", "step \"release\" in job \"release\" runs release-please, but the repository has no release-please config; add .github/release-please/config.json and .github/release-please/manifest.json", true],
@@ -1139,7 +1149,8 @@
   ],
   "out-12-site-location": [
     [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
-    [".repo/outputs.toml", "OUT-12", "warning", "output \"docs-site\" is a site but its location \"docs.example.com\" is not an https:// origin; give the URL people and tools fetch it from", true]
+    [".repo/outputs.toml", "OUT-12", "warning", "output \"docs-site\" is a site but its location \"docs.example.com\" is not an https:// origin; give the URL people and tools fetch it from", true],
+    [".repo/outputs.toml", "SITE-01", "warning", "site output \"docs-site\" does not say whether search engines may index it; add indexable = true or indexable = false", true]
   ],
   "out-13-passes-metadata-labels": [
     [".github/workflows/publish.yml", "IMAGE-11", "warning", "job \"image\" pushes an image without scanning it first; before the push, run trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed on the built image (or aquasecurity/trivy-action with exit-code: 1), so a known vulnerability stops the publish", true],
@@ -1290,7 +1301,20 @@
     [".github/dependabot.yml", "REPO-22", "warning", "the github-actions update names the directory \"/.github/actions/setup\", which does not exist; correct it, or remove it", true]
   ],
   "repository-github-exempt": [
-    [".repo/repository.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true]
+    [".repo/repository.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
+    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is documentation but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+  ],
+  "site-01-passes-declared": [],
+  "site-01-site-output-undeclared": [
+    [".repo/outputs.toml", "SITE-01", "warning", "site output \"docs-site\" does not say whether search engines may index it; add indexable = true or indexable = false", true]
+  ],
+  "site-02-passes-sitemap-line": [],
+  "site-02-robots-without-sitemap": [
+    ["docs/static/robots.txt", "SITE-02", "warning", "site \"docs-site\" is indexable but this robots.txt names no sitemap; add a line such as Sitemap: https://docs.example.com/sitemap.xml", true]
+  ],
+  "site-05-passes-disallow-all": [],
+  "site-05-robots-allows-crawling": [
+    ["docs/static/robots.txt", "SITE-05", "warning", "site \"docs-site\" is not indexable but this robots.txt does not disallow every path; make it User-agent: * and Disallow: /", true]
   ],
   "status-06-match-exhaustiveness-off": [
     ["platform-api/pyproject.toml", "STATUS-06", "warning", "basedpyright sets reportMatchNotExhaustive to false, so a match over a state enum that misses a member passes the type check; remove the setting, or set it to error", true]

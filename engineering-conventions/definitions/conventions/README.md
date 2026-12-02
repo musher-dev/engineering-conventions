@@ -57,6 +57,7 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0045](source-code/derived-status.md) | Derived status | source-code | draft |
 | [EC-0046](source-code/bounded-retries.md) | Bounded retries and waits | source-code | draft |
 | [EC-0047](source-code/trust-boundaries.md) | Trust boundaries | source-code | draft |
+| [EC-0048](sites/search-indexing.md) | Search indexing | sites | draft |
 
 ## Requirements
 
@@ -384,6 +385,13 @@ ID is permanent: it is never renumbered or reused.
 | [RETRY-03](source-code/bounded-retries.md#retry-03) | Every wait has a deadline from measured latency that fits inside the deadline containing it | EC-0046 | proposed | warning | review |
 | [RETRY-04](source-code/bounded-retries.md#retry-04) | A client never retries sooner than Retry-After asks | EC-0046 | proposed | warning | review |
 | [RETRY-05](source-code/bounded-retries.md#retry-05) | An action that overrides a safety hold requires a fence proving the previous holder can no longer act | EC-0046 | proposed | warning | review |
+| [SITE-01](sites/search-indexing.md#site-01) | Each site a repository publishes declares whether search engines may index it | EC-0048 | proposed | warning | conftest |
+| [SITE-02](sites/search-indexing.md#site-02) | A committed robots.txt of an indexable site names the site's sitemap | EC-0048 | proposed | warning | conftest |
+| [SITE-03](sites/search-indexing.md#site-03) | An indexable site serves a robots.txt with a Sitemap line and a sitemap that lists each of its pages | EC-0048 | proposed | warning | review |
+| [SITE-04](sites/search-indexing.md#site-04) | Each page of an indexable site carries exactly one canonical link | EC-0048 | proposed | warning | review |
+| [SITE-05](sites/search-indexing.md#site-05) | A committed robots.txt of a site that is not indexable disallows every path | EC-0048 | proposed | warning | conftest |
+| [SITE-06](sites/search-indexing.md#site-06) | A site that is not indexable, and every API host, sends X-Robots-Tag noindex and serves a disallow-all robots.txt | EC-0048 | proposed | warning | review |
+| [SITE-07](sites/search-indexing.md#site-07) | A served page carries no internal identifier, such as a source file path | EC-0048 | proposed | warning | review |
 | [STATUS-01](source-code/derived-status.md#status-01) | One owning function derives each resource's status from current facts | EC-0045 | proposed | warning | review |
 | [STATUS-02](source-code/derived-status.md#status-02) | Derived status is not persisted as free-form text | EC-0045 | proposed | warning | review |
 | [STATUS-03](source-code/derived-status.md#status-03) | Status is reported as conditions, with Unknown when the facts are missing | EC-0045 | proposed | warning | review |
@@ -458,6 +466,7 @@ ID is permanent: it is never renumbered or reused.
 | OAS | OpenAPI documents | openapi |
 | COMMIT | Commit messages | commits |
 | COPY | Public copy | copy |
+| SITE | Search indexing | sites |
 | IMAGE | Container images | container-images |
 | BRANCH | Branch protection | branch-protection |
 | STATUS | Derived status | source-code |

@@ -35,6 +35,7 @@
   "include-v-in-tag": true,
   "pull-request-title-pattern": "chore(release): release${component} ${version}",
   "draft": true,
+  "always-update": true,
   "force-tag-creation": true,
   "changelog-sections": [
     { "type": "feat", "section": "Features", "hidden": false },

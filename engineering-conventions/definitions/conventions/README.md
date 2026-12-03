@@ -420,7 +420,7 @@ ID is permanent: it is never renumbered or reused.
 | [TASK-26](tasks/taskfile-style.md#task-26) | A tool that has a wrapper runs only in its wrapper | EC-0015 | proposed | warning | conftest |
 | [TASK-27](tasks/taskfile-style.md#task-27) | A flattened fragment's public tasks are named under its area | EC-0015 | proposed | warning | conftest |
 | [TASK-28](tasks/taskfile-style.md#task-28) | Every sources glob matches something the repository holds | EC-0015 | proposed | warning | conftest |
-| [TOFU-01](opentofu/state-keys.md#tofu-01) | An OpenTofu root's state key is tfstate/\<repository\>/\<root\>/terraform.tfstate | EC-0029 | proposed | warning | conftest |
+| [TOFU-01](opentofu/state-keys.md#tofu-01) | An OpenTofu root's state is kept under tfstate/\<repository\>/\<root\> | EC-0029 | proposed | warning | conftest |
 | [TOOL-01](toolchain/tool-pins.md#tool-01) | A repository has one mise configuration, at .config/mise/config.toml | EC-0017 | proposed | warning | conftest |
 | [TOOL-02](toolchain/tool-pins.md#tool-02) | Every tool in the mise configuration names its backend, except mise's core tools | EC-0017 | proposed | warning | conftest |
 | [TOOL-03](toolchain/tool-pins.md#tool-03) | Every tool in the mise configuration is pinned to one exact version | EC-0017 | proposed | warning | conftest |

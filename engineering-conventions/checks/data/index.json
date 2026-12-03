@@ -17522,7 +17522,7 @@
           "severity": "warning",
           "since": "0.6.5",
           "status": "proposed",
-          "title": "An OpenTofu root's state key is tfstate/<repository>/<root>/terraform.tfstate",
+          "title": "An OpenTofu root's state is kept under tfstate/<repository>/<root>",
           "waivable": true
         },
         "TOOL-01": {

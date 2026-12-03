@@ -1,0 +1,9 @@
+version: '3'
+
+# One root on the gcs backend, one prefix per environment; the backend names
+# the object <prefix>/default.tfstate itself.
+vars:
+  TOFU_DIR: .
+  TOFU_STATE_PREFIX: tfstate/platform-api/app/{{.ENV}}
+
+tasks: {}

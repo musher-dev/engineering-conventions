@@ -1,0 +1,9 @@
+version: '3'
+
+# A gcs prefix written as an s3 key: the backend would store
+# tfstate/platform-api/network/terraform.tfstate/default.tfstate.
+vars:
+  TOFU_DIR: .
+  TOFU_STATE_PREFIX: tfstate/platform-api/network/terraform.tfstate
+
+tasks: {}

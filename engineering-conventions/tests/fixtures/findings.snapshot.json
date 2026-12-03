@@ -1413,7 +1413,11 @@
     ["terraform/network/Taskfile.yml", "TOFU-01", "warning", "TOFU_STATE_KEY \"platform-api/network/terraform.tfstate\" is outside tfstate/, so retention rules and tools that scan tfstate/ miss it; name the state key tfstate/platform-api/network/terraform.tfstate, or tfstate/platform-api/network/<env>/terraform.tfstate for a root split by environment, and migrate a used key rather than edit it", true]
   ],
   "tofu-01-passes-env-segment": [],
+  "tofu-01-passes-gcs-prefix": [],
   "tofu-01-passes-root-directory": [],
+  "tofu-01-prefix-names-file": [
+    ["terraform/network/Taskfile.yml", "TOFU-01", "warning", "TOFU_STATE_PREFIX \"tfstate/platform-api/network/terraform.tfstate\" names a file, but a prefix names a directory and the backend adds /default.tfstate itself; name the state prefix tfstate/platform-api/network, or tfstate/platform-api/network/<env> for a root split by environment, and migrate a used prefix rather than edit it", true]
+  ],
   "tool-01-second-config": [
     ["mise.toml", "TOOL-01", "warning", "mise.toml is a mise configuration outside .config/mise/config.toml; move its settings and [tools] there and delete it, so one file pins every tool", true]
   ],

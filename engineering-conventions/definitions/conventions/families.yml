@@ -84,6 +84,10 @@ families:
     title: Public copy
     topic: copy
     owner: "@justinmerrell"
+  - prefix: SITE
+    title: Search indexing
+    topic: sites
+    owner: "@justinmerrell"
   - prefix: IMAGE
     title: Container images
     topic: container-images

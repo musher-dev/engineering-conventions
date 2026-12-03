@@ -82,7 +82,20 @@
         "definition": {
           "description": "Only in schema_version 1: a contract output's definition file. Declare an interface instead (EC-0030).",
           "$ref": "common.schema.json#/definitions/repoPath"
+        },
+        "indexable": {
+          "description": "Only on a site: true when search engines are meant to list its pages, false for a signed-in application, a preview or an internal tool. SITE-01 asks every site to say which (EC-0048).",
+          "type": "boolean"
         }
+      },
+      "if": {
+        "not": {
+          "properties": { "kind": { "const": "site" } },
+          "required": ["kind"]
+        }
+      },
+      "then": {
+        "not": { "required": ["indexable"] }
       }
     },
     "interface": {

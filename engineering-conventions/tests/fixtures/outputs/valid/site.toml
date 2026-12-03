@@ -1,0 +1,10 @@
+schema_version = 2
+
+[[outputs]]
+id = "docs-site"
+kind = "site"
+source = "docs/"
+publish_workflow = "deploy-docs.yml"
+location = "https://docs.example.com"
+docs = "docs/README.md"
+indexable = true

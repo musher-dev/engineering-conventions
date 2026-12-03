@@ -166,6 +166,7 @@ each output is one `[[outputs]]` table, and `outputs[]` below means a key in one
 | `outputs[].publish_workflow` | yes | The filename of the workflow under `.github/workflows/` that publishes it: a `publish` or `release` workflow, or for a site a `deploy` workflow (OUT-06). |
 | `outputs[].location` | yes | Where a consumer gets it: an image repository, a package name, a release URL, or a site's `https://` origin (OUT-12). |
 | `outputs[].docs` | yes | The document, with an optional `#anchor`, that says how to consume it (OUT-05, OUT-08). |
+| `outputs[].indexable` | on a site | Whether search engines are meant to list the site's pages (SITE-01, [EC-0048](../sites/search-indexing.md)). Only a `site` takes it. |
 | `interfaces` | no | The interfaces the outputs deliver, one `[[interfaces]]` table each ([EC-0030](../interfaces/interfaces-declaration.md)). |
 
 The authoritative shape is `checks/schemas/outputs.schema.json`, and OUT-02 checks the file against it.

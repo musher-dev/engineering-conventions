@@ -221,6 +221,9 @@ TEXTS="${TEXTS}|"'^([^/]+/){0,2}taskfiles/(tools/)?[^/]+\.Taskfile\.ya?ml$'
 # A Vale config where Vale finds one by itself; conftest's ini parser drops
 # the global keys Packages lives in, so the copy checks read its text (EC-0038).
 TEXTS="${TEXTS}|"'^(\.|_)?vale\.ini$'
+# A robots.txt anywhere, for the Sitemap and Disallow lines of the site whose
+# source holds it (EC-0048).
+TEXTS="${TEXTS}|"'(^|/)robots\.txt$'
 # The root README, for the currency badge of each pin (DEPS-15).
 TEXTS="${TEXTS}|"'^README\.md$'
 # A .gitignore, for whether it ignores a product's local .env (ENVS-27).

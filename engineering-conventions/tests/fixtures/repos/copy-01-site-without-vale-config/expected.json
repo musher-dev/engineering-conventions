@@ -3,5 +3,10 @@
     "id": "COPY-01",
     "path": ".repo/outputs.toml",
     "severity": "warning"
+  },
+  {
+    "id": "SITE-01",
+    "path": ".repo/outputs.toml",
+    "severity": "warning"
   }
 ]

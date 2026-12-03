@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.9](https://github.com/musher-dev/engineering-conventions/compare/v0.9.8...v0.9.9) (2026-12-03)
+
+
+### Features
+
+* **conventions:** accept a gcs state prefix in TOFU-01 ([#180](https://github.com/musher-dev/engineering-conventions/issues/180)) ([0781bd4](https://github.com/musher-dev/engineering-conventions/commit/0781bd4b24fc8415735e23f7bb11e1bdc156a8e5)), closes [#179](https://github.com/musher-dev/engineering-conventions/issues/179) [#178](https://github.com/musher-dev/engineering-conventions/issues/178)
+* **conventions:** check what each Dependabot directory holds (DEPS-18, DEPS-19) ([#157](https://github.com/musher-dev/engineering-conventions/issues/157)) ([5181802](https://github.com/musher-dev/engineering-conventions/commit/5181802e7ce03b2c57fc2ab6e8cf3b389b4529f7))
+* **conventions:** give each closed issue its own keyword (COMMIT-07) ([#165](https://github.com/musher-dev/engineering-conventions/issues/165)) ([bdf5973](https://github.com/musher-dev/engineering-conventions/commit/bdf597344c7cf0b5857910df79bb996e7354e218))
+* **conventions:** say whether each site may be indexed (SITE family) ([#176](https://github.com/musher-dev/engineering-conventions/issues/176)) ([36ccfef](https://github.com/musher-dev/engineering-conventions/commit/36ccfeff0a89049bc17a64091324f75d4a3721a1)), closes [#175](https://github.com/musher-dev/engineering-conventions/issues/175)
+
+
+### Bug Fixes
+
+* **conventions:** accept a reviewed list of kept names in REPO-08 ([#133](https://github.com/musher-dev/engineering-conventions/issues/133)) ([157a8a3](https://github.com/musher-dev/engineering-conventions/commit/157a8a37f04e703a12a2455e451f1abd97d8e4ff)), closes [#132](https://github.com/musher-dev/engineering-conventions/issues/132)
+* **release:** rebuild the release pull request after every merge ([#181](https://github.com/musher-dev/engineering-conventions/issues/181)) ([845d7d0](https://github.com/musher-dev/engineering-conventions/commit/845d7d0f1ce6d781e194315379366696c430dc15))
+
 ## [0.9.8](https://github.com/musher-dev/engineering-conventions/compare/v0.9.7...v0.9.8) (2026-11-25)
 
 

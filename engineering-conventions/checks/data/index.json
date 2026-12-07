@@ -15292,7 +15292,7 @@
           "severity": "warning",
           "since": "0.1.0",
           "status": "proposed",
-          "title": "An aggregate job runs even when a dependency fails, and needs every other job",
+          "title": "An aggregate job runs even when a dependency fails, and needs every job that does not run after it",
           "waivable": true
         },
         "GHA-15": {

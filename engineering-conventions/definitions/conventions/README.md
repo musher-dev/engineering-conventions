@@ -238,7 +238,7 @@ ID is permanent: it is never renumbered or reused.
 | [GHA-11](github-actions/jobs-and-steps.md#gha-11) | Every job declares a name, unique within its workflow | EC-0003 | proposed | warning | conftest |
 | [GHA-12](github-actions/jobs-and-steps.md#gha-12) | An entry-point job is named \<Subject\>[ / \<Check\>]; only a required-check job leads with its workflow's name | EC-0003 | proposed | warning | conftest |
 | [GHA-13](github-actions/jobs-and-steps.md#gha-13) | A job in a callable workflow has a bare name | EC-0003 | proposed | warning | conftest |
-| [GHA-14](github-actions/jobs-and-steps.md#gha-14) | An aggregate job runs even when a dependency fails, and needs every other job | EC-0003 | proposed | warning | conftest |
+| [GHA-14](github-actions/jobs-and-steps.md#gha-14) | An aggregate job runs even when a dependency fails, and needs every job that does not run after it | EC-0003 | proposed | warning | conftest |
 | [GHA-15](github-actions/jobs-and-steps.md#gha-15) | Every required status check is a context exactly one job emits | EC-0003 | proposed | warning | conftest |
 | [GHA-16](github-actions/jobs-and-steps.md#gha-16) | A multi-job workflow is required only through its aggregate | EC-0003 | proposed | warning | conftest |
 | [GHA-17](github-actions/jobs-and-steps.md#gha-17) | Every run step has a name | EC-0003 | proposed | warning | conftest |

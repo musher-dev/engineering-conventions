@@ -162,7 +162,8 @@ findings contains lib.finding("GHA-14", path, message) if {
 	some path, workflow in files.workflows
 	some [job_id, job] in contexts.aggregates(path, workflow)
 	needed := {need | some need in files.as_list(job.needs)}
-	missing := {other | some other, _ in files.jobs(workflow); other != job_id} - needed
+	others := {other | some other, _ in files.jobs(workflow); other != job_id}
+	missing := (others - needed) - contexts.runs_after(workflow, job_id)
 	count(missing) > 0
 	message := sprintf(
 		concat(" ", [

@@ -119,3 +119,14 @@ test_required_workflows if {
 test_aggregate_names if {
 	contexts.aggregate_names(".github/workflows/validate.yml", {"name": "CI"}) == {"CI / Required", "Validate / Required"}
 }
+
+test_runs_after_follows_needs_transitively if {
+	workflow := {"jobs": {
+		"lint": {},
+		"required": {"needs": ["lint"]},
+		"timing": {"needs": "required"},
+		"publish_timing": {"needs": ["timing", "lint"]},
+	}}
+	contexts.runs_after(workflow, "required") == {"timing", "publish_timing"}
+	contexts.runs_after(workflow, "publish_timing") == set()
+}

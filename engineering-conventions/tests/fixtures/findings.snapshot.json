@@ -741,6 +741,7 @@
   "gha-14-aggregate-job": [
     [".github/workflows/validate.yml", "GHA-14", "warning", "aggregate job \"required\" has no if: always() (or !cancelled()), so it is skipped when a job it needs fails and the required check never reports; add if: always() and fail on any result but success", true]
   ],
+  "gha-14-passes-report-after-aggregate": [],
   "gha-15-duplicate-context": [
     [".github/rulesets/main-branch.json", "GHA-15", "warning", "requires context \"Validate Pull Request / Title\", which 2 jobs emit (job \"title\" in .github/workflows/validate-pull-request.yml, job \"title_again\" in .github/workflows/validate-pull-request.yml), so the ruleset cannot tell them apart; give each job its own name", true],
     [".github/rulesets/main-branch.json", "GHA-16", "warning", "requires \"Validate Pull Request / Title\" from individual jobs of \".github/workflows/validate-pull-request.yml\"; a workflow is required only through its aggregate, so add an aggregate job named \"Validate Pull Request / Required\" that runs if: always() and needs every other job, and require that instead", true],

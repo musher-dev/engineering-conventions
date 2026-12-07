@@ -188,3 +188,14 @@ aggregates(path, workflow) := {[job_id, job] |
 	some job_id, job in files.jobs(workflow)
 	is_aggregate(path, workflow, job_id, job)
 }
+
+# The jobs that run after a job, such as a report on the aggregate's
+# verdict; the aggregate cannot need them, as needs: allows no cycle.
+runs_after(workflow, job_id) := graph.reachable(dependents(workflow), {job_id}) - {job_id}
+
+dependents(workflow) := {job_id: {other |
+	some other, job in files.jobs(workflow)
+	job_id in files.as_list(job.needs)
+} |
+	some job_id, _ in files.jobs(workflow)
+}

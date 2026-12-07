@@ -216,6 +216,21 @@ test_gha_14_recognises_aggregates_by_id_and_any_case if {
 	])}
 }
 
+test_gha_14_does_not_ask_for_jobs_that_run_after_the_aggregate if {
+	workflow := {"name": "Validate", "on": "push", "jobs": {
+		"lint": {"name": "Lint"},
+		"tests": {"name": "Tests"},
+		"required": {"name": "Validate / Required", "if": "always()", "needs": ["lint"]},
+		"timing": {"name": "Timing", "if": "always()", "needs": ["required"]},
+		"publish_timing": {"name": "Publish timing", "needs": "timing"},
+	}}
+	found := jobs_and_steps.findings with input as [wf("validate.yml", workflow)] with data.conventions.index as td.index
+	messages(found, "GHA-14") == {concat(" ", [
+		`aggregate job "required" does not need "tests"; list every other job under needs: so none can fail`,
+		"without failing the required check",
+	])}
+}
+
 test_gha_14_conforming_aggregate if {
 	docs := [wf("validate.yml", td.validate)]
 	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index

@@ -74,7 +74,7 @@ requirements:
       package: conventions.checks.github_actions.jobs_and_steps
     aliases: ["platform:CI-17"]
   - id: GHA-14
-    title: An aggregate job runs even when a dependency fails, and needs every other job
+    title: An aggregate job runs even when a dependency fails, and needs every job that does not run after it
     status: proposed
     severity: warning
     since: 0.1.0
@@ -445,12 +445,15 @@ Checked by: conftest · Severity: warning · Since: 0.1.0 · Formerly: platform 
 
 ### GHA-14
 
-**An aggregate job runs even when a dependency fails, and needs every other job.**
+**An aggregate job runs even when a dependency fails, and needs every job that does not run after it.**
 
 The aggregate is named `<Workflow> / Required`. It sets `if: always()` or `if: ${{ !cancelled() }}`, so it reports
 even after a job it needs has failed, and its `needs:` lists every other job in the workflow, so a job cannot be added
-without being judged. The check recognizes the aggregate by its name, compared case-insensitively, or by the job ID
-`required`, and verifies those two structural properties. Whether the aggregate classifies each result correctly (see
+without being judged. The one exception is a job that runs after the aggregate, because it `needs:` the aggregate
+directly or through other jobs, such as a report on the run that reads the verdict: the aggregate cannot need it, since
+GitHub rejects a cycle in `needs:`, and its result is not part of what the required check stands for. The check
+recognizes the aggregate by its name, compared case-insensitively, or by the job ID `required`, and verifies those two
+structural properties. Whether the aggregate classifies each result correctly (see
 [Aggregate semantics](#status-and-required-checks)) is a review matter.
 
 **Correct:**
@@ -475,6 +478,11 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success")' > /dev/null
+  timing:
+    name: Timing
+    if: always()
+    needs: [required]             # runs after the verdict, so required does not need it
+    # ...
 ```
 
 **Incorrect:**

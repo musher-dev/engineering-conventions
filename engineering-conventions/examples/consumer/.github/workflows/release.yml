@@ -101,7 +101,8 @@ jobs:
 
       # The tag release-please just created, not the branch head: the image is
       # built from exactly the commit the release names (OUT-09).
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
           persist-credentials: false

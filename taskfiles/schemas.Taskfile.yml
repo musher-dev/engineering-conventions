@@ -56,6 +56,10 @@ tasks:
           PATHSPEC: "'engineering-conventions/definitions/environment/grammar.yml'"
       - task: tool:check-jsonschema:files
         vars:
+          SCHEMA: step-verbs
+          PATHSPEC: "'engineering-conventions/definitions/github-actions/step-verbs.yml'"
+      - task: tool:check-jsonschema:files
+        vars:
           YQ_FLAGS: -p toml
           SCHEMA: conventions-declaration
           PATHSPEC: "'.repo/conventions.toml' 'engineering-conventions/examples/**/.repo/conventions.toml'"

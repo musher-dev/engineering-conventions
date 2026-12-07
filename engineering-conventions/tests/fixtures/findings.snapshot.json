@@ -741,6 +741,7 @@
   "gha-14-aggregate-job": [
     [".github/workflows/validate.yml", "GHA-14", "warning", "aggregate job \"required\" has no if: always() (or !cancelled()), so it is skipped when a job it needs fails and the required check never reports; add if: always() and fail on any result but success", true]
   ],
+  "gha-14-passes-report-after-aggregate": [],
   "gha-15-duplicate-context": [
     [".github/rulesets/main-branch.json", "GHA-15", "warning", "requires context \"Validate Pull Request / Title\", which 2 jobs emit (job \"title\" in .github/workflows/validate-pull-request.yml, job \"title_again\" in .github/workflows/validate-pull-request.yml), so the ruleset cannot tell them apart; give each job its own name", true],
     [".github/rulesets/main-branch.json", "GHA-16", "warning", "requires \"Validate Pull Request / Title\" from individual jobs of \".github/workflows/validate-pull-request.yml\"; a workflow is required only through its aggregate, so add an aggregate job named \"Validate Pull Request / Required\" that runs if: always() and needs every other job, and require that instead", true],
@@ -822,7 +823,7 @@
     [".github/workflows/validate.yml", "GHA-45", "warning", "step \"Lint the repository\" in job \"lint\" sets working-directory \"apps/api\", which is not a directory in the repository; name one that exists", true]
   ],
   "gha-46-force-push": [
-    [".github/workflows/validate.yml", "GHA-46", "warning", "step \"Update the generated branch\" in job \"lint\" force-pushes with \"--force\", which overwrites whatever the remote holds; use --force-with-lease=<branch>:<expected-sha> so the push fails if the branch moved", true]
+    [".github/workflows/validate.yml", "GHA-46", "warning", "step \"Push the generated branch\" in job \"lint\" force-pushes with \"--force\", which overwrites whatever the remote holds; use --force-with-lease=<branch>:<expected-sha> so the push fails if the branch moved", true]
   ],
   "gha-46-passes-advice-text": [],
   "gha-47-release-please-token": [
@@ -866,6 +867,14 @@
     [".github/workflows/validate.yml", "GHA-55", "warning", "step \"Check the repository against its conventions\" in job \"lint\" runs \"conventions check --fail-on warning\" after jdx/mise-action, which keeps its GitHub token to its own step, so what mise installs here goes to the GitHub API unauthenticated and fails once the runner's shared 60-call hourly limit is spent; set env: {MISE_GITHUB_TOKEN: ${{ github.token }}} on the step or the job", true]
   ],
   "gha-55-passes-token-and-order": [],
+  "gha-56-passes-named-uses-steps": [],
+  "gha-56-unnamed-uses-step": [
+    [".github/workflows/validate.yml", "GHA-56", "warning", "step 1 of job \"lint\" uses actions/checkout but has no name, so the run's steps list shows the action reference instead of what it did; add name: starting with a step verb, e.g. \"Check out the repository\"", true]
+  ],
+  "gha-57-passes-step-verbs": [],
+  "gha-57-step-without-a-verb": [
+    [".github/workflows/validate.yml", "GHA-57", "warning", "step 3 of job \"lint\" is named \"Run the linters\", but \"Run\" says nothing about what the step does, so no phase can be read from it; start the name with the verb for what it does, such as \"Test the shard under branch coverage\"", true]
+  ],
   "hooks-01-assert-installed": [
     [".config/lefthook.yml", "HOOKS-01", "warning", "assert_lefthook_installed is not true, so where the lefthook executable is missing the hooks skip without a word; set assert_lefthook_installed: true", true]
   ],
@@ -1205,7 +1214,7 @@
     [".github/rulesets/release-tags.json", "REL-13", "warning", "the tag ruleset protecting release tags lets a OrganizationAdmin bypass it; only the release App (actor_type \"Integration\") may create a release tag", true]
   ],
   "rel-15-second-release-workflow": [
-    [".github/workflows/release-notes.yml", "REL-15", "warning", "step \"Refresh the release pull request's notes\" in job \"notes\" runs release-please outside release.yml; run it only in .github/workflows/release.yml, so one workflow owns release pull requests, tags and releases", true]
+    [".github/workflows/release-notes.yml", "REL-15", "warning", "step \"Render the release pull request's notes\" in job \"notes\" runs release-please outside release.yml; run it only in .github/workflows/release.yml, so one workflow owns release pull requests, tags and releases", true]
   ],
   "rel-16-legacy-app-id": [
     [".github/workflows/release.yml", "REL-16", "warning", "step \"app_token\" in job \"release_please\" mints the release token with app-id rather than client-id; mint it from the release App with client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}, private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }} and a permission-* input for each permission the job needs", true],

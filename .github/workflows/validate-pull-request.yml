@@ -43,11 +43,13 @@ jobs:
     steps:
       # Full history so the change class can be read against the index.json
       # published at the pull request's base commit.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: github:crate-ci/committed aqua:mikefarah/yq aqua:go-task/task aqua:astral-sh/uv python
 

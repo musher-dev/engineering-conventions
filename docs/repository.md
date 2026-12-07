@@ -24,7 +24,8 @@ engineering-conventions/               repository level: acts on the product
     │   ├── terminology/               global.yml
     │   ├── profiles/                  convention profiles
     │   ├── copy/                      style.yml: the MusherCopy style and the adopted Vale packages
-    │   └── environment/               grammar.yml: the naming grammar of environment schemas
+    │   ├── environment/               grammar.yml: the naming grammar of environment schemas
+    │   └── github-actions/            step-verbs.yml: the verbs a step's name starts with, and their phases
     ├── checks/                        CHECKED: rego/, schemas/, data/ (index.json generated), vale/ (generated)
     ├── examples/                      SHOWN: a worked, conforming consumer
     ├── bin/conventions                TOOLING: the launcher a consumer runs (mise puts bin/ on PATH)

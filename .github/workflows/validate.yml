@@ -46,7 +46,8 @@ jobs:
       # A JSON array of job IDs; `[]` when the step is off or proves nothing.
       passed_jobs: ${{ steps.markers.outputs.passed_jobs || '[]' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # The pull request's base commit must be in the clone to diff against.
           fetch-depth: 0
@@ -96,10 +97,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: >-
             aqua:go-task/task node npm:markdownlint-cli2 aqua:astral-sh/uv python
@@ -118,13 +121,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # The scan covers history, not just the tip: a secret removed in a
           # later commit is still published.
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:go-task/task aqua:gitleaks/gitleaks
       - name: Scan the history for secrets
@@ -138,15 +143,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:go-task/task aqua:jqlang/jq
       # The pull request's head commit, which GitHub has for a fork's pull
       # request too; on a push or merge-group run, the commit under test.
-      - name: Ask GitHub whether every CODEOWNERS owner resolves
+      - name: Check every CODEOWNERS owner resolves on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           # The CLI runs jq through `mise exec`, and mise-action keeps its
@@ -160,10 +167,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           # shellcheck is here because actionlint lints `run:` scripts with it
           # when it is on PATH, and silently skips them when it is not.
@@ -184,10 +193,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: >-
             aqua:go-task/task aqua:open-policy-agent/conftest
@@ -208,10 +219,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: >-
             aqua:go-task/task aqua:astral-sh/uv python pipx:check-jsonschema
@@ -234,11 +247,13 @@ jobs:
     steps:
       # Full history so the invariants can read the published index.json at
       # the baseline commit and refuse a renumbered or dropped ID.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           # The test suite shells out to five of these: conftest (every
           # fixture repository runs through `conventions check`), vale (the
@@ -269,10 +284,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: >-
             aqua:go-task/task aqua:astral-sh/uv aqua:open-policy-agent/conftest
@@ -297,10 +314,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: >-
             aqua:go-task/task aqua:astral-sh/uv aqua:open-policy-agent/conftest
@@ -320,10 +339,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: node
       # The Dev Containers CLI is one of the two tools installed outside mise

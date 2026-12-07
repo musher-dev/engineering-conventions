@@ -26,6 +26,7 @@ from conventions_tools.paths import (
     env_grammar_file,
     families_file,
     profiles_dir,
+    step_verbs_file,
     terminology_dir,
     vendor_data_dir,
 )
@@ -176,6 +177,14 @@ class EnvGrammar:
 
 
 @dataclass(frozen=True)
+class StepVerbs:
+    """The step verb dictionary, as index.json publishes it (step_verbs)."""
+
+    path: str
+    published: dict[str, object]
+
+
+@dataclass(frozen=True)
 class Content:
     product: Path
     families: tuple[Family, ...]
@@ -184,6 +193,7 @@ class Content:
     profiles: tuple[Profile, ...]
     copy_style: CopyStyle
     env_grammar: EnvGrammar
+    step_verbs: StepVerbs
 
     @property
     def requirements(self) -> tuple[Requirement, ...]:
@@ -461,6 +471,53 @@ def load_env_grammar(product: Path, path: Path | None = None) -> EnvGrammar:
     )
 
 
+def load_step_verbs(product: Path, path: Path | None = None) -> StepVerbs:
+    """Load the step verbs, refusing a verb under two phases or both admitted and rejected.
+
+    The schema closes the set of phases and the shape of a verb; what it cannot
+    see across lists, that each verb names exactly one phase, is checked here.
+    """
+    path = path or step_verbs_file(product)
+    data = _validated(product, schemas.STEP_VERBS, read_yaml(path), path)
+    source = _relative(product, path)
+    phases = [as_map(item) for item in as_list(data.get("phases"))]
+    found: list[str] = []
+    names = [get_str(phase, "phase") for phase in phases]
+    found.extend(
+        f"{source}: phase {name!r} is listed more than once"
+        for name in sorted({name for name in names if names.count(name) > 1})
+    )
+    verbs: dict[str, str] = {}
+    for phase in phases:
+        name = get_str(phase, "phase")
+        for verb in get_str_list(phase, "verbs"):
+            if verb in verbs:
+                found.append(
+                    f"{source}: {verb!r} is under {verbs[verb]!r} and {name!r}; give it one phase"
+                )
+            else:
+                verbs[verb] = name
+    rejected = list(get_str_list(data, "rejected"))
+    found.extend(
+        f"{source}: {verb!r} is both a verb and rejected; remove it from one"
+        for verb in rejected
+        if verb in verbs
+    )
+    if found:
+        raise ContentError(found)
+    return StepVerbs(
+        path=source,
+        published={
+            "phases": [
+                {"phase": get_str(phase, "phase"), "description": get_str(phase, "description")}
+                for phase in phases
+            ],
+            "verbs": verbs,
+            "rejected": rejected,
+        },
+    )
+
+
 def profile_files(directory: Path) -> list[Path]:
     return sorted(directory.glob("*.yml"))
 
@@ -493,6 +550,7 @@ def load_content(product: Path) -> Content:
     profiles: tuple[Profile, ...] = ()
     copy_style: CopyStyle | None = None
     env_grammar: EnvGrammar | None = None
+    step_verbs: StepVerbs | None = None
     try:
         families = load_families(product)
     except ContentError as error:
@@ -517,7 +575,17 @@ def load_content(product: Path) -> Content:
         env_grammar = load_env_grammar(product)
     except ContentError as error:
         found.extend(error.problems)
-    if found or terminology is None or copy_style is None or env_grammar is None:
+    try:
+        step_verbs = load_step_verbs(product)
+    except ContentError as error:
+        found.extend(error.problems)
+    if (
+        found
+        or terminology is None
+        or copy_style is None
+        or env_grammar is None
+        or step_verbs is None
+    ):
         raise ContentError(found)
     return Content(
         product=product,
@@ -527,4 +595,5 @@ def load_content(product: Path) -> Content:
         profiles=profiles,
         copy_style=copy_style,
         env_grammar=env_grammar,
+        step_verbs=step_verbs,
     )

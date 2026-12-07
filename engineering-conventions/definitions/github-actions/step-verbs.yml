@@ -1,0 +1,99 @@
+schema_version: 1
+description: >-
+  The verbs a GitHub Actions step's name may start with (GHA-57), each mapped
+  to the one phase of a job it names, and the verbs that say too little to be
+  admitted (decision 0047). task generate publishes it in
+  checks/data/index.json as step_verbs, which the checks read and a CI timing
+  report or any other consumer reads instead of keeping a copy. A name's
+  phase is the phase of the longest verb it starts with, so "Check out the
+  repository" is setup although "Check" is check.
+
+# In the order a job runs them. Each verb is written as a sentence-case name
+# starts with it, and appears under exactly one phase.
+phases:
+  - phase: setup
+    description: Prepare the runner, credentials and inputs the job's work needs, and decide what it will do.
+    verbs:
+      - Check out
+      - Compute
+      - Create
+      - Decide
+      - Find
+      - Free
+      - Install
+      - List
+      - Log in
+      - Mint
+      - Read
+      - Resolve
+      - Set up
+      - Start
+      - Trust
+      - Wait
+  - phase: download
+    description: Bring in what an earlier job, run or release produced, or a cache of it.
+    verbs:
+      - Download
+      - Fetch
+      - Restore
+  - phase: build
+    description: Produce what the job is for, such as a bundle, an image or a rendered file.
+    verbs:
+      - Build
+      - Package
+      - Render
+  - phase: check
+    description: Judge the repository or what was built, without running its tests.
+    verbs:
+      - Audit
+      - Check
+      - Classify
+      - Compare
+      - Fail
+      - Lint
+      - Scan
+      - Type-check
+      - Validate
+      - Verify
+  - phase: test
+    description: Run the repository's tests.
+    verbs:
+      - Test
+  - phase: publish
+    description: Make what was built available outside the job, as an artifact, an image, a release or a deployment.
+    verbs:
+      - Attach
+      - Attest
+      - Deploy
+      - Publish
+      - Push
+      - Tag
+      - Upload
+  - phase: report
+    description: Tell a person or another system what happened, in a summary, a comment, an issue or a record.
+    verbs:
+      - Comment
+      - Notify
+      - Open
+      - Record
+      - Report
+      - Show
+      - Summarize
+      - Warn
+  - phase: teardown
+    description: Stop, remove or put away what the job set up, after its work is done.
+    verbs:
+      - Cancel
+      - Delete
+      - Drop
+      - Remove
+      - Save
+
+# Verbs a step could start with that say nothing about what it does, so no
+# phase can be read from them. Name what the step does instead: "Test the
+# shard under branch coverage", not "Run the shard".
+rejected:
+  - Do
+  - Execute
+  - Perform
+  - Run

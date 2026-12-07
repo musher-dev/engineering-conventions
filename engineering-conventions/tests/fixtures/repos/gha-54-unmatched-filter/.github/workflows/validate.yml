@@ -24,7 +24,7 @@ jobs:
         uses: ./.github/actions/setup-tools
         with:
           tool-version: "1.0.0"
-      - name: Detect what changed
+      - name: Find what changed
         id: changes
         uses: dorny/paths-filter@3d3c42e5aac5ba805825da76410c181273ba90b1 # v3.0.2
         with:

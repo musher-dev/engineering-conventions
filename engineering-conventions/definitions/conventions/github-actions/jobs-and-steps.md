@@ -74,7 +74,7 @@ requirements:
       package: conventions.checks.github_actions.jobs_and_steps
     aliases: ["platform:CI-17"]
   - id: GHA-14
-    title: An aggregate job runs even when a dependency fails, and needs every other job
+    title: An aggregate job runs even when a dependency fails, and needs every job that does not run after it
     status: proposed
     severity: warning
     since: 0.1.0
@@ -120,6 +120,22 @@ requirements:
     since: 0.1.0
     validation:
       engine: review
+  - id: GHA-56
+    title: Every step has a name, a step that uses an action too
+    status: proposed
+    severity: warning
+    since: 0.9.10
+    validation:
+      engine: conftest
+      package: conventions.checks.github_actions.jobs_and_steps
+  - id: GHA-57
+    title: A step's name starts with a verb from the step verb dictionary
+    status: proposed
+    severity: warning
+    since: 0.9.10
+    validation:
+      engine: conftest
+      package: conventions.checks.github_actions.jobs_and_steps
 ---
 
 # Jobs and steps
@@ -180,6 +196,7 @@ platform keeps its current behavior until the handoff, and adopts these differen
 | Called workflows | CI-19 resolves entry-point job names only | GHA-15 resolves a called workflow's jobs as `<caller> / <callee>`, recursively through nested calls |
 | Contexts it cannot verify | CI-19 judges every required context | GHA-15 skips contexts under a call to another repository's workflow, and checks another app reports |
 | Dual-trigger workflows | CI-17 and CI-19 treat any workflow with `workflow_call` as callable only, emitting nothing | A workflow with `workflow_call` and another trigger is an entry point too, and emits its jobs' bare names |
+| Step names | No platform check | GHA-56 asks a name of a step that uses an action, and GHA-57 a first verb from the step verb dictionary, so a step's phase can be read from its name ([decision 0047](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0047-a-steps-name-carries-its-phase.md)) |
 
 ## Two questions, two names
 
@@ -188,7 +205,7 @@ When something goes red, a reader asks two questions in order:
 | Question | Answered by | Example |
 | --- | --- | --- |
 | Which part failed? | The **job name**, shown after its workflow's name in the checks list | `Validate Code / API / Tests` |
-| What was it doing? | The **step name**, in the job's log | `Run the integration tests` |
+| What was it doing? | The **step name**, in the job's log | `Test the API against Postgres` |
 
 The job name is an interface: rulesets require it, people search for it, and it outlives any one implementation. It
 names the result the job produces. The step name is a log line: it names the action the step takes, and it can change
@@ -428,12 +445,15 @@ Checked by: conftest · Severity: warning · Since: 0.1.0 · Formerly: platform 
 
 ### GHA-14
 
-**An aggregate job runs even when a dependency fails, and needs every other job.**
+**An aggregate job runs even when a dependency fails, and needs every job that does not run after it.**
 
 The aggregate is named `<Workflow> / Required`. It sets `if: always()` or `if: ${{ !cancelled() }}`, so it reports
 even after a job it needs has failed, and its `needs:` lists every other job in the workflow, so a job cannot be added
-without being judged. The check recognizes the aggregate by its name, compared case-insensitively, or by the job ID
-`required`, and verifies those two structural properties. Whether the aggregate classifies each result correctly (see
+without being judged. The one exception is a job that runs after the aggregate, because it `needs:` the aggregate
+directly or through other jobs, such as a report on the run that reads the verdict: the aggregate cannot need it, since
+GitHub rejects a cycle in `needs:`, and its result is not part of what the required check stands for. The check
+recognizes the aggregate by its name, compared case-insensitively, or by the job ID `required`, and verifies those two
+structural properties. Whether the aggregate classifies each result correctly (see
 [Aggregate semantics](#status-and-required-checks)) is a review matter.
 
 **Correct:**
@@ -458,6 +478,11 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success")' > /dev/null
+  timing:
+    name: Timing
+    if: always()
+    needs: [required]             # runs after the verdict, so required does not need it
+    # ...
 ```
 
 **Incorrect:**
@@ -618,6 +643,86 @@ step establishes does not. When the step acts *on* a tool, the tool is the subje
 ```
 
 Checked by: review · Severity: warning · Since: 0.1.0
+
+### GHA-56
+
+**Every step has a name, a step that uses an action too.**
+
+Job and step names are the only workflow metadata GitHub's REST API returns for a run: a YAML comment or an `env:` value
+never reaches it. A step without a name is listed as `Run actions/checkout@08c6903…`, so a report built from a run's
+steps, such as one that times each phase of CI, cannot say what the step was for, and the log says only which action
+ran. Name every step, including one that only `uses:` an action, in a workflow job and in a composite action. A run step
+without a name is reported by [GHA-17](#gha-17) alone, so no step gets two findings.
+
+**Correct:**
+
+```yaml
+- name: Check out the repository
+  uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+- name: Install the pinned tools
+  uses: ./.github/actions/setup-tools
+```
+
+**Incorrect:**
+
+```yaml
+- uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+- uses: ./.github/actions/setup-tools
+```
+
+Checked by: conftest · Severity: warning · Since: 0.9.10
+
+### GHA-57
+
+**A step's name starts with a verb from the step verb dictionary.**
+
+A step's name says which phase of the job it belongs to, so a report reading a run through the REST API can tell setup
+from tests from publishing without a copy of the workflow ([decision
+0047](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0047-a-steps-name-carries-its-phase.md)).
+The name starts with one of the verbs in the step verb dictionary, written as the name writes it, in sentence case:
+`Check`, not `check`. Each verb belongs to exactly one phase: setup, download, build, check, test, publish, report or
+teardown. A verb may carry its particle (`Check out`, `Set up`, `Log in`), and the longest verb a name starts with
+decides its phase, so `Check out the repository` is setup although `Check` alone is check. A verb is followed by a
+space or a comma, or is the whole name.
+
+`Run`, `Do`, `Execute` and `Perform` are never admitted: they say a step does something, not what, and the phase cannot
+be read from them. Name what the step does: `Test the shard under branch coverage`, not `Run the shard`. A name built
+from an expression, such as `${{ matrix.step }}`, is not judged here, because only the run renders it.
+
+The dictionary is `definitions/github-actions/step-verbs.yml`. A release publishes it as `step_verbs` in
+`checks/data/index.json`, each verb mapped to its phase, for this check and for any report that reads it. A verb is
+added there, under one phase, when a real step needs one; the list stays small so that the phase of every name is
+obvious.
+
+| Phase | Verbs |
+| --- | --- |
+| setup | Check out, Compute, Create, Decide, Find, Free, Install, List, Log in, Mint, Read, Resolve, Set up, Start, Trust, Wait |
+| download | Download, Fetch, Restore |
+| build | Build, Package, Render |
+| check | Audit, Check, Classify, Compare, Fail, Lint, Scan, Type-check, Validate, Verify |
+| test | Test |
+| publish | Attach, Attest, Deploy, Publish, Push, Tag, Upload |
+| report | Comment, Notify, Open, Record, Report, Show, Summarize, Warn |
+| teardown | Cancel, Delete, Drop, Remove, Save |
+
+**Correct:**
+
+```yaml
+- name: Restore the uv download cache
+- name: Test the shard under branch coverage
+- name: Check, lint and test the Rego rules
+- name: Upload the shard's coverage data
+```
+
+**Incorrect:**
+
+```yaml
+- name: Run the shard under branch coverage   # Run says nothing about what it does
+- name: check the title                       # not sentence case
+- name: Coverage                              # no verb, so no phase
+```
+
+Checked by: conftest · Severity: warning · Since: 0.9.10
 
 ## References
 

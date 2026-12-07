@@ -24,7 +24,7 @@ jobs:
         uses: ./.github/actions/setup-tools
         with:
           tool-version: "1.0.0"
-      - name: Update the generated branch
+      - name: Push the generated branch
         run: git push --force origin HEAD:generated
       - name: Lint the repository
         run: task lint

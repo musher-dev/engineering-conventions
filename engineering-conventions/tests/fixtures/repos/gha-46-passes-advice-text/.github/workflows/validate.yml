@@ -24,7 +24,7 @@ jobs:
         uses: ./.github/actions/setup-tools
         with:
           tool-version: "1.0.0"
-      - name: Explain how to fix the history
+      - name: Report how to fix the history
         run: |
           cat >&2 <<- 'MSG'
           To fix commits already pushed:

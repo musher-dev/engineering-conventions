@@ -7,7 +7,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Apply the bootstrap configuration
+    - name: Install the bootstrap configuration
       id: apply_config
       shell: bash
       env:

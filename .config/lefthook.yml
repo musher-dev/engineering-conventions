@@ -139,6 +139,7 @@ pre-commit:
         - "engineering-conventions/definitions/conventions/**/*.{md,yml}"
         - "engineering-conventions/definitions/copy/*.yml"
         - "engineering-conventions/definitions/environment/*.yml"
+        - "engineering-conventions/definitions/github-actions/*.yml"
         - "docs/decisions/*.md"
         - ".repo/*.toml"
         - ".github/workflows/*.{yml,yaml}"
@@ -159,6 +160,7 @@ pre-commit:
         - "engineering-conventions/definitions/conventions/**/*.{md,yml}"
         - "engineering-conventions/definitions/terminology/**/*.yml"
         - "engineering-conventions/definitions/profiles/*.yml"
+        - "engineering-conventions/definitions/github-actions/*.yml"
         - "engineering-conventions/src/**/*.py"
       exclude:
         - "engineering-conventions/definitions/conventions/README.md"

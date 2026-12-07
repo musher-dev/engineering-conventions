@@ -25,7 +25,7 @@ jobs:
         uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
       - name: Lint the repository
         run: task lint
-      - name: Print the conventions release
+      - name: Show the conventions release
         run: conventions version
       - name: Check the repository against its conventions
         env:

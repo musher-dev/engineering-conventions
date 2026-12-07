@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Send the open pull requests to the chat channel
+      - name: Notify the chat channel of the open pull requests
         env:
           GH_TOKEN: ${{ github.token }}
           WEBHOOK_URL: ${{ secrets.CHAT_WEBHOOK_URL }}

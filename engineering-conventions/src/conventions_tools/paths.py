@@ -73,6 +73,11 @@ def env_grammar_file(product: Path) -> Path:
     return definitions_dir(product) / "environment" / "grammar.yml"
 
 
+def step_verbs_file(product: Path) -> Path:
+    """The verbs a GitHub Actions step's name starts with (GHA-57), published as step_verbs."""
+    return definitions_dir(product) / "github-actions" / "step-verbs.yml"
+
+
 def vendor_data_dir(product: Path) -> Path:
     """Variable names vendors define, extracted from their documentation (ENVS-29)."""
     return product / "checks" / "data" / "vendor"

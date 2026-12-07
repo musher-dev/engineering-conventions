@@ -8,9 +8,9 @@ import pytest
 
 from conventions_tools import generate, vocabulary
 from conventions_tools.cli import main
-from conventions_tools.content import Content, load_env_grammar, load_profiles
+from conventions_tools.content import Content, load_env_grammar, load_profiles, load_step_verbs
 from conventions_tools.loading import ContentError, as_list, as_map
-from conventions_tools.paths import HOME_ENV, env_grammar_file
+from conventions_tools.paths import HOME_ENV, env_grammar_file, step_verbs_file
 from conventions_tools.profiles import ProfileError, ResolvedProfile, resolve_all
 
 
@@ -57,6 +57,7 @@ def test_index_top_level_shape(content: Content) -> None:
         "requirements",
         "schema_version",
         "skill_frontmatter_schema",
+        "step_verbs",
         "subagent_frontmatter_schema",
         "vocabulary",
     ]
@@ -236,6 +237,68 @@ def test_env_grammar_refuses_a_suggestion_the_vendor_does_not_define(
     )
     with pytest.raises(ContentError, match="OTEL_SERVICE_TITLE"):
         load_env_grammar(product, edited)
+
+
+def test_step_verbs_are_published(content: Content) -> None:
+    verbs = as_map(_index(content)["step_verbs"])
+    phases = [as_map(phase)["phase"] for phase in as_list(verbs["phases"])]
+    assert phases == [
+        "setup",
+        "download",
+        "build",
+        "check",
+        "test",
+        "publish",
+        "report",
+        "teardown",
+    ]
+    mapping = as_map(verbs["verbs"])
+    assert mapping["Check"] == "check"
+    assert mapping["Check out"] == "setup"
+    assert set(mapping.values()) == set(phases)
+    assert "Run" in as_list(verbs["rejected"])
+    assert "Run" not in mapping
+
+
+def test_gha_57_lists_the_step_verbs_as_published(content: Content, product: Path) -> None:
+    """The table in GHA-57's section is the dictionary a reader sees; it must not drift from it."""
+    convention = product / "definitions/conventions/github-actions/jobs-and-steps.md"
+    text = convention.read_text(encoding="utf-8")
+    section = text.split("### GHA-57", 1)[1].split("**Correct:**", 1)[0]
+    rows = {
+        cells[0]: cells[1].split(", ")
+        for line in section.splitlines()
+        if line.startswith("| ") and not line.startswith(("| Phase", "| ---"))
+        for cells in [[cell.strip() for cell in line.strip("|").split("|")]]
+    }
+    verbs = as_map(_index(content)["step_verbs"])
+    published: dict[str, list[str]] = {}
+    for verb, phase in as_map(verbs["verbs"]).items():
+        published.setdefault(str(phase), []).append(verb)
+    assert rows == {phase: sorted(names) for phase, names in published.items()}
+    assert list(rows) == [as_map(phase)["phase"] for phase in as_list(verbs["phases"])]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        (
+            "      - Fetch\n",
+            "      - Fetch\n      - Install\n",
+            "'Install' is under 'setup' and 'download'",
+        ),
+        ("  - Run\n", "  - Run\n  - Test\n", "'Test' is both a verb and rejected"),
+    ],
+)
+def test_step_verbs_refuse_a_verb_with_two_meanings(
+    product: Path, tmp_path: Path, old: str, new: str, problem: str
+) -> None:
+    source = step_verbs_file(product).read_text(encoding="utf-8")
+    assert old in source
+    edited = tmp_path / "step-verbs.yml"
+    edited.write_text(source.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(ContentError, match=problem):
+        load_step_verbs(product, edited)
 
 
 def test_repository_vocabulary_projection(content: Content) -> None:

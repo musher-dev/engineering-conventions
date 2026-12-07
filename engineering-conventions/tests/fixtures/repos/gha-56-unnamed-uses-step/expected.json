@@ -1,0 +1,3 @@
+[
+  {"id": "GHA-56", "path": ".github/workflows/validate.yml", "severity": "warning"}
+]

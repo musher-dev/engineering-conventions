@@ -107,6 +107,8 @@ index := {
 	# The environment grammar is data the checks read as published; the
 	# tests use the real one rather than a second copy to keep in step.
 	"env_grammar": data.conventions.index.env_grammar,
+	# So are the step verbs (GHA-57), for the same reason.
+	"step_verbs": data.conventions.index.step_verbs,
 	"declaration_schema": declaration_schema,
 	"outputs_schema": outputs_schema,
 	"dependencies_schema": dependencies_schema,

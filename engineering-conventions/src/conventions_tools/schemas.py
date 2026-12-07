@@ -24,6 +24,7 @@ RELEASE_RECORD = "release-record.schema.json"
 REPOSITORY = "repository.schema.json"
 ENV_SCHEMA = "env-schema.schema.json"
 ENV_GRAMMAR = "env-grammar.schema.json"
+STEP_VERBS = "step-verbs.schema.json"
 DECISION = "decision.schema.json"
 # What `conventions release changes` writes; no check reads it (decision 0045).
 CHANGE_MANIFEST = "change-manifest.schema.json"

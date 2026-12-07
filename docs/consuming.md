@@ -85,7 +85,8 @@ tasks:
 ## In CI
 
 ```yaml
-- uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca  # v5.1.1
+- name: Install the pinned tools
+  uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca  # v5.1.1
   with:
     version: 2026.9.12   # the min_version in .config/mise/config.toml (TOOL-04)
 - name: Check the repository against its conventions
@@ -543,7 +544,7 @@ API through the GitHub CLI and prints each error as a COMM-11 finding, in the sa
 head, with the job's token; `contents: read` is all it needs, and the runner images include `gh`:
 
 ```yaml
-- name: Ask GitHub whether every CODEOWNERS owner resolves
+- name: Check every CODEOWNERS owner resolves on GitHub
   env:
     GH_TOKEN: ${{ github.token }}
     REF: ${{ github.event.pull_request.head.sha || github.sha }}

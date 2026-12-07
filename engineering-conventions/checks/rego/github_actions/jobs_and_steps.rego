@@ -14,6 +14,7 @@ import data.conventions.lib.filenames
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
 import data.conventions.lib.names
+import data.conventions.lib.step_names
 
 # GHA-10
 findings contains lib.finding("GHA-10", path, message) if {
@@ -236,9 +237,47 @@ findings contains lib.finding("GHA-17", entry.path, message) if {
 	)
 }
 
+# GHA-56. A run step without a name is GHA-17's, so each step gets one finding.
+findings contains lib.finding("GHA-56", entry.path, message) if {
+	some entry in all_steps
+	is_string(entry.step.uses)
+	not "run" in object.keys(entry.step)
+	not has_name(entry.step)
+	reference := split(entry.step.uses, "@")[0]
+	message := sprintf(
+		concat(" ", [
+			"%s uses %s but has no name, so the run's steps list shows the action reference instead of",
+			"what it did; add name: starting with a step verb%s",
+		]),
+		[entry.label, reference, step_names.example(reference)],
+	)
+}
+
+# GHA-57. A name built from an expression is judged by what it renders to,
+# which only the run knows.
+findings contains lib.finding("GHA-57", entry.path, message) if {
+	some entry in all_steps
+	has_name(entry.step)
+	name := trim_space(entry.step.name)
+	not startswith(name, "${{")
+	not step_names.admitted(name)
+	message := sprintf("%s is named %q, %s", [entry.label, name, step_names.advice(name)])
+}
+
 has_name(job) if {
 	is_string(job.name)
 	trim_space(job.name) != ""
+}
+
+# Every step of a workflow job or a composite action, with how a message
+# names it.
+all_steps contains {"path": entry.path, "label": label, "step": entry.step} if {
+	some entry in files.workflow_steps
+	label := sprintf("step %d of job %q", [entry.index + 1, entry.job])
+}
+
+all_steps contains {"path": entry.path, "label": sprintf("step %d", [entry.index + 1]), "step": entry.step} if {
+	some entry in files.action_step_entries
 }
 
 subject_from_id(job_id) := names.title_case(replace(job_id, "_", "-"))

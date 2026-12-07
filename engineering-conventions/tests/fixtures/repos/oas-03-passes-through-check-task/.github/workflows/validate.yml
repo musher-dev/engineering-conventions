@@ -24,7 +24,7 @@ jobs:
         uses: ./.github/actions/setup-tools
         with:
           tool-version: "1.0.0"
-      - name: Run every check
+      - name: Check the repository
         run: task check
       - name: Check the interfaces are current
         run: task contracts:check

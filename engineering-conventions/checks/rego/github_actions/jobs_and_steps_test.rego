@@ -352,3 +352,76 @@ test_gha_17_run_steps_are_named if {
 		sprintf(`step 1 %s`, [rest]),
 	}
 }
+
+test_gha_56_uses_steps_are_named if {
+	workflow := {"name": "Validate", "on": "push", "jobs": {"lint": {"name": "Lint", "steps": [
+		{"uses": "actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8"},
+		{"name": " ", "uses": "./.github/actions/setup-tools"},
+		{"uses": "example/unknown-action@v1"},
+		{"run": "task lint"},
+		{"name": "Upload the results", "uses": "actions/upload-artifact@v4"},
+	]}}}
+	action := {"runs": {"steps": [{"uses": "docker/login-action@v3"}]}}
+	docs := [wf("validate.yml", workflow), td.file(".github/actions/setup-x/action.yml", action)]
+	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index
+	shows := "but has no name, so the run's steps list shows the action reference instead of what it did;"
+	add := "add name: starting with a step verb"
+	messages(found, "GHA-56") == {
+		sprintf(`step 1 of job "lint" uses actions/checkout %s %s, e.g. "Check out the repository"`, [shows, add]),
+		sprintf(
+			`step 2 of job "lint" uses ./.github/actions/setup-tools %s %s, e.g. "Install the pinned tools"`,
+			[shows, add],
+		),
+		sprintf(`step 3 of job "lint" uses example/unknown-action %s %s`, [shows, add]),
+		sprintf(`step 1 uses docker/login-action %s %s, e.g. "Log in to the registry"`, [shows, add]),
+	}
+
+	# The unnamed run step is GHA-17's alone.
+	count(messages(found, "GHA-17")) == 1
+}
+
+test_gha_57_names_start_with_a_step_verb if {
+	workflow := {"name": "Validate", "on": "push", "jobs": {"tests": {"name": "Tests", "steps": [
+		{"name": "Check out the repository", "uses": "actions/checkout@v5"},
+		{"name": "Check, lint and test the rules", "run": "task check"},
+		{"name": "Type-check", "run": "task types"},
+		{"name": "Run the shard under branch coverage", "run": "pytest"},
+		{"name": "check the title", "run": "x"},
+		{"name": "Checksums", "run": "x"},
+		{"name": "${{ matrix.step }}", "run": "x"},
+		{"name": "Test ${{ matrix.shard }}", "run": "x"},
+	]}}}
+	action := {"runs": {"steps": [{"name": "CHECK OUT the code", "uses": "actions/checkout@v5"}]}}
+	docs := [wf("validate.yml", workflow), td.file(".github/actions/setup-x/action.yml", action)]
+	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index
+	count(messages(found, "GHA-57")) == 4
+	unknown := messages(found, "GHA-57") - {
+		concat(" ", [
+			`step 4 of job "tests" is named "Run the shard under branch coverage", but "Run" says nothing about`,
+			"what the step does, so no phase can be read from it; start the name with the verb for what it does,",
+			`such as "Test the shard under branch coverage"`,
+		]),
+		concat(" ", [
+			`step 5 of job "tests" is named "check the title", which starts with "check" in place of "Check";`,
+			`write it in sentence case, as "Check the title"`,
+		]),
+		concat(" ", [
+			`step 1 is named "CHECK OUT the code", which starts with "CHECK OUT" in place of "Check out";`,
+			`write it in sentence case, as "Check out the code"`,
+		]),
+	}
+	count(unknown) == 1
+	some message in unknown
+	startswith(message, concat(" ", [
+		`step 6 of job "tests" is named "Checksums", which does not start with a step verb, so no phase can`,
+		"be read from it; start it with one of Attach, Attest, Audit, Build,",
+	]))
+	contains(message, ", Check, Check out, Classify,")
+}
+
+test_gha_57_conforming_workflow if {
+	docs := [wf("validate.yml", td.validate), wf("reusable-build.yml", td.reusable_build)]
+	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index
+	not "GHA-57" in td.ids(found)
+	not "GHA-56" in td.ids(found)
+}

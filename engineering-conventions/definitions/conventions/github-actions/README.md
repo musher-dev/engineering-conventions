@@ -44,7 +44,7 @@ Read them in this order. Each builds on the vocabulary of the one before.
 | Convention | Requirements | Covers |
 | --- | --- | --- |
 | [EC-0002 Workflow files](workflow-files.md) | GHA-01 – GHA-09 | Filename grammar, responsibility and capability tokens, derived display names |
-| [EC-0003 Jobs and steps](jobs-and-steps.md) | GHA-10 – GHA-19 | Job-name grammar, aggregates and required checks, identifiers, step names |
+| [EC-0003 Jobs and steps](jobs-and-steps.md) | GHA-10 – GHA-19, GHA-56, GHA-57 | Job-name grammar, aggregates and required checks, identifiers, step names and their verbs |
 | [EC-0004 Composite actions](composite-actions.md) | GHA-20 – GHA-23, GHA-38 | Action tokens, directory grammar, metadata, kebab-case inputs and outputs |
 | [EC-0005 Execution hygiene](execution-hygiene.md) | GHA-24 – GHA-33, GHA-55 | Pinning, permissions, credentials, timeouts, concurrency, path filters, linters, tokens for what mise installs |
 | [EC-0006 Units and renames](units-and-renames.md) | GHA-34 – GHA-37 | Choosing a workflow, job, action or reusable workflow; the validation split; renaming safely |
@@ -67,6 +67,7 @@ A worked, conforming example is in [`examples/consumer`](../../../examples/consu
 | Required-check job name | `<Workflow> / <Check>`, unique across the repository | `Validate / Required`, `Validate Pull Request / Title` |
 | Job name in a callable workflow | bare | `Lint` |
 | Job ID, step ID | `snake_case` | `api_tests` |
+| Step name | a step verb, then what it acts on, in sentence case | `Check out the repository`, `Test the shard` |
 | Action directory | `<action-token>-<object>` | `setup-tools` |
 | Action `name:` | directory in Title Case | `Setup Tools` |
 

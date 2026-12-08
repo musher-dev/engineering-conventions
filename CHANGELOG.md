@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/musher-dev/engineering-conventions/compare/v0.9.9...v0.9.10) (2026-12-07)
+
+
+### Features
+
+* **conventions:** name every step with a verb that carries its phase ([#185](https://github.com/musher-dev/engineering-conventions/issues/185)) ([5a8ebbe](https://github.com/musher-dev/engineering-conventions/commit/5a8ebbe8b916e0cdbf0f79f4afb35ba5c6968faf))
+
 ## [0.9.9](https://github.com/musher-dev/engineering-conventions/compare/v0.9.8...v0.9.9) (2026-12-03)
 
 

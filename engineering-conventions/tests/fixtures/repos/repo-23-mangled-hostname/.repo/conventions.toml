@@ -1,0 +1,11 @@
+profile = "base-repo"
+waivers = []
+
+[conventions]
+version = "0.1.0"
+
+# The hosts this repository mentions, as labels: the replace of
+# e.example.dev with v.example.dev that rewrote the code cannot rewrite them.
+[[hostnames]]
+domain = "example.dev"
+hosts = ["console", "docs", "v"]

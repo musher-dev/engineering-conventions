@@ -154,6 +154,12 @@ version = "0.1.0"
 grpc = "gRPC"
 sbom = "SBOM"
 
+# Optional: the hosts under the organization's domain the files may mention,
+# as labels without the domain (EC-0049).
+[[hostnames]]
+domain = "example.dev"
+hosts = ["api", "console", "docs"]
+
 # Optional: a staged adoption. Until it expires, only these families count
 # toward --fail-on; the rest are reported as not enforced.
 [adoption]
@@ -185,6 +191,7 @@ ADOPT-02 reports.
 | `profile` | no | The convention profile that selects which requirements apply and at what severity. It overrides the profile of the repository's kind ([EC-0009](../repository/identity-declaration.md)); without either, `base-repo` applies. It must be one the pinned release defines (ADOPT-07). |
 | `vocabulary.display_forms` | no | Extra display forms, keyed by lowercase token. They add to the release's display forms and cannot change one the release defines. |
 | `decisions` | no | Where the repository keeps its decision records, when not in `docs/decisions/` as one `NNNN-slug.md` file each: `path`, `form` and `page`, described in [EC-0021](../decisions/decision-records.md#where-the-records-are). |
+| `hostnames` | no | The hosts under each of the organization's domains the files may mention, one `[[hostnames]]` table per domain with `domain` and `hosts`, described in [EC-0049](../repository/hostnames.md#declaring-the-hosts). |
 | `adoption` | no | A staged adoption: the families enforced until a date, described below. |
 | `waivers` | no | A list of waivers, described below. |
 

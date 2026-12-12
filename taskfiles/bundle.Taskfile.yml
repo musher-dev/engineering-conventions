@@ -143,8 +143,11 @@ tasks:
         # pins.jq, compares them with currency.jq and renders the badges with
         # badges.jq (decision 0042). `conventions release changes` writes a
         # release's change manifest with changes.jq (decision 0045).
+        # `conventions check` reads the domains to search for hosts under
+        # with domains.jq (decision 0048).
         for shipped in bin/inventory.jq bin/report.jq bin/openapi.jq bin/env-contract.jq bin/waivers.jq \
-          bin/mirrors.jq bin/codeowners.jq bin/pins.jq bin/currency.jq bin/badges.jq bin/changes.jq; do
+          bin/mirrors.jq bin/codeowners.jq bin/pins.jq bin/currency.jq bin/badges.jq bin/changes.jq \
+          bin/domains.jq; do
           tar -tzf "{{.TARBALL}}" "engineering-conventions/${shipped}" > /dev/null 2>&1 \
             || fail "engineering-conventions/${shipped} is missing"
         done

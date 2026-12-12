@@ -351,6 +351,11 @@ def test_selection_is_read_from_the_launcher(product: Path) -> None:
         "web/contracts/vendor/platform-api/contracts/openapi/release.json"
     )
     assert chosen.text_limit > 0
+    assert chosen.domain_pattern.search("example.dev")
+    assert not chosen.domain_pattern.search("example")
+    assert not chosen.domain_pattern.search("ex(ample.dev")
+    assert chosen.hostname_labels.startswith("(^|")
+    assert chosen.hostname_tail
 
 
 def test_selection_needs_the_launcher_patterns(tmp_path: Path) -> None:
@@ -446,6 +451,49 @@ def test_inventory_document_embeds_mirrored_files(product: Path, tmp_path: Path)
     files = run.inventory(tmp_path)
     listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
     assert as_map(listing["texts"]) == {".devcontainer/stacks/a.conf": "a = x\n"}
+
+
+def test_inventory_document_finds_hosts_under_each_declared_domain(
+    product: Path, tmp_path: Path
+) -> None:
+    # git grep's matches for each domain [[hostnames]] lists (EC-0049,
+    # decision 0048), with the character before each host for Rego to read;
+    # binary files and undeclared domains are not searched.
+    chosen = run.selection(product)
+    (tmp_path / ".repo").mkdir()
+    (tmp_path / ".repo" / "conventions.toml").write_text(
+        '[[hostnames]]\ndomain = "Example.dev"\nhosts = ["console"]\n\n'
+        '[[hostnames]]\ndomain = "not a domain"\nhosts = []\n'
+    )
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.md").write_text(
+        "Sign in at https://Consolv.example.dev.\nredirect=https%3A%2F%2Fauth.example.dev\n"
+        "Not other.example.com or team@example.dev.\n"
+    )
+    (tmp_path / "logo.bin").write_bytes(b"\0console.example.dev")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {
+        "example.dev": [
+            {"path": "docs/a.md", "line": 1, "text": "/Consolv.example.dev."},
+            {"path": "docs/a.md", "line": 2, "text": "%2Fauth.example.dev"},
+        ]
+    }
+
+
+def test_inventory_document_searches_nothing_without_hostnames(
+    product: Path, tmp_path: Path
+) -> None:
+    chosen = run.selection(product)
+    (tmp_path / "a.md").write_text("console.example.dev\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
+    (tmp_path / ".repo").mkdir()
+    (tmp_path / ".repo" / "conventions.toml").write_text("hostnames = [\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
 
 
 def test_the_contract_carries_runtime_requirements(product: Path) -> None:

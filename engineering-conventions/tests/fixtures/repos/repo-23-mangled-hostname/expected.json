@@ -1,0 +1,7 @@
+[
+  {"id": "REPO-23", "path": "docs/blog/analytics.md", "severity": "warning"},
+  {"id": "REPO-23", "path": "platform-api/internal/links.go", "severity": "warning"},
+  {"id": "REPO-23", "path": "platform-api/internal/links_test.go", "severity": "warning"},
+  {"id": "REPO-23", "path": "platform-api/openapi/vendor-billing.yaml", "severity": "warning"},
+  {"id": "REPO-24", "path": ".repo/conventions.toml", "severity": "warning"}
+]

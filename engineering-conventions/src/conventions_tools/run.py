@@ -125,6 +125,12 @@ class Selection:
     digests: re.Pattern[str]
     env_schemas: re.Pattern[str]
     text_limit: int
+    # The pieces of the git grep pattern for the hosts under a declared
+    # domain, and the shape of a domain it searches for (EC-0049, decision
+    # 0048): kept as text, because git grep, not Python, runs them.
+    hostname_labels: str
+    hostname_tail: str
+    domain_pattern: re.Pattern[str]
     # bin/env-contract.jq, the one implementation of what an environment
     # schema derives (decision 0026); both runners run it with jq.
     derivation: Path
@@ -140,10 +146,13 @@ def selection(product: Path | None = None) -> Selection:
         elif matched := LAUNCHER_NUMBER.match(line):
             numbers[matched["name"]] = int(matched["value"])
 
-    def compiled(name: str) -> re.Pattern[str]:
+    def raw(name: str) -> str:
         if name not in patterns:
             raise RunnerError(f"bin/conventions defines no {name} pattern")
-        return re.compile("|".join(patterns[name]))
+        return "|".join(patterns[name])
+
+    def compiled(name: str) -> re.Pattern[str]:
+        return re.compile(raw(name))
 
     return Selection(
         inputs=compiled("INPUTS"),
@@ -155,6 +164,9 @@ def selection(product: Path | None = None) -> Selection:
         digests=compiled("DIGESTS"),
         env_schemas=compiled("ENV_SCHEMAS"),
         text_limit=numbers["TEXT_LIMIT"],
+        hostname_labels=raw("HOSTNAME_LABELS"),
+        hostname_tail=raw("HOSTNAME_TAIL"),
+        domain_pattern=compiled("DOMAIN_PATTERN"),
         derivation=launcher.parent / "env-contract.jq",
     )
 
@@ -345,6 +357,54 @@ def mirrored_files(schema: str, parsed: str) -> set[str]:
     return found
 
 
+DECLARATION = ".repo/conventions.toml"
+
+
+def hostname_domains(repo: Path, files: list[str], chosen: Selection) -> list[str]:
+    """The domains [[hostnames]] lists, as bin/conventions reads them with bin/domains.jq."""
+    if DECLARATION not in files:
+        return []
+    try:
+        declaration = tomllib.loads((repo / DECLARATION).read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return []
+    found = {
+        domain.lower()
+        for entry in map(as_map, as_list(declaration.get("hostnames")))
+        if isinstance(domain := entry.get("domain"), str)
+        and chosen.domain_pattern.search(domain.lower())
+    }
+    return sorted(found)
+
+
+def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[str, object]] | None:
+    """What git grep finds for the hosts under domain, as bin/inventory.jq reads it.
+
+    None when git cannot run the search, so the checks say nothing about the
+    domain (bin/conventions leaves it out the same way).
+    """
+    git = shutil.which("git")
+    if git is None:
+        return None
+    scope = "--untracked" if is_work_tree_root(repo) else "--no-index"
+    pattern = chosen.hostname_labels + domain.replace(".", r"\.") + chosen.hostname_tail
+    completed = subprocess.run(
+        [git, "grep", scope, "-I", "-n", "-o", "-i", "-E", "-z", "--no-color", "-e", pattern],
+        cwd=repo,
+        capture_output=True,
+        env={**os.environ, "LC_ALL": "C"},
+        check=False,
+    )
+    if completed.returncode > 1:
+        return None
+    found: list[dict[str, object]] = []
+    for line in completed.stdout.decode("utf-8", errors="replace").split("\n"):
+        parts = line.split("\0")
+        if line and len(parts) == 3:
+            found.append({"path": parts[0], "line": int(parts[1]), "text": parts[2]})
+    return found
+
+
 def inventory_document(
     repo: Path, files: list[str], repository: str | None, chosen: Selection
 ) -> dict[str, object]:
@@ -395,6 +455,10 @@ def inventory_document(
         if not chosen.texts.search(relative)
         and (repo / relative).stat().st_size <= chosen.text_limit
     }
+    hostnames: dict[str, object] = {}
+    for domain in hostname_domains(repo, files, chosen):
+        if (found := hostname_mentions(repo, domain, chosen)) is not None:
+            hostnames[domain] = found
     listing: dict[str, object] = {"files": files}
     if repository is not None:
         listing["repository"] = {"name": repository}
@@ -403,6 +467,7 @@ def inventory_document(
         "sizes": sizes,
         "digests": digests,
         "derived": derived,
+        "hostnames": hostnames,
         "parsed": parsed,
         "unparsed": unparsed,
     }

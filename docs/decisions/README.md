@@ -60,6 +60,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0045](0045-a-deployed-release-carries-its-change-manifest.md) | A release another repository deploys carries its change manifest, written while it is a draft | proposed |
 | [0046](0046-kept-repository-names.md) | A few organization-wide repositories keep a single-token name, from a reviewed list in EC-0010 | accepted |
 | [0047](0047-a-steps-name-carries-its-phase.md) | A step's name carries its phase, through a closed dictionary of verbs | proposed |
+| [0048](0048-the-runner-finds-hosts-under-a-declared-domain.md) | The runner finds the hosts under a declared domain in every text file | proposed |
 
 ## Writing a decision
 

@@ -385,22 +385,9 @@ def _is_binary(path: Path, probe: int) -> bool:
         return b"\0" in handle.read(probe)
 
 
-def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[str, object]]:
-    """What git grep finds for the hosts under domain, as bin/inventory.jq reads it.
-
-    git grep runs with -a, so no .gitattributes hides a file, and a file with
-    a NUL in its first bytes is left out here, as git would. A search that
-    cannot run raises: a broken search must never pass (decision 0048).
-    """
-    git = shutil.which("git")
-    if git is None:
-        raise RunnerError(
-            f"cannot search the repository for hosts under {domain}: git is not on PATH"
-        )
-    scope = "--untracked" if is_work_tree_root(repo) else "--no-index"
-    pattern = chosen.hostname_labels + domain.replace(".", r"\.") + chosen.hostname_tail
+def _git_grep(git: str, repo: Path, domain: str, arguments: list[str]) -> bytes:
     completed = subprocess.run(
-        [git, "grep", scope, "-a", "-n", "-o", "-i", "-E", "-z", "--no-color", "-e", pattern],
+        [git, "grep", *arguments],
         cwd=repo,
         capture_output=True,
         env={**os.environ, "LC_ALL": "C"},
@@ -412,14 +399,40 @@ def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[s
             f"cannot search the repository for hosts under {domain} "
             f"(REPO-23, git grep exit {completed.returncode}): {reason}"
         )
+    return completed.stdout
+
+
+def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[str, object]]:
+    """What git grep finds for the hosts under domain, as bin/inventory.jq reads it.
+
+    git grep runs with -a, so no .gitattributes hides a file. A file git
+    would call binary, attributes and all, is then read for a NUL in its
+    first bytes, and left out if it holds one, as bin/conventions does with
+    bin/binary-candidates.jq. A search that cannot run raises: a broken
+    search must never pass (decision 0048).
+    """
+    git = shutil.which("git")
+    if git is None:
+        raise RunnerError(
+            f"cannot search the repository for hosts under {domain}: git is not on PATH"
+        )
+    scope = "--untracked" if is_work_tree_root(repo) else "--no-index"
+    pattern = chosen.hostname_labels + domain.replace(".", r"\.") + chosen.hostname_tail
+    matches = _git_grep(
+        git, repo, domain, [scope, "-a", "-n", "-o", "-i", "-E", "-z", "--no-color", "-e", pattern]
+    )
+    texts = _git_grep(git, repo, domain, [scope, "-I", "-l", "-i", "-F", "-z", "-e", domain])
+    text_files = set(texts.decode("utf-8", errors="replace").split("\0"))
     found: list[dict[str, object]] = []
     binary: dict[str, bool] = {}
-    for line in completed.stdout.decode("utf-8", errors="replace").split("\n"):
+    for line in matches.decode("utf-8", errors="replace").split("\n"):
         parts = line.split("\0")
         if not line or len(parts) != 3:
             continue
         if parts[0] not in binary:
-            binary[parts[0]] = _is_binary(repo / parts[0], chosen.binary_probe)
+            binary[parts[0]] = parts[0] not in text_files and _is_binary(
+                repo / parts[0], chosen.binary_probe
+            )
         if not binary[parts[0]]:
             found.append({"path": parts[0], "line": int(parts[1]), "text": parts[2]})
     return found

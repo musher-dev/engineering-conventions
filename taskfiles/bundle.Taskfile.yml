@@ -144,10 +144,11 @@ tasks:
         # badges.jq (decision 0042). `conventions release changes` writes a
         # release's change manifest with changes.jq (decision 0045).
         # `conventions check` reads the domains to search for hosts under
-        # with domains.jq (decision 0048).
+        # with domains.jq, and the files to test for a NUL with
+        # binary-candidates.jq (decision 0048).
         for shipped in bin/inventory.jq bin/report.jq bin/openapi.jq bin/env-contract.jq bin/waivers.jq \
           bin/mirrors.jq bin/codeowners.jq bin/pins.jq bin/currency.jq bin/badges.jq bin/changes.jq \
-          bin/domains.jq; do
+          bin/domains.jq bin/binary-candidates.jq; do
           tar -tzf "{{.TARBALL}}" "engineering-conventions/${shipped}" > /dev/null 2>&1 \
             || fail "engineering-conventions/${shipped} is missing"
         done

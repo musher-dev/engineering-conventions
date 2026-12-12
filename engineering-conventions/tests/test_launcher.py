@@ -165,10 +165,11 @@ def test_the_launcher_searches_files_gitattributes_hides(tmp_path: Path) -> None
     (repo / "app.min.js").write_text("a='consolv.example.dev'\n")
     (repo / "lock.yaml").write_text("url: consolv.example.dev\n")
     (repo / "logo.bin").write_bytes(b"PNG\0 consolv.example.dev")
+    (repo / "late.txt").write_bytes(b"consolv.example.dev\n" + b"x" * 9000 + b"\0")
     completed = _launch("check", "--output", "json", cwd=repo)
     assert completed.returncode == 0, completed.stderr
     found = {(path, rule) for path, rule, _, _ in _found(completed.stdout) if rule == "REPO-23"}
-    assert found == {("app.min.js", "REPO-23"), ("lock.yaml", "REPO-23")}
+    assert found == {("app.min.js", "REPO-23"), ("late.txt", "REPO-23"), ("lock.yaml", "REPO-23")}
     assert completed.stdout == render_json(check(PRODUCT, repo, utc_now()))
 
 

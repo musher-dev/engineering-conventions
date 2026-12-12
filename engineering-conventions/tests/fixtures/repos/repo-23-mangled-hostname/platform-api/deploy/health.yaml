@@ -1,0 +1,7 @@
+# The same replace turned the variable SERVICE into SERVICv, and hosts built
+# from a variable or a flag kept their mangled literal part.
+checks:
+  - url: "https://$SERVICv.example.dev/health"
+  - url: "https://$APP-consolv.example.dev/health"
+  - url: "https://%d-consolv.example.dev/health"
+  - command: "deploy -consolv.example.dev"

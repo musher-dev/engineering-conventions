@@ -79,10 +79,12 @@ mentions contains {"domain": domain, "path": path, "line": entry.line, "host": n
 #     separator, such as %2F, in a URL-encoded value, and a backslash escape
 #     (u002F or x2F after the backslash, or n, r, t or b) in a string or a
 #     regular expression;
-#   - a placeholder stands for one label, read as *: a dot before the host,
-#     as in *.apps or {name}.apps; a first label after $ ($APP) or that is a
-#     printf verb (%s, %d); and a first label that starts with a hyphen, as
-#     in {name}-preview.apps.
+#   - a placeholder stands for a label or the start of one, read as *, and
+#     only the placeholder is replaced, so a literal fused to it stays in
+#     view: a dot before the host, as in *.apps or {name}.apps; a variable
+#     after $ ($APP, but $APP-consolv is *-consolv); a printf verb (%s, but
+#     %d-consolv is *-consolv); and a hyphen that starts the first label, as
+#     in {name}-preview.apps (*-preview.apps) or -consolv (*-consolv).
 host(text, domain) := name if {
 	suffix := concat("", [".", domain])
 	some match in regex.find_all_string_submatch_n(`^([^a-z0-9_-]?)([a-z0-9_.-]+)$`, lower(text), 1)
@@ -91,7 +93,7 @@ host(text, domain) := name if {
 	labels := emphasis(match[2], read(match[1], trim_suffix(core, suffix)))
 	labels != ""
 	not startswith(labels, ".")
-	name := regex.replace(labels, `^-[^.]*`, "*")
+	name := regex.replace(labels, `^-`, "*-")
 }
 
 # Markdown emphasis around a host, _consolv.example.dev_: an underscore after
@@ -100,9 +102,9 @@ emphasis(match, labels) := trim_left(labels, "_") if endswith(trim_right(match, 
 
 emphasis(match, labels) := labels if not endswith(trim_right(match, "."), "_")
 
-read("$", labels) := placeholder_label(labels)
+read("$", labels) := regex.replace(labels, `^[a-z0-9_]+`, "*")
 
-read("%", labels) := placeholder_label(labels) if printf_verb(labels)
+read("%", labels) := regex.replace(labels, `^[0-9]*[a-z]`, "*") if printf_verb(labels)
 
 read("%", labels) := substring(labels, 2, -1) if percent_escape(labels)
 
@@ -116,8 +118,6 @@ read(`\`, labels) := regex.replace(labels, `^(u[0-9a-f]{4}|x[0-9a-f]{2}|[nrtb])`
 read(".", labels) := concat(".", ["*", labels])
 
 read(prefix, labels) := labels if not prefix in {"$", "%", `\`, "."}
-
-placeholder_label(labels) := regex.replace(labels, `^[^.]*`, "*")
 
 # %s, %d, %2d or %s-preview: a printf verb, not a percent-escape.
 printf_verb(labels) if regex.match(`^[0-9]*[a-z]([._-]|$)`, labels)
@@ -136,11 +136,14 @@ separator_codes := {
 	"7d", "7e",
 }
 
-# Whether a pattern covers a host: the same host, or a wildcard, * or *.zone,
-# and one label in place of the *.
+# Whether a pattern covers a host: the same host, or a wildcard (*.apps,
+# *-preview.apps) and a host with one label, or the start of one, in place of
+# the *. A bare * covers only itself: as a wildcard it would let every host
+# directly under the domain through, consolv included.
 covers(pattern, host) if pattern == host
 
 covers(pattern, host) if {
+	pattern != "*"
 	startswith(pattern, "*")
 	zone := substring(pattern, 1, -1)
 	endswith(host, zone)
@@ -157,9 +160,11 @@ declares(domain, host) if {
 # A wildcard or placeholder mention, *.staging, stands for the hosts one label
 # under its zone, so any of them declared covers it: a repository that names
 # api.staging and console.staging one by one may mention *.staging without
-# declaring a wildcard that would let consolv.staging through.
+# declaring a wildcard that would let consolv.staging through. Not directly
+# under the domain: * or *-consolv there is declared only by its own entry.
 declares(domain, host) if {
 	startswith(host, "*")
+	contains(host, ".")
 	some declared_host in declared[domain]
 	covers(host, declared_host)
 }

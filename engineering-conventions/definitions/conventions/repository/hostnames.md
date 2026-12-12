@@ -92,7 +92,7 @@ hosts = ["api", "api.staging", "auth", "console", "docs", "*.apps"]
 | Field | Meaning |
 | --- | --- |
 | `domain` | The domain, in lower case. Its own name, with no host before it, is never reported, and neither is an email address at it. |
-| `hosts` | Every host under the domain the files may mention, as its labels without the domain: `console` for `console.example.dev`, `api.staging` for `api.staging.example.dev`. `*.apps` stands for any one label under `apps.example.dev`, as a DNS wildcard does. Empty when the files may mention no host under the domain. |
+| `hosts` | Every host under the domain the files may mention, as its labels without the domain: `console` for `console.example.dev`, `api.staging` for `api.staging.example.dev`. `*.apps` stands for any one label under `apps.example.dev`, as a DNS wildcard does. `*` declares a placeholder directly under the domain, such as `$APP.example.dev`, and covers no real host. Empty when the files may mention no host under the domain. |
 
 **The hosts are labels, not hostnames, on purpose.** The replace that corrupts a host matches the host as it is
 written, with its domain: `e.example.dev`. A list of full names would hold `console.example.dev`, the replace would
@@ -115,11 +115,17 @@ way a person would:
   an escape only when its two hex digits encode a separator and a label follows: `%deploy.example.dev` names
   `deploy`.
 - **A placeholder is a wildcard.** `*.apps.example.dev`, `{name}.apps.example.dev`, `<name>.apps.example.dev`,
-  `%s.apps.example.dev`, `$APP.apps.example.dev`, `${APP}.apps.example.dev` and `{name}-preview.apps.example.dev`
-  each stand for one label under `apps`, and `%s.example.dev` for one label under the domain. `*.apps` declares
-  them, and so does any host declared one label under `apps`: a repository that lists `api.staging` and
-  `console.staging` may mention `*.staging.example.dev` without declaring `*.staging`, which would let
-  `consolv.staging` through.
+  `%s.apps.example.dev`, `$APP.apps.example.dev` and `${APP}.apps.example.dev` each stand for one label under `apps`,
+  read as `*.apps`. `*.apps` declares them, and so does any host declared one label under `apps`: a repository that
+  lists `api.staging` and `console.staging` may mention `*.staging.example.dev` without declaring `*.staging`, which
+  would let `consolv.staging` through.
+- **A placeholder replaces only itself.** Text fused to a placeholder stays in view: `{name}-preview.apps.example.dev`
+  is `*-preview.apps`, which `*.apps` declares, and `$APP-consolv.example.dev`, `%d-consolv.example.dev` and
+  `-consolv.example.dev` are `*-consolv`, reported with `console` as the nearest host.
+- **Directly under the domain, a placeholder is declared only by its own entry.** `$APP.example.dev` and
+  `%s.example.dev` are `*`, which only `*` in `hosts` declares, and `*` covers no real host, so `consolv` is still
+  reported. A variable is read as one, so `$consolv.example.dev` is `*` too: declare `*` only if the files name a
+  host by a variable directly under the domain.
 - **An address is not a host.** `team@example.dev` is at the domain itself. An address at a host under the domain,
   `team@mail.example.dev`, names the host `mail`, which is declared like any other.
 
@@ -133,8 +139,10 @@ The check reads what one search finds, so some mentions escape it:
   only as far as its last part.
 - **A submodule.** Its files belong to another repository, which declares its own hosts.
 - **A declared wildcard waives the check under its zone.** With `*.apps` declared, `consolv.apps.example.dev` passes,
-  and so does `-consolv.apps.example.dev`, which reads as a placeholder. Declare a wildcard only for a zone whose
+  and so does `-consolv.apps.example.dev`, which reads as `*-consolv.apps`. Declare a wildcard only for a zone whose
   hosts are made at run time, and list the fixed hosts under it one by one.
+- **A placeholder in braces directly under the domain.** `{name}.example.dev` and `${NAME}.example.dev` name no host
+  before the domain, so the search does not find them, and they need no entry.
 - **A very long name.** The search reads at most eight labels before the domain, so a longer name is read as a
   placeholder for the labels before its last eight, and a label over 63 characters, which DNS does not allow, is not
   read at all. The bound keeps the search fast on minified and generated files.

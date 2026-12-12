@@ -342,9 +342,11 @@ derive_all() {
 # grep runs with -a, so a binary or -diff attribute hides nothing; at a work
 # tree's root it searches what list_files lists, tracked and untracked but
 # not ignored, and elsewhere every file, ignored ones included, as find
-# lists them. A declaration that does not parse searches nothing: the
-# parse report fails the check on it. A search that cannot run stops the
-# check (decision 0048): a broken search must never pass.
+# lists them. Only a file git itself, attributes and all, would call binary
+# is read for a NUL, so the test costs nothing for the text files that hold
+# nearly every match. A declaration that does not parse searches nothing:
+# the parse report fails the check on it. A search that cannot run stops
+# the check (decision 0048): a broken search must never pass.
 search_hostnames() {
   printf '%s\n' "${files}" | grep -Fqx .repo/conventions.toml || return 0
   tool conftest aqua:open-policy-agent/conftest "${CONFTEST_VERSION}" parse .repo/conventions.toml \
@@ -362,18 +364,23 @@ search_hostnames() {
     LC_ALL=C git grep "${scope}" -a -n -o -i -E -z --no-color \
       -e "${HOSTNAME_LABELS}${escaped}${HOSTNAME_TAIL}" > "${scratch}/hostnames.${searched}" \
       2> "${scratch}/hostnames.stderr" || found=$?
-    if [ "${found}" -gt 1 ]; then
-      die "cannot search the repository for hosts under ${domain} (REPO-23, git grep exit ${found}): $(head -n 1 "${scratch}/hostnames.stderr")"
-    fi
-    tool jq aqua:jqlang/jq "${JQ_VERSION}" -Rrs 'split("\n") | map(split("\u0000")[0] | select(. != "")) | unique | .[]' \
-      "${scratch}/hostnames.${searched}" | while IFS= read -r file; do
-      read_bytes=$(dd if="${file}" bs="${BINARY_PROBE}" count=1 2> /dev/null | wc -c)
-      text_bytes=$(dd if="${file}" bs="${BINARY_PROBE}" count=1 2> /dev/null | tr -d '\000' | wc -c)
-      if [ "${read_bytes}" -ne "${text_bytes}" ]; then printf '%s\n' "${file}"; fi
+    [ "${found}" -le 1 ] || search_failed "${domain}" "${found}"
+    LC_ALL=C git grep "${scope}" -I -l -i -F -z -e "${domain}" > "${scratch}/texts.${searched}" \
+      2> "${scratch}/hostnames.stderr" || found=$?
+    [ "${found}" -le 1 ] || search_failed "${domain}" "${found}"
+    tool jq aqua:jqlang/jq "${JQ_VERSION}" -Rrs --rawfile texts "${scratch}/texts.${searched}" \
+      -f "${bundle}/bin/binary-candidates.jq" "${scratch}/hostnames.${searched}" | while IFS= read -r file; do
+      nuls=$(dd if="${file}" bs="${BINARY_PROBE}" count=1 2> /dev/null | tr -cd '\000' | wc -c)
+      if [ "${nuls}" -gt 0 ]; then printf '%s\n' "${file}"; fi
     done > "${scratch}/binaries.${searched}"
     printf '%s\n%s\n%s\n' --rawfile "hostnames:${domain}" "${scratch}/hostnames.${searched}"
     printf '%s\n%s\n%s\n' --rawfile "binaries:${domain}" "${scratch}/binaries.${searched}"
   done < "${scratch}/domains"
+}
+
+# search_failed DOMAIN STATUS: stop the check on a search git could not run.
+search_failed() {
+  die "cannot search the repository for hosts under $1 (REPO-23, git grep exit $2): $(head -n 1 "${scratch}/hostnames.stderr")"
 }
 
 # The inventory lets the checks see files whose contents are not passed: every

@@ -36,7 +36,7 @@ The runner searches for the hosts itself, and adds only what it finds to the inv
   and `HOSTNAME_TAIL`, matches one character before a host, the host's labels, the domain, and any host characters
   after it. `lib/hostnames.rego` then decides what a person would: that `console.example.devops` is not under
   `example.dev`, that `%2F` before `auth` is an escape, and that `{name}.apps`, `%s.apps` and `$APP.apps` are
-  placeholders. The rules live in one
+  placeholders, while `$APP-consolv` keeps its literal part. The rules live in one
   place, are covered by `opa test`, and change without touching either runner.
 - **The domain is the consumer's.** The runner searches only domains the declaration lists, of the shape
   `DOMAIN_PATTERN` allows, matched against the whole value, so that a domain ending in a newline is not searched, and
@@ -46,11 +46,13 @@ The runner searches for the hosts itself, and adds only what it finds to the inv
   ignored; with `-C` on a directory below it, every file, ignored ones included, as `find` lists them there. Vendored
   and generated files are included: the incident above rewrote a vendored OpenAPI document. The checks leave out the
   fixture directories, as every check does, and the declaration itself.
-- **`.gitattributes` decides nothing.** `git grep -I` honours a `binary` or `-diff` attribute, so a lockfile or a
+- **`.gitattributes` hides nothing.** `git grep -I` honours a `binary` or `-diff` attribute, so a lockfile or a
   minified bundle marked that way would never be read. The search runs with `-a` instead, and the runner drops the
   matches in a file with a NUL in its first 8000 bytes (`BINARY_PROBE`), git's own test for a binary file, made
-  without the attributes. This needs no `--attr-source`, so any git that has `git grep --untracked` and `--no-index`
-  will do.
+  without the attributes. To keep that test cheap, a second `git grep -I -l -F` for the domain lists the files git
+  reads as text, and only the other files with matches, usually none or a few, are read for a NUL
+  (`bin/binary-candidates.jq`). An attribute can therefore make a file with a NUL read as text, never hide a text
+  file. This needs no `--attr-source`, so any git that has `git grep --untracked` and `--no-index` will do.
 - **The search is bounded, not the lines.** The pattern reads at most eight labels of at most 63 characters before the
   domain and 64 host characters after it, so the work per character of a file is bounded and a line of any length is
   searched in full: a megabyte of dotted or hex text takes a fraction of a second, where an unbounded pattern took

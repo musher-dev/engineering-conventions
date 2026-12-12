@@ -514,14 +514,19 @@ def test_inventory_document_ignores_gitattributes(product: Path, tmp_path: Path)
     (tmp_path / "app.min.js").write_text("a='consolv.example.dev'\n")
     (tmp_path / "lock.yaml").write_text("url: consolv.example.dev\n")
     (tmp_path / "logo.bin").write_bytes(b"PNG\0 consolv.example.dev")
+    # A NUL past the first 8000 bytes leaves a file text, as git reads it.
+    (tmp_path / "late.txt").write_bytes(b"consolv.example.dev\n" + b"x" * 9000 + b"\0")
     files = run.inventory(tmp_path)
     listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
-    assert listing["hostnames"] == {
-        "example.dev": [
+    found = as_list(as_map(listing["hostnames"])["example.dev"])
+    assert sorted(found, key=str) == sorted(
+        [
             {"path": "app.min.js", "line": 1, "text": "'consolv.example.dev"},
+            {"path": "late.txt", "line": 1, "text": "consolv.example.dev"},
             {"path": "lock.yaml", "line": 1, "text": " consolv.example.dev"},
-        ]
-    }
+        ],
+        key=str,
+    )
 
 
 def test_a_search_that_cannot_run_stops_the_check(

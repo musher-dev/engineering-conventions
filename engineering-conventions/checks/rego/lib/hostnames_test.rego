@@ -39,9 +39,18 @@ test_a_percent_sign_before_a_label_that_is_no_escape if {
 test_printf_verbs_and_variables_are_placeholders if {
 	hostnames.host("%s.example.dev", "example.dev") == "*"
 	hostnames.host("%d.apps.example.dev", "example.dev") == "*.apps"
-	hostnames.host("%s-preview.apps.example.dev", "example.dev") == "*.apps"
+	hostnames.host("%s-preview.apps.example.dev", "example.dev") == "*-preview.apps"
 	hostnames.host("$APP.example.dev", "example.dev") == "*"
+	hostnames.host("$consolv.example.dev", "example.dev") == "*"
 	hostnames.host("$app.staging.example.dev", "example.dev") == "*.staging"
+}
+
+test_a_placeholder_keeps_the_literal_fused_to_it if {
+	hostnames.host(" -consolv.example.dev", "example.dev") == "*-consolv"
+	hostnames.host("%d-consolv.example.dev", "example.dev") == "*-consolv"
+	hostnames.host("$APP-consolv.example.dev", "example.dev") == "*-consolv"
+	hostnames.host("}-consolv.example.dev", "example.dev") == "*-consolv"
+	hostnames.host("%sconsolv.example.dev", "example.dev") == "sconsolv"
 }
 
 test_markdown_emphasis if {
@@ -62,7 +71,7 @@ test_string_escapes_before_a_host if {
 
 test_placeholders_are_wildcards if {
 	hostnames.host(".apps.example.dev", "example.dev") == "*.apps"
-	hostnames.host("}-preview.apps.example.dev", "example.dev") == "*.apps"
+	hostnames.host("}-preview.apps.example.dev", "example.dev") == "*-preview.apps"
 }
 
 test_an_address_names_its_host if {
@@ -76,8 +85,23 @@ test_covers if {
 	not hostnames.covers("*.apps", "a.b.apps")
 	not hostnames.covers("*.apps", "apps")
 	not hostnames.covers("console", "consolv")
-	hostnames.covers("*", "console")
+	hostnames.covers("*.apps", "*-preview.apps")
+	hostnames.covers("*", "*")
+	not hostnames.covers("*", "console")
+	not hostnames.covers("*", "*-consolv")
 	not hostnames.covers("*", "api.staging")
+}
+
+test_a_placeholder_under_the_domain_needs_its_own_entry if {
+	one := [{"domain": "example.dev", "hosts": ["console", "api.staging"]}]
+	not hostnames.declares("example.dev", "*") with input as [declaration(one)]
+	not hostnames.declares("example.dev", "*-consolv") with input as [declaration(one)]
+	hostnames.declares("example.dev", "*.staging") with input as [declaration(one)]
+	star := [{"domain": "example.dev", "hosts": ["*"]}]
+	hostnames.declares("example.dev", "*") with input as [declaration(star)]
+	not hostnames.declares("example.dev", "consolv") with input as [declaration(star)]
+	apps := [{"domain": "example.dev", "hosts": ["*.apps"]}]
+	hostnames.declares("example.dev", "*-preview.apps") with input as [declaration(apps)]
 }
 
 declaration(hostnames_entries) := {"path": ".repo/conventions.toml", "contents": {"hostnames": hostnames_entries}}

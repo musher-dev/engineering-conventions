@@ -566,9 +566,9 @@
                 "type": "string"
               },
               "hosts": {
-                "description": "Each host under the domain the files may mention, as its labels without the domain, so that a find-and-replace on a hostname cannot rewrite the list along with the code: \"console\" for console.example.dev, \"api.staging\" for api.staging.example.dev, and \"*.apps\" for any one label under apps.example.dev. Empty when the files may mention no host under the domain.",
+                "description": "Each host under the domain the files may mention, as its labels without the domain, so that a find-and-replace on a hostname cannot rewrite the list along with the code: \"console\" for console.example.dev, \"api.staging\" for api.staging.example.dev, \"*.apps\" for any one label under apps.example.dev, and \"*\" for a placeholder directly under the domain, such as $APP.example.dev, which covers no real host. Empty when the files may mention no host under the domain.",
                 "items": {
-                  "pattern": "^(\\*\\.)?[a-z0-9_-]+(\\.[a-z0-9_-]+)*$",
+                  "pattern": "^(\\*[a-z0-9_-]*|[a-z0-9_-]+)(\\.[a-z0-9_-]+)*$",
                   "type": "string"
                 },
                 "type": "array",

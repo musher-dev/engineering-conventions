@@ -120,3 +120,37 @@ test_nothing_without_a_declaration if {
 	count(hostnames.findings) == 0 with input as [searched([mention("a.md", 1, " consolv.example.dev")])]
 		with data.conventions.index as td.index
 }
+
+test_repo_23_a_placeholder_under_the_domain_needs_its_own_entry if {
+	found := hostnames.findings with input as [
+		declared(["console"]),
+		searched([
+			mention("a.sh", 1, "$consolv.example.dev"),
+			mention("a.sh", 2, " -consolv.example.dev"),
+			mention("a.sh", 3, "%d-consolv.example.dev"),
+			mention("a.sh", 4, " console.example.dev"),
+		]),
+	]
+		with data.conventions.index as td.index
+	messages(found, "REPO-23") == {
+		concat("", [
+			"line 1 mentions *.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under ",
+			"example.dev; a placeholder for any host directly under the domain, such as a variable; if the files ",
+			`may name a host that way, add "*" to hosts, which covers no real host; otherwise name the host`,
+		]),
+		concat("", [
+			"lines 2 and 3 mention *-consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not ",
+			`declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, `,
+			`add "*-consolv" to hosts`,
+		]),
+	}
+}
+
+test_a_placeholder_under_the_domain_declared_by_star if {
+	found := hostnames.findings with input as [
+		declared(["*", "console"]),
+		searched([mention("a.sh", 1, "$APP.example.dev"), mention("a.sh", 2, " console.example.dev")]),
+	]
+		with data.conventions.index as td.index
+	count(found) == 0
+}

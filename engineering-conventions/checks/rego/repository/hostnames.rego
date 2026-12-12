@@ -16,17 +16,8 @@ import data.conventions.lib.hostnames
 
 # REPO-23. One finding for each unknown host in each file, naming every line.
 findings contains lib.finding("REPO-23", path, message) if {
-	some mention in hostnames.mentions
-	not hostnames.declares(mention.domain, mention.host)
-	path := mention.path
-	domain := mention.domain
-	host := mention.host
-	lines := sort({entry.line |
-		some entry in hostnames.mentions
-		entry.path == path
-		entry.domain == domain
-		entry.host == host
-	})
+	some [path, domain, host], found in unknown
+	lines := sort(found)
 	message := sprintf("%s %s, which [[hostnames]] in %s does not declare under %s; %s", [
 		where(lines),
 		hostnames.full(host, domain),
@@ -42,6 +33,13 @@ findings contains lib.finding("REPO-24", files.declaration_path, message) if {
 	some declared_host in hostnames.declared[domain]
 	not mentioned(domain, declared_host)
 	message := unmentioned(domain, declared_host)
+}
+
+# The lines that mention each unknown host, by file, domain and host, grouped
+# in one pass, so a repository with many mentions costs no more than it has.
+unknown[[mention.path, mention.domain, mention.host]] contains mention.line if {
+	some mention in hostnames.mentions
+	not hostnames.declares(mention.domain, mention.host)
 }
 
 mentioned(domain, declared_host) if {
@@ -62,8 +60,14 @@ advice(domain, host) := sprintf(
 )
 
 advice(domain, host) := sprintf("if it is a real host, add %q to hosts; otherwise correct it", [host]) if {
+	host != "*"
 	not hostnames.nearest(domain, host)
 }
+
+advice(_, "*") := concat("", [
+	"a placeholder for any host directly under the domain, such as a variable; ",
+	`if the files may name a host that way, add "*" to hosts, which covers no real host; otherwise name the host`,
+])
 
 unmentioned(domain, declared_host) := sprintf(
 	"hosts under %s lists %q, which already ends in the domain; list the host's labels alone, %q",

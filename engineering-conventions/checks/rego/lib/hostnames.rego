@@ -72,45 +72,81 @@ mentions contains {"domain": domain, "path": path, "line": entry.line, "host": n
 # any host characters after the domain, so this decides what the pattern
 # cannot:
 #
-#   - after the domain, only dots may follow (a sentence's full stop): in
-#     console.example.dev.example.com or console.example.devops the domain is
-#     part of a longer name;
-#   - an escape before the host is not part of it: %2F in a URL-encoded
-#     value, and /, \x2F, \n, \r or \t in a string;
-#   - a dot before the host, as in *.apps or {name}.apps, and a first label
-#     that starts with a hyphen, as in {name}-preview.apps, stand for a label
-#     written as a wildcard or a placeholder, read as *.
+#   - after the domain, only dots and underscores may follow (a full stop,
+#     Markdown emphasis): in console.example.dev.example.com or
+#     console.example.devops the domain is part of a longer name;
+#   - an escape before the host is not part of it: a percent-escape of a
+#     separator, such as %2F, in a URL-encoded value, and a backslash escape
+#     (u002F or x2F after the backslash, or n, r, t or b) in a string or a
+#     regular expression;
+#   - a placeholder stands for one label, read as *: a dot before the host,
+#     as in *.apps or {name}.apps; a first label after $ ($APP) or that is a
+#     printf verb (%s, %d); and a first label that starts with a hyphen, as
+#     in {name}-preview.apps.
 host(text, domain) := name if {
 	suffix := concat("", [".", domain])
 	some match in regex.find_all_string_submatch_n(`^([^a-z0-9_-]?)([a-z0-9_.-]+)$`, lower(text), 1)
-	core := trim_right(match[2], ".")
+	core := trim_right(match[2], "._")
 	endswith(core, suffix)
-	labels := decoded(match[1], trim_suffix(core, suffix))
+	labels := emphasis(match[2], read(match[1], trim_suffix(core, suffix)))
 	labels != ""
 	not startswith(labels, ".")
-	name := placeholder(match[1], labels)
+	name := regex.replace(labels, `^-[^.]*`, "*")
 }
 
-decoded(prefix, labels) := substring(labels, 2, -1) if {
-	prefix == "%"
-	regex.match(`^[0-9a-f]{2}`, labels)
-} else := regex.replace(labels, `^(u[0-9a-f]{4}|x[0-9a-f]{2}|[nrt])`, "") if {
-	prefix == `\`
-} else := labels
+# Markdown emphasis around a host, _consolv.example.dev_: an underscore after
+# the domain closes one before the host.
+emphasis(match, labels) := trim_left(labels, "_") if endswith(trim_right(match, "."), "_")
 
-placeholder(".", labels) := concat(".", ["*", labels])
+emphasis(match, labels) := labels if not endswith(trim_right(match, "."), "_")
 
-placeholder(prefix, labels) := regex.replace(labels, `^-[^.]*`, "*") if prefix != "."
+read("$", labels) := placeholder_label(labels)
 
-# Whether a declared host covers a mentioned one: the same host, or a
-# wildcard *.zone and one label under the zone.
-covers(declared_host, host) if declared_host == host
+read("%", labels) := placeholder_label(labels) if printf_verb(labels)
 
-covers(declared_host, host) if {
-	startswith(declared_host, "*.")
-	zone := concat("", [".", substring(declared_host, 2, -1)])
+read("%", labels) := substring(labels, 2, -1) if percent_escape(labels)
+
+read("%", labels) := labels if {
+	not printf_verb(labels)
+	not percent_escape(labels)
+}
+
+read(`\`, labels) := regex.replace(labels, `^(u[0-9a-f]{4}|x[0-9a-f]{2}|[nrtb])`, "")
+
+read(".", labels) := concat(".", ["*", labels])
+
+read(prefix, labels) := labels if not prefix in {"$", "%", `\`, "."}
+
+placeholder_label(labels) := regex.replace(labels, `^[^.]*`, "*")
+
+# %s, %d, %2d or %s-preview: a printf verb, not a percent-escape.
+printf_verb(labels) if regex.match(`^[0-9]*[a-z]([._-]|$)`, labels)
+
+# %2F before a label: two hex digits that encode a separator, then the host.
+# %deploy is not one: \xde is no separator.
+percent_escape(labels) if {
+	regex.match(`^[0-9a-f]{2}[a-z0-9_-]`, labels)
+	substring(labels, 0, 2) in separator_codes
+}
+
+# The printable ASCII characters that cannot be part of a host, in hex.
+separator_codes := {
+	"20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "2a", "2b", "2c", "2f",
+	"3a", "3b", "3c", "3d", "3e", "3f", "40", "5b", "5c", "5d", "5e", "60", "7b", "7c",
+	"7d", "7e",
+}
+
+# Whether a pattern covers a host: the same host, or a wildcard, * or *.zone,
+# and one label in place of the *.
+covers(pattern, host) if pattern == host
+
+covers(pattern, host) if {
+	startswith(pattern, "*")
+	zone := substring(pattern, 1, -1)
 	endswith(host, zone)
-	not contains(trim_suffix(host, zone), ".")
+	label := substring(host, 0, count(host) - count(zone))
+	label != ""
+	not contains(label, ".")
 }
 
 declares(domain, host) if {
@@ -123,7 +159,7 @@ declares(domain, host) if {
 # api.staging and console.staging one by one may mention *.staging without
 # declaring a wildcard that would let consolv.staging through.
 declares(domain, host) if {
-	startswith(host, "*.")
+	startswith(host, "*")
 	some declared_host in declared[domain]
 	covers(host, declared_host)
 }

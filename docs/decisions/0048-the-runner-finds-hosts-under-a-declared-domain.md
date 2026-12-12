@@ -30,21 +30,35 @@ The runner searches for the hosts itself, and adds only what it finds to the inv
 
 | Field | Holds | How the runner makes it |
 | --- | --- | --- |
-| `hostnames` | For each domain the conventions declaration lists under `[[hostnames]]`, every match as `{path, line, text}` | `git grep -I -n -o -i -E -z`, with `--untracked` in a work tree's root and `--no-index` elsewhere, in the C locale |
+| `hostnames` | For each domain the conventions declaration lists under `[[hostnames]]`, every match in a text file as `{path, line, text}` | `git grep -a -n -o -i -E -z`, with `--untracked` in a work tree's root and `--no-index` elsewhere, in the C locale |
 
 - **The search finds candidates; Rego decides.** The pattern, defined once in `bin/conventions` as `HOSTNAME_LABELS`
   and `HOSTNAME_TAIL`, matches one character before a host, the host's labels, the domain, and any host characters
   after it. `lib/hostnames.rego` then decides what a person would: that `console.example.devops` is not under
-  `example.dev`, that `%2F` before `auth` is an escape, and that `{name}.apps` is a placeholder. The rules live in one
+  `example.dev`, that `%2F` before `auth` is an escape, and that `{name}.apps`, `%s.apps` and `$APP.apps` are
+  placeholders. The rules live in one
   place, are covered by `opa test`, and change without touching either runner.
 - **The domain is the consumer's.** The runner searches only domains the declaration lists, of the shape
-  `DOMAIN_PATTERN` allows, so the pattern built from one is never more than escaped dots. A repository that declares
-  none runs no search.
-- **Every text file is searched**, tracked or untracked but not ignored, as the runner lists files; `git grep -I` skips
-  binary ones. Vendored and generated files are included: the incident above rewrote a vendored OpenAPI document. The
-  checks leave out the fixture directories, as every check does, and the declaration itself.
-- **A search git cannot run leaves its domain out**, so REPO-24, which reports a declared host no file mentions, never
-  reads a failed search as an empty one.
+  `DOMAIN_PATTERN` allows, matched against the whole value, so that a domain ending in a newline is not searched, and
+  the pattern built from one is never more than escaped dots. A repository that declares none runs no search; the
+  declaration's schema (ADOPT-02) reports a domain of another shape.
+- **Every text file is searched**, as the runner lists files: in a work tree's root, tracked and untracked but not
+  ignored; with `-C` on a directory below it, every file, ignored ones included, as `find` lists them there. Vendored
+  and generated files are included: the incident above rewrote a vendored OpenAPI document. The checks leave out the
+  fixture directories, as every check does, and the declaration itself.
+- **`.gitattributes` decides nothing.** `git grep -I` honours a `binary` or `-diff` attribute, so a lockfile or a
+  minified bundle marked that way would never be read. The search runs with `-a` instead, and the runner drops the
+  matches in a file with a NUL in its first 8000 bytes (`BINARY_PROBE`), git's own test for a binary file, made
+  without the attributes. This needs no `--attr-source`, so any git that has `git grep --untracked` and `--no-index`
+  will do.
+- **The search is bounded, not the lines.** The pattern reads at most eight labels of at most 63 characters before the
+  domain and 64 host characters after it, so the work per character of a file is bounded and a line of any length is
+  searched in full: a megabyte of dotted or hex text takes a fraction of a second, where an unbounded pattern took
+  minutes. No line is skipped, so the bound hides no host of eight labels or fewer.
+- **A search that cannot run stops the check.** If git grep exits with anything but 0 (found) or 1 (none), as it does
+  when git refuses a repository it does not trust, both runners stop with exit status 2 and name the domain and git's
+  message, rather than report nothing. A broken search must never pass REPO-23, nor make REPO-24 read every declared
+  host as unmentioned.
 - **Both runners run the same command.** `src/conventions_tools/run.py` reads the pattern from the launcher, as it
   reads the other selections, and parses git's output as `bin/inventory.jq` does.
 
@@ -59,8 +73,10 @@ The runner searches for the hosts itself, and adds only what it finds to the inv
 
 ### Negative
 
-- The check sees only what one pattern finds. A host split across lines, or built at run time from parts, is not
-  read.
+- The check sees only what one pattern finds. A host split across lines, or built at run time from parts, an escaped
+  or percent-encoded dot, and a submodule's files are not read; EC-0049 lists them under "Not handled".
+- A repository whose git refuses the search, such as a checkout owned by another user without `safe.directory`, now
+  fails `conventions check` until that is fixed, where it would otherwise have passed in silence.
 - The runner reads the declaration before the check, with `conftest parse`, as `conventions waivers` does.
 
 ### Neutral
@@ -72,7 +88,10 @@ The runner searches for the hosts itself, and adds only what it finds to the inv
 - `tests/test_launcher.py` runs both runners on the fixture repositories, the REPO-23 and REPO-24 cases among them,
   and requires the same findings.
 - `tests/test_run.py::test_selection_is_read_from_the_launcher` fails if the launcher stops defining a pattern.
-- `lib/hostnames_test.rego` covers how a match is read: escapes, placeholders, case, a longer name and an address.
+- `lib/hostnames_test.rego` covers how a match is read: escapes, placeholders, printf verbs and variables, emphasis,
+  case, a longer name and an address.
+- Both test suites hold each runner to stopping on a search git refuses, to searching a file `.gitattributes` marks
+  binary, to leaving out a domain with a newline, and the runner to a bounded time on a megabyte line.
 
 ## Considered options
 

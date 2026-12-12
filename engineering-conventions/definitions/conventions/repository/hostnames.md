@@ -109,14 +109,35 @@ way a person would:
 - **Case does not matter.** `Console.Example.DEV` is `console`.
 - **The domain ends the name.** In `console.example.dev.example.com` and `console.example.devops` the domain is part of
   a longer name, so neither is a host under it.
+- **Emphasis is not part of the host.** In `_consolv.example.dev_` the host is `consolv`.
 - **An escape is not part of the host.** In `redirect_uri=https%3A%2F%2Fauth.example.dev`, the host is `auth`, not
-  `2fauth`; `/`, `\x2F`, `\n`, `\r` and `\t` before a host are read the same way.
-- **A placeholder is a wildcard.** `*.apps.example.dev`, `{name}.apps.example.dev`, `<name>.apps.example.dev` and
-  `{name}-preview.apps.example.dev` each stand for one label under `apps`. `*.apps` declares them, and so does any
-  host declared one label under `apps`: a repository that lists `api.staging` and `console.staging` may mention
-  `*.staging.example.dev` without declaring `*.staging`, which would let `consolv.staging` through.
+  `2fauth`; `\u002F`, `\x2F`, `\n`, `\r`, `\t` and `\b` before a host are read the same way. A percent sign is
+  an escape only when its two hex digits encode a separator and a label follows: `%deploy.example.dev` names
+  `deploy`.
+- **A placeholder is a wildcard.** `*.apps.example.dev`, `{name}.apps.example.dev`, `<name>.apps.example.dev`,
+  `%s.apps.example.dev`, `$APP.apps.example.dev`, `${APP}.apps.example.dev` and `{name}-preview.apps.example.dev`
+  each stand for one label under `apps`, and `%s.example.dev` for one label under the domain. `*.apps` declares
+  them, and so does any host declared one label under `apps`: a repository that lists `api.staging` and
+  `console.staging` may mention `*.staging.example.dev` without declaring `*.staging`, which would let
+  `consolv.staging` through.
 - **An address is not a host.** `team@example.dev` is at the domain itself. An address at a host under the domain,
   `team@mail.example.dev`, names the host `mail`, which is declared like any other.
+
+### Not handled
+
+The check reads what one search finds, so some mentions escape it:
+
+- **An escaped or encoded dot.** `consolv\.example\.dev` in a regular expression or a server configuration, and
+  `consolv%2Eexample%2Edev` in a URL-encoded value, are not read as hosts.
+- **A split string.** A host built from parts, `"https://" + name + ".example.dev"`, or wrapped across lines, is read
+  only as far as its last part.
+- **A submodule.** Its files belong to another repository, which declares its own hosts.
+- **A declared wildcard waives the check under its zone.** With `*.apps` declared, `consolv.apps.example.dev` passes,
+  and so does `-consolv.apps.example.dev`, which reads as a placeholder. Declare a wildcard only for a zone whose
+  hosts are made at run time, and list the fixed hosts under it one by one.
+- **A very long name.** The search reads at most eight labels before the domain, so a longer name is read as a
+  placeholder for the labels before its last eight, and a label over 63 characters, which DNS does not allow, is not
+  read at all. The bound keeps the search fast on minified and generated files.
 
 ## Requirements
 

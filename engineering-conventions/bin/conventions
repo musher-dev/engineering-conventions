@@ -248,11 +248,17 @@ ENV_SCHEMAS='^([^/]+/)?env\.schema\.ya?ml$'
 # [[hostnames]] (EC-0049, decision 0048), found by git grep in every text
 # file: one character before the host, the host's labels, the domain, and
 # any host characters after it, which lib/hostnames.rego reads to tell a
-# host under the domain from a longer name or an escape. DOMAIN_PATTERN is
-# the shape of a domain the runner searches for, safe inside the pattern.
-HOSTNAME_LABELS='(^|[^A-Za-z0-9_-])([A-Za-z0-9_-]+\.)+'
-HOSTNAME_TAIL='[A-Za-z0-9_.-]*'
+# host under the domain from a longer name or an escape. At most eight
+# labels of at most 63 characters (DNS's own limit) are read before the
+# domain, and 64 characters after it, so the work per character is bounded
+# and no line is too long to search. DOMAIN_PATTERN is the shape of a
+# domain the runner searches for, safe inside the pattern; BINARY_PROBE is
+# how many leading bytes are read for a NUL, git's own test for a binary
+# file, made here so that .gitattributes cannot hide a file from the search.
+HOSTNAME_LABELS='(^|[^A-Za-z0-9_-])([A-Za-z0-9_-]{1,63}\.){1,8}'
+HOSTNAME_TAIL='[A-Za-z0-9_.-]{0,64}'
 DOMAIN_PATTERN='^[a-z0-9-]+(\.[a-z0-9-]+)+$'
+BINARY_PROBE=8000
 
 # sha256 FILE: the file's SHA-256 in lower-case hex, with whichever tool the
 # system has: coreutils, perl's shasum (macOS) or OpenSSL.
@@ -331,26 +337,43 @@ derive_all() {
 # search_hostnames: for each domain the conventions declaration lists in
 # [[hostnames]], search every text file of the repository for the hosts
 # under it, and add what git grep finds to the jq arguments being built, as
-# "path NUL line NUL match" lines. A declaration that does not parse
-# searches nothing; ADOPT-02 and the parse report say why. A search git
-# cannot run adds nothing, so REPO-24 says nothing about that domain.
+# "path NUL line NUL match" lines, with the files among them that hold a NUL
+# in their first BINARY_PROBE bytes, which are binary and not read. git
+# grep runs with -a, so a binary or -diff attribute hides nothing; at a work
+# tree's root it searches what list_files lists, tracked and untracked but
+# not ignored, and elsewhere every file, ignored ones included, as find
+# lists them. A declaration that does not parse searches nothing: the
+# parse report fails the check on it. A search that cannot run stops the
+# check (decision 0048): a broken search must never pass.
 search_hostnames() {
   printf '%s\n' "${files}" | grep -Fqx .repo/conventions.toml || return 0
   tool conftest aqua:open-policy-agent/conftest "${CONFTEST_VERSION}" parse .repo/conventions.toml \
     > "${scratch}/declaration.json" 2> /dev/null || return 0
+  tool jq aqua:jqlang/jq "${JQ_VERSION}" -r --arg pattern "${DOMAIN_PATTERN}" -f "${bundle}/bin/domains.jq" \
+    "${scratch}/declaration.json" > "${scratch}/domains" 2> "${scratch}/domains.stderr" ||
+    die "cannot read the [[hostnames]] domains of .repo/conventions.toml: $(head -n 1 "${scratch}/domains.stderr")"
   if is_work_tree_root; then scope=--untracked; else scope=--no-index; fi
   searched=0
-  tool jq aqua:jqlang/jq "${JQ_VERSION}" -r --arg pattern "${DOMAIN_PATTERN}" -f "${bundle}/bin/domains.jq" \
-    "${scratch}/declaration.json" 2> /dev/null | while IFS= read -r domain; do
+  while IFS= read -r domain; do
+    [ -n "${domain}" ] || continue
     searched=$((searched + 1))
     escaped=$(printf '%s\n' "${domain}" | sed 's/\./\\./g')
     found=0
-    LC_ALL=C git grep "${scope}" -I -n -o -i -E -z --no-color \
-      -e "${HOSTNAME_LABELS}${escaped}${HOSTNAME_TAIL}" > "${scratch}/hostnames.${searched}" 2> /dev/null || found=$?
-    if [ "${found}" -le 1 ]; then
-      printf '%s\n%s\n%s\n' --rawfile "hostnames:${domain}" "${scratch}/hostnames.${searched}"
+    LC_ALL=C git grep "${scope}" -a -n -o -i -E -z --no-color \
+      -e "${HOSTNAME_LABELS}${escaped}${HOSTNAME_TAIL}" > "${scratch}/hostnames.${searched}" \
+      2> "${scratch}/hostnames.stderr" || found=$?
+    if [ "${found}" -gt 1 ]; then
+      die "cannot search the repository for hosts under ${domain} (REPO-23, git grep exit ${found}): $(head -n 1 "${scratch}/hostnames.stderr")"
     fi
-  done
+    tool jq aqua:jqlang/jq "${JQ_VERSION}" -Rrs 'split("\n") | map(split("\u0000")[0] | select(. != "")) | unique | .[]' \
+      "${scratch}/hostnames.${searched}" | while IFS= read -r file; do
+      read_bytes=$(dd if="${file}" bs="${BINARY_PROBE}" count=1 2> /dev/null | wc -c)
+      text_bytes=$(dd if="${file}" bs="${BINARY_PROBE}" count=1 2> /dev/null | tr -d '\000' | wc -c)
+      if [ "${read_bytes}" -ne "${text_bytes}" ]; then printf '%s\n' "${file}"; fi
+    done > "${scratch}/binaries.${searched}"
+    printf '%s\n%s\n%s\n' --rawfile "hostnames:${domain}" "${scratch}/hostnames.${searched}"
+    printf '%s\n%s\n%s\n' --rawfile "binaries:${domain}" "${scratch}/binaries.${searched}"
+  done < "${scratch}/domains"
 }
 
 # The inventory lets the checks see files whose contents are not passed: every

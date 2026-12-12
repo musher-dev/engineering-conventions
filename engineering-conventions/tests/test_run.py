@@ -1,6 +1,8 @@
 import json
+import os
 import shutil
 import subprocess
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -494,6 +496,73 @@ def test_inventory_document_searches_nothing_without_hostnames(
     files = run.inventory(tmp_path)
     listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
     assert listing["hostnames"] == {}
+
+
+def _declare_example(repo: Path, domain: str = "example.dev") -> None:
+    (repo / ".repo").mkdir()
+    (repo / ".repo" / "conventions.toml").write_text(
+        f'[[hostnames]]\ndomain = "{domain}"\nhosts = ["console"]\n'
+    )
+
+
+def test_inventory_document_ignores_gitattributes(product: Path, tmp_path: Path) -> None:
+    # A file marked binary or -diff is still searched; only a NUL in its first
+    # bytes makes a file binary (decision 0048).
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / ".gitattributes").write_text("*.min.js binary\nlock.yaml -diff\n")
+    (tmp_path / "app.min.js").write_text("a='consolv.example.dev'\n")
+    (tmp_path / "lock.yaml").write_text("url: consolv.example.dev\n")
+    (tmp_path / "logo.bin").write_bytes(b"PNG\0 consolv.example.dev")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {
+        "example.dev": [
+            {"path": "app.min.js", "line": 1, "text": "'consolv.example.dev"},
+            {"path": "lock.yaml", "line": 1, "text": " consolv.example.dev"},
+        ]
+    }
+
+
+def test_a_search_that_cannot_run_stops_the_check(
+    product: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A git that refuses the search (dubious ownership, exit 128) must never
+    # pass REPO-23 with no findings.
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / "a.md").write_text("consolv.example.dev\n")
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "git").write_text("#!/bin/sh\necho 'fatal: detected dubious ownership' >&2\nexit 128\n")
+    (fake / "git").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{fake}{os.pathsep}{os.environ['PATH']}")
+    files = run.inventory(tmp_path)
+    with pytest.raises(run.RunnerError, match="dubious ownership"):
+        run.inventory_document(tmp_path, files, None, chosen)
+
+
+def test_a_domain_with_a_newline_is_not_searched(product: Path, tmp_path: Path) -> None:
+    chosen = run.selection(product)
+    _declare_example(tmp_path, domain="example.dev\\n")
+    (tmp_path / "a.md").write_text("consolv.example.dev\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
+
+
+def test_a_long_line_is_searched_in_bounded_time(product: Path, tmp_path: Path) -> None:
+    # The pattern reads at most eight labels of 63 characters before the
+    # domain, so a megabyte of dotted text costs no more than a second or so.
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / "long.txt").write_text("a." * 500_000 + " consolv.example.dev\n")
+    files = run.inventory(tmp_path)
+    started = time.monotonic()
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert time.monotonic() - started < 30
+    found = as_list(as_map(listing["hostnames"])["example.dev"])
+    assert [as_map(entry)["text"] for entry in found][-1] == " consolv.example.dev"
 
 
 def test_the_contract_carries_runtime_requirements(product: Path) -> None:

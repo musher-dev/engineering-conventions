@@ -6,7 +6,10 @@
 #   --arg pattern   DOMAIN_PATTERN from bin/conventions: a domain of that
 #                   shape is safe inside the search pattern
 #
-# src/conventions_tools/run.py selects the same domains.
-[.hostnames | arrays | .[] | objects | .domain | strings | ascii_downcase | select(test($pattern))]
+# The pattern's $ also matches before a final newline, so a domain with a
+# newline in it is left out explicitly. src/conventions_tools/run.py selects
+# the same domains.
+[.hostnames | arrays | .[] | objects | .domain | strings | ascii_downcase
+  | select(test($pattern) and (contains("\n") | not))]
 | unique
 | .[]

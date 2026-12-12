@@ -6,6 +6,9 @@
 - Every app gets a host under *.apps.example.dev, such as my-app.apps.example.dev,
   my-app-a1b2c3.apps.example.dev, {name}.apps.example.dev, <name>.apps.example.dev
   or {name}-preview.apps.example.dev.
+- Templates name a host by placeholder: %s.example.dev, %d.apps.example.dev,
+  $APP.example.dev, ${APP}.apps.example.dev and {{ .Host }}.example.dev.
+- In a regular expression, `\bconsole.example.dev`; in emphasis, _console.example.dev_.
 - Write to team@example.dev; the bare domain is https://example.dev.
 - Neither console.example.devops nor console.example.dev.example.com is under the domain.
 

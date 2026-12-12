@@ -1311,7 +1311,7 @@
   ],
   "repo-23-mangled-hostname": [
     [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"console\", but no file mentions console.example.dev; remove it, so the list holds only hosts in use", true],
-    ["docs/blog/analytics.md", "REPO-23", "warning", "line 3 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
+    ["docs/blog/analytics.md", "REPO-23", "warning", "lines 3 and 6 mention consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
     ["platform-api/internal/links.go", "REPO-23", "warning", "line 4 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
     ["platform-api/internal/links_test.go", "REPO-23", "warning", "line 6 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
     ["platform-api/openapi/vendor-billing.yaml", "REPO-23", "warning", "line 6 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true]

@@ -131,6 +131,8 @@ class Selection:
     hostname_labels: str
     hostname_tail: str
     domain_pattern: re.Pattern[str]
+    # How many leading bytes are read for a NUL, git's test for a binary file.
+    binary_probe: int
     # bin/env-contract.jq, the one implementation of what an environment
     # schema derives (decision 0026); both runners run it with jq.
     derivation: Path
@@ -167,6 +169,7 @@ def selection(product: Path | None = None) -> Selection:
         hostname_labels=raw("HOSTNAME_LABELS"),
         hostname_tail=raw("HOSTNAME_TAIL"),
         domain_pattern=compiled("DOMAIN_PATTERN"),
+        binary_probe=numbers["BINARY_PROBE"],
         derivation=launcher.parent / "env-contract.jq",
     )
 
@@ -372,35 +375,52 @@ def hostname_domains(repo: Path, files: list[str], chosen: Selection) -> list[st
         domain.lower()
         for entry in map(as_map, as_list(declaration.get("hostnames")))
         if isinstance(domain := entry.get("domain"), str)
-        and chosen.domain_pattern.search(domain.lower())
+        and chosen.domain_pattern.fullmatch(domain.lower())
     }
     return sorted(found)
 
 
-def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[str, object]] | None:
+def _is_binary(path: Path, probe: int) -> bool:
+    with path.open("rb") as handle:
+        return b"\0" in handle.read(probe)
+
+
+def hostname_mentions(repo: Path, domain: str, chosen: Selection) -> list[dict[str, object]]:
     """What git grep finds for the hosts under domain, as bin/inventory.jq reads it.
 
-    None when git cannot run the search, so the checks say nothing about the
-    domain (bin/conventions leaves it out the same way).
+    git grep runs with -a, so no .gitattributes hides a file, and a file with
+    a NUL in its first bytes is left out here, as git would. A search that
+    cannot run raises: a broken search must never pass (decision 0048).
     """
     git = shutil.which("git")
     if git is None:
-        return None
+        raise RunnerError(
+            f"cannot search the repository for hosts under {domain}: git is not on PATH"
+        )
     scope = "--untracked" if is_work_tree_root(repo) else "--no-index"
     pattern = chosen.hostname_labels + domain.replace(".", r"\.") + chosen.hostname_tail
     completed = subprocess.run(
-        [git, "grep", scope, "-I", "-n", "-o", "-i", "-E", "-z", "--no-color", "-e", pattern],
+        [git, "grep", scope, "-a", "-n", "-o", "-i", "-E", "-z", "--no-color", "-e", pattern],
         cwd=repo,
         capture_output=True,
         env={**os.environ, "LC_ALL": "C"},
         check=False,
     )
     if completed.returncode > 1:
-        return None
+        reason = completed.stderr.decode("utf-8", errors="replace").strip().split("\n")[0]
+        raise RunnerError(
+            f"cannot search the repository for hosts under {domain} "
+            f"(REPO-23, git grep exit {completed.returncode}): {reason}"
+        )
     found: list[dict[str, object]] = []
+    binary: dict[str, bool] = {}
     for line in completed.stdout.decode("utf-8", errors="replace").split("\n"):
         parts = line.split("\0")
-        if line and len(parts) == 3:
+        if not line or len(parts) != 3:
+            continue
+        if parts[0] not in binary:
+            binary[parts[0]] = _is_binary(repo / parts[0], chosen.binary_probe)
+        if not binary[parts[0]]:
             found.append({"path": parts[0], "line": int(parts[1]), "text": parts[2]})
     return found
 
@@ -457,8 +477,7 @@ def inventory_document(
     }
     hostnames: dict[str, object] = {}
     for domain in hostname_domains(repo, files, chosen):
-        if (found := hostname_mentions(repo, domain, chosen)) is not None:
-            hostnames[domain] = found
+        hostnames[domain] = hostname_mentions(repo, domain, chosen)
     listing: dict[str, object] = {"files": files}
     if repository is not None:
         listing["repository"] = {"name": repository}

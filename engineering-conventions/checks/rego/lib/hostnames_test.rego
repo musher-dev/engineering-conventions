@@ -27,8 +27,29 @@ test_url_encoding_before_a_host if {
 	hostnames.host("%2fauth.example.dev", "example.dev") == "auth"
 }
 
-test_an_escape_with_nothing_after_it_is_no_host if {
-	not hostnames.host("%2F.example.dev", "example.dev")
+test_an_escape_with_no_host_after_it_is_a_placeholder if {
+	hostnames.host("%2F.example.dev", "example.dev") == "*"
+}
+
+test_a_percent_sign_before_a_label_that_is_no_escape if {
+	hostnames.host("%deploy.example.dev", "example.dev") == "deploy"
+	hostnames.host("%2e2.example.dev", "example.dev") == "2e2"
+}
+
+test_printf_verbs_and_variables_are_placeholders if {
+	hostnames.host("%s.example.dev", "example.dev") == "*"
+	hostnames.host("%d.apps.example.dev", "example.dev") == "*.apps"
+	hostnames.host("%s-preview.apps.example.dev", "example.dev") == "*.apps"
+	hostnames.host("$APP.example.dev", "example.dev") == "*"
+	hostnames.host("$app.staging.example.dev", "example.dev") == "*.staging"
+}
+
+test_markdown_emphasis if {
+	hostnames.host(" _consolv.example.dev_", "example.dev") == "consolv"
+	hostnames.host(" __console.example.dev__", "example.dev") == "console"
+	hostnames.host(" _console.example.dev_.", "example.dev") == "console"
+	hostnames.host(" _dmarc.example.dev", "example.dev") == "_dmarc"
+	not hostnames.host(" console.example.dev_x", "example.dev")
 }
 
 test_string_escapes_before_a_host if {
@@ -36,6 +57,7 @@ test_string_escapes_before_a_host if {
 	hostnames.host(`\x2Fapi.example.dev`, "example.dev") == "api"
 	hostnames.host(`\nconsole.example.dev`, "example.dev") == "console"
 	hostnames.host(`\tconsole.example.dev`, "example.dev") == "console"
+	hostnames.host(`\bconsole.example.dev`, "example.dev") == "console"
 }
 
 test_placeholders_are_wildcards if {
@@ -54,6 +76,8 @@ test_covers if {
 	not hostnames.covers("*.apps", "a.b.apps")
 	not hostnames.covers("*.apps", "apps")
 	not hostnames.covers("console", "consolv")
+	hostnames.covers("*", "console")
+	not hostnames.covers("*", "api.staging")
 }
 
 declaration(hostnames_entries) := {"path": ".repo/conventions.toml", "contents": {"hostnames": hostnames_entries}}

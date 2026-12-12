@@ -18,3 +18,10 @@ fixtures = [
   "engineering-conventions/tests/fixtures/**",
   "engineering-conventions/examples/**",
 ]
+
+# The hosts under the organization's domain this repository may mention, as
+# labels without the domain (EC-0049). It mentions none: only the security
+# address at the domain itself, which is not a host.
+[[hostnames]]
+domain = "musher.dev"
+hosts = []

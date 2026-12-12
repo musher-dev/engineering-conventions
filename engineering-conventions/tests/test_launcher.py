@@ -131,6 +131,57 @@ def test_a_git_work_tree_is_listed_by_git(tmp_path: Path) -> None:
     assert _found(completed.stdout) == []
 
 
+def _hostnames_repo(tmp_path: Path, domain: str = "example.dev") -> Path:
+    repo = materialize(fixture_repos_dir(PRODUCT) / "clean", tmp_path / "repo")
+    with (repo / ".repo" / "conventions.toml").open("a", encoding="utf-8") as declaration:
+        declaration.write(f'\n[[hostnames]]\ndomain = "{domain}"\nhosts = []\n')
+    return repo
+
+
+def test_a_search_that_cannot_run_stops_the_launcher(tmp_path: Path) -> None:
+    # A git that refuses the search must stop the check, never pass REPO-23.
+    repo = _hostnames_repo(tmp_path)
+    (repo / "a.md").write_text("consolv.example.dev\n")
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    # Every other git command runs the git the PATH held before.
+    (fake / "git").write_text(
+        "#!/bin/sh\n"
+        'for a in "$@"; do [ "$a" = grep ] && {\n'
+        '  echo "fatal: detected dubious ownership" >&2; exit 128; }; done\n'
+        f'PATH="{os.environ["PATH"]}" exec git "$@"\n'
+    )
+    (fake / "git").chmod(0o755)
+    path = f"{fake}{os.pathsep}{os.environ['PATH']}"
+    completed = _launch("check", "--output", "json", cwd=repo, env={"PATH": path})
+    assert completed.returncode == 2
+    assert "cannot search the repository for hosts under example.dev" in completed.stderr
+    assert "dubious ownership" in completed.stderr
+
+
+def test_the_launcher_searches_files_gitattributes_hides(tmp_path: Path) -> None:
+    repo = _hostnames_repo(tmp_path)
+    (repo / ".gitattributes").write_text("*.min.js binary\nlock.yaml -diff\n")
+    (repo / "app.min.js").write_text("a='consolv.example.dev'\n")
+    (repo / "lock.yaml").write_text("url: consolv.example.dev\n")
+    (repo / "logo.bin").write_bytes(b"PNG\0 consolv.example.dev")
+    (repo / "late.txt").write_bytes(b"consolv.example.dev\n" + b"x" * 9000 + b"\0")
+    completed = _launch("check", "--output", "json", cwd=repo)
+    assert completed.returncode == 0, completed.stderr
+    found = {(path, rule) for path, rule, _, _ in _found(completed.stdout) if rule == "REPO-23"}
+    assert found == {("app.min.js", "REPO-23"), ("late.txt", "REPO-23"), ("lock.yaml", "REPO-23")}
+    assert completed.stdout == render_json(check(PRODUCT, repo, utc_now()))
+
+
+def test_the_launcher_skips_a_domain_with_a_newline(tmp_path: Path) -> None:
+    repo = _hostnames_repo(tmp_path, domain="example.dev\\n")
+    (repo / "a.md").write_text("consolv.example.dev\n")
+    completed = _launch("check", "--output", "json", cwd=repo)
+    assert completed.returncode == 0, completed.stderr
+    assert "REPO-23" not in _ids(completed.stdout)
+    assert completed.stdout == render_json(check(PRODUCT, repo, utc_now()))
+
+
 def test_unknown_arguments_print_usage(tmp_path: Path) -> None:
     completed = _launch("check", "--nope", cwd=tmp_path)
     assert completed.returncode == 2

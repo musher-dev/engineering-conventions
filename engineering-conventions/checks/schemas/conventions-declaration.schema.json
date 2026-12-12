@@ -72,6 +72,12 @@
         }
       }
     },
+    "hostnames": {
+      "description": "The hosts the repository's files may mention under each of its organization's domains, one [[hostnames]] table per domain (EC-0049). Any other host under the domain is reported (REPO-23), and so is a declared host no file mentions (REPO-24).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/hostnames" }
+    },
     "adoption": {
       "description": "A staged adoption: while it is in force, only findings in the listed families (and always ADOPT) count toward --fail-on; the rest are reported as not enforced. Once it expires, every family is enforced (ADOPT-10, ADOPT-11).",
       "type": "object",
@@ -102,6 +108,27 @@
     }
   },
   "definitions": {
+    "hostnames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "hosts"],
+      "properties": {
+        "domain": {
+          "description": "The domain, in lower case, e.g. example.dev.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+        },
+        "hosts": {
+          "description": "Each host under the domain the files may mention, as its labels without the domain, so that a find-and-replace on a hostname cannot rewrite the list along with the code: \"console\" for console.example.dev, \"api.staging\" for api.staging.example.dev, \"*.apps\" for any one label under apps.example.dev, and \"*\" for a placeholder directly under the domain, such as $APP.example.dev, which covers no real host. Empty when the files may mention no host under the domain.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*[a-z0-9_-]*|[a-z0-9_-]+)(\\.[a-z0-9_-]+)*$"
+          }
+        }
+      }
+    },
     "waiver": {
       "type": "object",
       "additionalProperties": false,

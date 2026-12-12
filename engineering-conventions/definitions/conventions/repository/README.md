@@ -1,8 +1,8 @@
 # Repository
 
-These conventions govern a repository as a whole: what it says about itself, what it is called, and where it keeps its
-product. Every repository states its identity in one file, and its name and product directory follow from that
-identity.
+These conventions govern a repository as a whole: what it says about itself, what it is called, where it keeps its
+product, and which hosts under its organization's domain it may mention. Every repository states its identity in one
+file, and its name and product directory follow from that identity.
 
 The governing rule, in one sentence:
 
@@ -24,12 +24,15 @@ Every convention here is a **draft**, owned by this repository, and every requir
 | [EC-0009 Identity declaration](identity-declaration.md) | REPO-01 – REPO-06 | The file, its registered values, how its kind selects a profile, and who owns a system |
 | [EC-0010 Repository names](repository-names.md) | REPO-07 – REPO-13 | The name's grammar and length, the tokens it may not hold, and how a repository is renamed |
 | [EC-0018 Repository layout](layout.md) | REPO-14 – REPO-22 | The product directory named after the repository, a root without product content, and Dependabot and the Taskfile naming the same directory |
+| [EC-0049 Hostnames](hostnames.md) | REPO-23 – REPO-24 | The hosts under the organization's domain the files may mention, declared as labels in `.repo/conventions.toml` |
 
 The reasoning is recorded in
 [decision 0012](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0012-repository-names.md)
-(names) and
+(names),
 [decision 0013](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0013-identity-declaration.md)
-(the declaration).
+(the declaration) and
+[decision 0048](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0048-the-runner-finds-hosts-under-a-declared-domain.md)
+(the hostname search).
 
 ## Quick reference
 

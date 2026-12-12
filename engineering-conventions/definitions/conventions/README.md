@@ -58,6 +58,7 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0046](source-code/bounded-retries.md) | Bounded retries and waits | source-code | draft |
 | [EC-0047](source-code/trust-boundaries.md) | Trust boundaries | source-code | draft |
 | [EC-0048](sites/search-indexing.md) | Search indexing | sites | draft |
+| [EC-0049](repository/hostnames.md) | Hostnames | repository | draft |
 
 ## Requirements
 
@@ -382,6 +383,8 @@ ID is permanent: it is never renumbered or reused.
 | [REPO-20](repository/layout.md#repo-20) | Dependabot updates the product's dependencies in the product directory, not the root | EC-0018 | proposed | warning | conftest |
 | [REPO-21](repository/layout.md#repo-21) | The Taskfile's PRODUCT_DIR is the declared product directory | EC-0018 | proposed | warning | conftest |
 | [REPO-22](repository/layout.md#repo-22) | Every directory a Dependabot update names exists | EC-0018 | proposed | warning | conftest |
+| [REPO-23](repository/hostnames.md#repo-23) | Every host a file mentions under a declared domain is a declared host | EC-0049 | proposed | warning | conftest |
+| [REPO-24](repository/hostnames.md#repo-24) | Every declared host is mentioned by a file | EC-0049 | proposed | warning | conftest |
 | [RETRY-01](source-code/bounded-retries.md#retry-01) | A retry loop counts failures by class against a budget, paced by one jittered backoff at one layer | EC-0046 | proposed | warning | review |
 | [RETRY-02](source-code/bounded-retries.md#retry-02) | An exhausted retry budget is surfaced, and stops the loop only when no retry can succeed without new inputs | EC-0046 | proposed | warning | review |
 | [RETRY-03](source-code/bounded-retries.md#retry-03) | Every wait has a deadline from measured latency that fits inside the deadline containing it | EC-0046 | proposed | warning | review |

@@ -1,6 +1,8 @@
 import json
+import os
 import shutil
 import subprocess
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -351,6 +353,11 @@ def test_selection_is_read_from_the_launcher(product: Path) -> None:
         "web/contracts/vendor/platform-api/contracts/openapi/release.json"
     )
     assert chosen.text_limit > 0
+    assert chosen.domain_pattern.search("example.dev")
+    assert not chosen.domain_pattern.search("example")
+    assert not chosen.domain_pattern.search("ex(ample.dev")
+    assert chosen.hostname_labels.startswith("(^|")
+    assert chosen.hostname_tail
 
 
 def test_selection_needs_the_launcher_patterns(tmp_path: Path) -> None:
@@ -446,6 +453,121 @@ def test_inventory_document_embeds_mirrored_files(product: Path, tmp_path: Path)
     files = run.inventory(tmp_path)
     listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
     assert as_map(listing["texts"]) == {".devcontainer/stacks/a.conf": "a = x\n"}
+
+
+def test_inventory_document_finds_hosts_under_each_declared_domain(
+    product: Path, tmp_path: Path
+) -> None:
+    # git grep's matches for each domain [[hostnames]] lists (EC-0049,
+    # decision 0048), with the character before each host for Rego to read;
+    # binary files and undeclared domains are not searched.
+    chosen = run.selection(product)
+    (tmp_path / ".repo").mkdir()
+    (tmp_path / ".repo" / "conventions.toml").write_text(
+        '[[hostnames]]\ndomain = "Example.dev"\nhosts = ["console"]\n\n'
+        '[[hostnames]]\ndomain = "not a domain"\nhosts = []\n'
+    )
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.md").write_text(
+        "Sign in at https://Consolv.example.dev.\nredirect=https%3A%2F%2Fauth.example.dev\n"
+        "Not other.example.com or team@example.dev.\n"
+    )
+    (tmp_path / "logo.bin").write_bytes(b"\0console.example.dev")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {
+        "example.dev": [
+            {"path": "docs/a.md", "line": 1, "text": "/Consolv.example.dev."},
+            {"path": "docs/a.md", "line": 2, "text": "%2Fauth.example.dev"},
+        ]
+    }
+
+
+def test_inventory_document_searches_nothing_without_hostnames(
+    product: Path, tmp_path: Path
+) -> None:
+    chosen = run.selection(product)
+    (tmp_path / "a.md").write_text("console.example.dev\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
+    (tmp_path / ".repo").mkdir()
+    (tmp_path / ".repo" / "conventions.toml").write_text("hostnames = [\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
+
+
+def _declare_example(repo: Path, domain: str = "example.dev") -> None:
+    (repo / ".repo").mkdir()
+    (repo / ".repo" / "conventions.toml").write_text(
+        f'[[hostnames]]\ndomain = "{domain}"\nhosts = ["console"]\n'
+    )
+
+
+def test_inventory_document_ignores_gitattributes(product: Path, tmp_path: Path) -> None:
+    # A file marked binary or -diff is still searched; only a NUL in its first
+    # bytes makes a file binary (decision 0048).
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / ".gitattributes").write_text("*.min.js binary\nlock.yaml -diff\n")
+    (tmp_path / "app.min.js").write_text("a='consolv.example.dev'\n")
+    (tmp_path / "lock.yaml").write_text("url: consolv.example.dev\n")
+    (tmp_path / "logo.bin").write_bytes(b"PNG\0 consolv.example.dev")
+    # A NUL past the first 8000 bytes leaves a file text, as git reads it.
+    (tmp_path / "late.txt").write_bytes(b"consolv.example.dev\n" + b"x" * 9000 + b"\0")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    found = as_list(as_map(listing["hostnames"])["example.dev"])
+    assert sorted(found, key=str) == sorted(
+        [
+            {"path": "app.min.js", "line": 1, "text": "'consolv.example.dev"},
+            {"path": "late.txt", "line": 1, "text": "consolv.example.dev"},
+            {"path": "lock.yaml", "line": 1, "text": " consolv.example.dev"},
+        ],
+        key=str,
+    )
+
+
+def test_a_search_that_cannot_run_stops_the_check(
+    product: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A git that refuses the search (dubious ownership, exit 128) must never
+    # pass REPO-23 with no findings.
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / "a.md").write_text("consolv.example.dev\n")
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "git").write_text("#!/bin/sh\necho 'fatal: detected dubious ownership' >&2\nexit 128\n")
+    (fake / "git").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{fake}{os.pathsep}{os.environ['PATH']}")
+    files = run.inventory(tmp_path)
+    with pytest.raises(run.RunnerError, match="dubious ownership"):
+        run.inventory_document(tmp_path, files, None, chosen)
+
+
+def test_a_domain_with_a_newline_is_not_searched(product: Path, tmp_path: Path) -> None:
+    chosen = run.selection(product)
+    _declare_example(tmp_path, domain="example.dev\\n")
+    (tmp_path / "a.md").write_text("consolv.example.dev\n")
+    files = run.inventory(tmp_path)
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert listing["hostnames"] == {}
+
+
+def test_a_long_line_is_searched_in_bounded_time(product: Path, tmp_path: Path) -> None:
+    # The pattern reads at most eight labels of 63 characters before the
+    # domain, so a megabyte of dotted text costs no more than a second or so.
+    chosen = run.selection(product)
+    _declare_example(tmp_path)
+    (tmp_path / "long.txt").write_text("a." * 500_000 + " consolv.example.dev\n")
+    files = run.inventory(tmp_path)
+    started = time.monotonic()
+    listing = as_map(run.inventory_document(tmp_path, files, None, chosen)["conventions_inventory"])
+    assert time.monotonic() - started < 30
+    found = as_list(as_map(listing["hostnames"])["example.dev"])
+    assert [as_map(entry)["text"] for entry in found][-1] == " consolv.example.dev"
 
 
 def test_the_contract_carries_runtime_requirements(product: Path) -> None:

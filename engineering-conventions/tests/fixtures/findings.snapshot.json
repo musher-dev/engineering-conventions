@@ -1309,6 +1309,21 @@
     [".github/dependabot.yml", "DEPS-11", "warning", "nothing updates the actions used by the composite action in .github/actions/setup-tools; add \"/.github/actions/setup-tools\" to the directories of a github-actions update in the Dependabot configuration, or configure Renovate", true],
     [".github/dependabot.yml", "REPO-22", "warning", "the github-actions update names the directory \"/.github/actions/setup\", which does not exist; correct it, or remove it", true]
   ],
+  "repo-23-mangled-hostname": [
+    [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"console\", but no file mentions console.example.dev; remove it, so the list holds only hosts in use", true],
+    ["docs/blog/analytics.md", "REPO-23", "warning", "lines 3 and 6 mention consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
+    ["platform-api/deploy/health.yaml", "REPO-23", "warning", "line 4 mentions *.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; a placeholder for any host directly under the domain, such as a variable; if the files may name a host that way, add \"*\" to hosts, which covers no real host; otherwise name the host", true],
+    ["platform-api/deploy/health.yaml", "REPO-23", "warning", "lines 5, 6 and 7 mention *-consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"*-consolv\" to hosts", true],
+    ["platform-api/internal/links.go", "REPO-23", "warning", "line 4 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
+    ["platform-api/internal/links_test.go", "REPO-23", "warning", "line 6 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true],
+    ["platform-api/openapi/vendor-billing.yaml", "REPO-23", "warning", "line 6 mentions consolv.example.dev, which [[hostnames]] in .repo/conventions.toml does not declare under example.dev; if it is a typo of console.example.dev, correct it; if it is a real host, add \"consolv\" to hosts", true]
+  ],
+  "repo-23-passes-host-shapes": [],
+  "repo-24-passes-hosts-in-use": [],
+  "repo-24-unmentioned-host": [
+    [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"docs.example.dev\", which already ends in the domain; list the host's labels alone, \"docs\"", true],
+    [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"legacy\", but no file mentions legacy.example.dev; remove it, so the list holds only hosts in use", true]
+  ],
   "repository-github-exempt": [
     [".repo/repository.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
     [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is documentation but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]

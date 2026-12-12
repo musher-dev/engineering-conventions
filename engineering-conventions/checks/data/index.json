@@ -352,6 +352,13 @@
           "status": "draft",
           "title": "Search indexing",
           "topic": "sites"
+        },
+        "EC-0049": {
+          "authority": "self",
+          "path": "definitions/conventions/repository/hostnames.md",
+          "status": "draft",
+          "title": "Hostnames",
+          "topic": "repository"
         }
       },
       "copy": {
@@ -550,6 +557,30 @@
             "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
             "type": "string"
           },
+          "hostnames": {
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "description": "The domain, in lower case, e.g. example.dev.",
+                "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+                "type": "string"
+              },
+              "hosts": {
+                "description": "Each host under the domain the files may mention, as its labels without the domain, so that a find-and-replace on a hostname cannot rewrite the list along with the code: \"console\" for console.example.dev, \"api.staging\" for api.staging.example.dev, \"*.apps\" for any one label under apps.example.dev, and \"*\" for a placeholder directly under the domain, such as $APP.example.dev, which covers no real host. Empty when the files may mention no host under the domain.",
+                "items": {
+                  "pattern": "^(\\*[a-z0-9_-]*|[a-z0-9_-]+)(\\.[a-z0-9_-]+)*$",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "domain",
+              "hosts"
+            ],
+            "type": "object"
+          },
           "waiver": {
             "additionalProperties": false,
             "properties": {
@@ -668,6 +699,14 @@
               }
             },
             "type": "object"
+          },
+          "hostnames": {
+            "description": "The hosts the repository's files may mention under each of its organization's domains, one [[hostnames]] table per domain (EC-0049). Any other host under the domain is reported (REPO-23), and so is a declared host no file mentions (REPO-24).",
+            "items": {
+              "$ref": "#/definitions/hostnames"
+            },
+            "minItems": 1,
+            "type": "array"
           },
           "paths": {
             "additionalProperties": false,
@@ -5515,6 +5554,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -5883,6 +5924,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -6254,6 +6297,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -6622,6 +6667,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -6993,6 +7040,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -7361,6 +7410,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -7732,6 +7783,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -8101,6 +8154,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -8474,6 +8529,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -8844,6 +8901,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -9218,6 +9277,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -9590,6 +9651,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -9963,6 +10026,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -10331,6 +10396,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -10702,6 +10769,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -11070,6 +11139,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -11442,6 +11513,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -11812,6 +11885,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -12185,6 +12260,8 @@
             "REPO-20",
             "REPO-21",
             "REPO-22",
+            "REPO-23",
+            "REPO-24",
             "RETRY-01",
             "RETRY-02",
             "RETRY-03",
@@ -12555,6 +12632,8 @@
             "REPO-20": "warning",
             "REPO-21": "warning",
             "REPO-22": "warning",
+            "REPO-23": "warning",
+            "REPO-24": "warning",
             "RETRY-01": "warning",
             "RETRY-02": "warning",
             "RETRY-03": "warning",
@@ -17203,6 +17282,32 @@
           "since": "0.6.0",
           "status": "proposed",
           "title": "Every directory a Dependabot update names exists",
+          "waivable": true
+        },
+        "REPO-23": {
+          "aliases": [],
+          "anchor": "repo-23",
+          "convention": "EC-0049",
+          "engine": "conftest",
+          "package": "conventions.checks.repository.hostnames",
+          "path": "definitions/conventions/repository/hostnames.md",
+          "severity": "warning",
+          "since": "0.9.11",
+          "status": "proposed",
+          "title": "Every host a file mentions under a declared domain is a declared host",
+          "waivable": true
+        },
+        "REPO-24": {
+          "aliases": [],
+          "anchor": "repo-24",
+          "convention": "EC-0049",
+          "engine": "conftest",
+          "package": "conventions.checks.repository.hostnames",
+          "path": "definitions/conventions/repository/hostnames.md",
+          "severity": "warning",
+          "since": "0.9.11",
+          "status": "proposed",
+          "title": "Every declared host is mentioned by a file",
           "waivable": true
         },
         "RETRY-01": {

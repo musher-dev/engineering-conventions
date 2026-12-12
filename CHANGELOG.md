@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.12](https://github.com/musher-dev/engineering-conventions/compare/v0.9.11...v0.9.12) (2026-12-12)
+
+
+### Features
+
+* **conventions:** report hosts under a domain that are not declared ([#188](https://github.com/musher-dev/engineering-conventions/issues/188)) ([59f6303](https://github.com/musher-dev/engineering-conventions/commit/59f63039a1c3e99e1d0e173af124c7807a1a50c0))
+
 ## [0.9.11](https://github.com/musher-dev/engineering-conventions/compare/v0.9.10...v0.9.11) (2026-12-12)
 
 

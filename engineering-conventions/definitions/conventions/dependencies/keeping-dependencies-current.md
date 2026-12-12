@@ -170,7 +170,7 @@ jobs:
     with:
       environment: release
     secrets:
-      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 The token comes from the release App, installed on every repository. Its client ID is the Actions variable
@@ -178,10 +178,9 @@ The token comes from the release App, installed on every repository. Its client 
 ([GHA-52](../github-actions/releases-and-deployments.md#gha-52)); the App needs only read access to the producers'
 contents. Where the key is held in a GitHub environment, such as a `release` environment that admits `main` only, the
 `environment` input names it: a job that calls a reusable workflow cannot enter an environment, so the reusable
-workflow's job does. The key is passed under its own name, `RELEASE_APP_PRIVATE_KEY`, the name GitHub resolves against
-that environment's secrets; both need the workflow at 0.9.11 or later. A repository whose key is a repository secret
-leaves `environment` out, and may still pass it as `release-app-private-key`. A repository that holds the
-musher-automation App's pair instead passes `automation-app-private-key: ${{
+workflow's job does, and the secret passed resolves against that environment's secrets; `environment` needs the
+workflow at 0.9.11 or later. A repository whose key is a repository secret leaves `environment` out. A repository that
+holds the musher-automation App's pair instead passes `automation-app-private-key: ${{
 secrets.AUTOMATION_APP_PRIVATE_KEY }}`, read with `AUTOMATION_APP_CLIENT_ID`, with the workflow pinned at 0.9.5 or
 later; that App is installed on every repository too. A token that cannot be minted is a warning, not a failure, and
 the private producers' pins read grey. Without either secret, the workflow reads the producers with the job's own

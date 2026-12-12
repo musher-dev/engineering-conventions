@@ -14,8 +14,18 @@ name: Reusable Maintain Dependency Badges
 #         contents: write  # push the badges branch
 #       # vX.Y.Z, the release whose commit <sha> is
 #       uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependency-badges.yml@<sha>
+#       with:
+#         environment: release
 #       secrets:
-#         release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+#         RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+#
+# A caller that keeps the release App's key in a GitHub environment, such as
+# a `release` environment that admits `main` only, names it in `environment`:
+# a job that calls a reusable workflow cannot enter an environment itself, so
+# this workflow's job does. The key is then read under its own name,
+# RELEASE_APP_PRIVATE_KEY, which is the name GitHub resolves against that
+# environment's secrets; the caller must still pass it. A caller whose key is
+# a repository secret may leave `environment` out and pass either name.
 #
 # It runs the `conventions` the caller's .config/mise/config.toml pins, which
 # must be 0.9.4 or later, so that pin, not this workflow's SHA, decides how a
@@ -33,12 +43,28 @@ name: Reusable Maintain Dependency Badges
 
 on:
   workflow_call:
+    inputs:
+      environment:
+        description: >-
+          The caller's GitHub environment that holds RELEASE_APP_PRIVATE_KEY,
+          such as `release`. The job runs in it, so a run on a ref the
+          environment does not admit is refused. Empty: no environment.
+        type: string
+        required: false
+        default: ""
     secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        description: >-
+          The musher-release App's private key, passed under the name of the
+          secret that holds it, so a key held in `environment` reaches this
+          job; its client ID is the caller's RELEASE_APP_CLIENT_ID variable.
+          Without it, release-app-private-key or the automation App's key,
+          only public producers are read.
+        required: false
       release-app-private-key:
         description: >-
-          The musher-release App's private key; its client ID is the
-          caller's RELEASE_APP_CLIENT_ID variable. Without it or the
-          automation App's key, only public producers are read.
+          The musher-release App's private key, from a repository secret.
+          RELEASE_APP_PRIVATE_KEY is used when both are passed.
         required: false
       automation-app-private-key:
         description: >-
@@ -55,10 +81,11 @@ jobs:
     name: Badges
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: ${{ inputs.environment }}
     permissions:
       contents: write  # push the badges branch with the job's own token
     env:
-      HAS_RELEASE_KEY: ${{ secrets.release-app-private-key != '' }}
+      HAS_RELEASE_KEY: ${{ (secrets.RELEASE_APP_PRIVATE_KEY || secrets.release-app-private-key) != '' }}
       HAS_AUTOMATION_KEY: ${{ secrets.automation-app-private-key != '' }}
     steps:
       - name: Check out the repository
@@ -119,7 +146,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.release-app-private-key }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY || secrets.release-app-private-key }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ steps.producers.outputs.repositories }}
           permission-contents: read

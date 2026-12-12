@@ -30,7 +30,7 @@ requirements:
     title: Every host a file mentions under a declared domain is a declared host
     status: proposed
     severity: warning
-    since: 0.9.11
+    since: 0.9.12
     validation:
       engine: conftest
       package: conventions.checks.repository.hostnames
@@ -38,7 +38,7 @@ requirements:
     title: Every declared host is mentioned by a file
     status: proposed
     severity: warning
-    since: 0.9.11
+    since: 0.9.12
     validation:
       engine: conftest
       package: conventions.checks.repository.hostnames
@@ -184,7 +184,7 @@ export const analyticsHost = "https://v.example.dev";
 A host that is real and should be mentioned goes in `hosts`. A file that must keep an unknown host for a while, such
 as a changelog that records a mistake, takes a waiver scoped to its path.
 
-Checked by: conftest · Severity: warning · Since: 0.9.11
+Checked by: conftest · Severity: warning · Since: 0.9.12
 
 ### REPO-24
 
@@ -217,7 +217,7 @@ domain = "example.dev"
 hosts = ["console", "docs.example.dev", "legacy"]
 ```
 
-Checked by: conftest · Severity: warning · Since: 0.9.11
+Checked by: conftest · Severity: warning · Since: 0.9.12
 
 ## Adopting
 

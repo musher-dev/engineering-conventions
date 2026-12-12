@@ -14,8 +14,17 @@ name: Reusable Maintain Dependency Badges
 #         contents: write  # push the badges branch
 #       # vX.Y.Z, the release whose commit <sha> is
 #       uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependency-badges.yml@<sha>
+#       with:
+#         environment: release
 #       secrets:
 #         release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+#
+# A caller that keeps the release App's key in a GitHub environment, such as
+# a `release` environment that admits `main` only, names it in `environment`:
+# a job that calls a reusable workflow cannot enter an environment itself, so
+# this workflow's job does, and the secret the caller passes resolves against
+# that environment's secrets. The caller must still pass it. A caller whose
+# key is a repository secret leaves `environment` out.
 #
 # It runs the `conventions` the caller's .config/mise/config.toml pins, which
 # must be 0.9.4 or later, so that pin, not this workflow's SHA, decides how a
@@ -33,6 +42,15 @@ name: Reusable Maintain Dependency Badges
 
 on:
   workflow_call:
+    inputs:
+      environment:
+        description: >-
+          The caller's GitHub environment that holds RELEASE_APP_PRIVATE_KEY,
+          such as `release`. The job runs in it, so a run on a ref the
+          environment does not admit is refused. Empty: no environment.
+        type: string
+        required: false
+        default: ""
     secrets:
       release-app-private-key:
         description: >-
@@ -55,6 +73,7 @@ jobs:
     name: Badges
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: ${{ inputs.environment }}
     permissions:
       contents: write  # push the badges branch with the job's own token
     env:

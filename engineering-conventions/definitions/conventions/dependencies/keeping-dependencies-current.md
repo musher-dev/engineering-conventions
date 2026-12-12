@@ -167,6 +167,8 @@ jobs:
     permissions:
       contents: write  # push the badges branch
     uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependency-badges.yml@<sha>  # vX.Y.Z
+    with:
+      environment: release
     secrets:
       release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
@@ -174,7 +176,11 @@ jobs:
 The token comes from the release App, installed on every repository. Its client ID is the Actions variable
 `RELEASE_APP_CLIENT_ID` and its private key the secret `RELEASE_APP_PRIVATE_KEY`
 ([GHA-52](../github-actions/releases-and-deployments.md#gha-52)); the App needs only read access to the producers'
-contents. A repository that holds the musher-automation App's pair instead passes `automation-app-private-key: ${{
+contents. Where the key is held in a GitHub environment, such as a `release` environment that admits `main` only, the
+`environment` input names it: a job that calls a reusable workflow cannot enter an environment, so the reusable
+workflow's job does, and the secret passed resolves against that environment's secrets; `environment` needs the
+workflow at 0.9.11 or later. A repository whose key is a repository secret leaves `environment` out. A repository that
+holds the musher-automation App's pair instead passes `automation-app-private-key: ${{
 secrets.AUTOMATION_APP_PRIVATE_KEY }}`, read with `AUTOMATION_APP_CLIENT_ID`, with the workflow pinned at 0.9.5 or
 later; that App is installed on every repository too. A token that cannot be minted is a warning, not a failure, and
 the private producers' pins read grey. Without either secret, the workflow reads the producers with the job's own

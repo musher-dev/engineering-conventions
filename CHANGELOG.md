@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.11](https://github.com/musher-dev/engineering-conventions/compare/v0.9.10...v0.9.11) (2026-12-12)
+
+
+### Features
+
+* **conventions:** let the badges workflow run in a key's environment ([#190](https://github.com/musher-dev/engineering-conventions/issues/190)) ([437a959](https://github.com/musher-dev/engineering-conventions/commit/437a9598395ed36c793dfc429b1620c6822c7987))
+
 ## [0.9.10](https://github.com/musher-dev/engineering-conventions/compare/v0.9.9...v0.9.10) (2026-12-07)
 
 

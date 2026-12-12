@@ -17292,7 +17292,7 @@
           "package": "conventions.checks.repository.hostnames",
           "path": "definitions/conventions/repository/hostnames.md",
           "severity": "warning",
-          "since": "0.9.11",
+          "since": "0.9.12",
           "status": "proposed",
           "title": "Every host a file mentions under a declared domain is a declared host",
           "waivable": true
@@ -17305,7 +17305,7 @@
           "package": "conventions.checks.repository.hostnames",
           "path": "definitions/conventions/repository/hostnames.md",
           "severity": "warning",
-          "since": "0.9.11",
+          "since": "0.9.12",
           "status": "proposed",
           "title": "Every declared host is mentioned by a file",
           "waivable": true

@@ -30,3 +30,21 @@ source = "engineering-conventions/checks/vale/"
 publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/engineering-conventions/releases"
 docs = "docs/consuming.md#lint-a-sites-copy"
+
+# The requirement index (decision 0049): every convention, requirement,
+# profile and vocabulary list a release holds, as the checks read them.
+# Other repositories read it to show and link the requirements, so it is an
+# interface, delivered by the bundle with a release record that lists it
+# (EC-0031). `task generate` writes it from the definitions. It is gated:
+# `contracts:breaking` ranks its diff since the last release by decision
+# 0005's classification, and fails a break that no commit marks breaking.
+[[interfaces]]
+id = "requirements-index"
+format = "data"
+description = "Every convention, requirement, profile and vocabulary list of a release, as JSON, for tools that show or link them."
+definitions = ["engineering-conventions/checks/data/index.json"]
+delivered_by = "engineering-conventions"
+compatibility = "gated"
+audience = "internal"
+generated = true
+docs = "docs/consuming.md#read-the-requirement-index"

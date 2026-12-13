@@ -125,8 +125,10 @@ jobs:
             exit 1
           fi
 
+      # contracts:bundle builds the bundle with the release record of the
+      # interface it delivers, the requirement index (IFACE-13).
       - name: Build the release bundle and verify it
-        run: task bundle:build bundle:verify
+        run: task contracts:bundle bundle:verify
 
       # Kept long enough for "Re-run failed jobs" on Attest or Finalize.
       - name: Upload the release assets for the Attest job

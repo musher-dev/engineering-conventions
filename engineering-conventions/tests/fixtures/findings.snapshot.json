@@ -1126,8 +1126,15 @@
   "out-01-undeclared-outputs": [
     [".github/workflows/publish.yml", "OUT-01", "warning", "publish.yml publishes an output, but the repository has no .repo/outputs.toml; declare each output it publishes there", true]
   ],
+  "out-02-interface-standard-without-url": [
+    [".repo/outputs.toml", "OUT-02", "warning", "`interfaces.0.standards.0`: url is required.", true],
+    [".repo/outputs.toml", "REL-01", "warning", "the repository declares versioned outputs (contracts) but has no release-please config at .github/release-please/config.json; release them with release-please in manifest mode so every version has a tag, a changelog and a GitHub Release", true]
+  ],
   "out-02-invalid-declaration": [
     [".repo/outputs.toml", "OUT-02", "warning", "`outputs.0`: Additional property name is not allowed.", true]
+  ],
+  "out-02-passes-interface-standards": [
+    [".repo/outputs.toml", "REL-01", "warning", "the repository declares versioned outputs (contracts) but has no release-please config at .github/release-please/config.json; release them with release-please in manifest mode so every version has a tag, a changelog and a GitHub Release", true]
   ],
   "out-03-retired-contract-kind": [
     [".repo/outputs.toml", "OUT-03", "warning", "output \"api-image\" has kind \"contract\", which is retired; declare the definition as an [[interfaces]] entry (schema_version = 2) delivered by the bundle, site or library output that ships it", true]

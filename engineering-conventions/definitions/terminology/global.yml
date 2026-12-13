@@ -508,6 +508,45 @@ terms:
     tags: [interfaces.compatibility]
     stability: provisional
 
+  # API words: how an interface a running product serves is named, apart
+  # from the operations it exposes and the document it is checked against.
+  # Prior art calls the served thing an API (Backstage's kind API) and its
+  # set of operations its surface; "API surface" fuses the two, so neither
+  # word is used for the other.
+  - id: interfaces.api
+    display_name: API
+    definition: >-
+      One interface a running product serves at one base path, to one
+      audience, under one credential and one compatibility promise. Its
+      definition is declared in [[interfaces]] in .repo/outputs.toml; its
+      operations are its surface.
+    tags: [interfaces]
+    stability: provisional
+  - id: interfaces.operation
+    display_name: operation
+    definition: >-
+      One action an API answers: an HTTP method on a path, an MCP tool, or
+      an endpoint a protocol standard defines.
+    tags: [interfaces]
+    stability: provisional
+  - id: interfaces.surface
+    display_name: surface
+    definition: >-
+      The set of an API's operations: how many it answers, and which parts
+      of the product answer them. A surface belongs to one API; it is not
+      the API itself.
+    tags: [interfaces]
+    stability: provisional
+  - id: interfaces.definition
+    display_name: definition
+    definition: >-
+      The machine-readable document an interface keeps to (an OpenAPI,
+      AsyncAPI or JSON Schema document, a data document) or the protocol
+      standard its tests hold it to. An [[interfaces]] entry lists its
+      files in definitions.
+    tags: [interfaces]
+    stability: provisional
+
   # Runtime capabilities: what an environment binding reaches when it is not
   # another Musher service, the capability field of a binding in
   # env.schema.yaml (ENVS-18). A capability names what the code needs, never
@@ -1277,6 +1316,26 @@ terms:
       deviation, not conformance.
     tags: [governance]
     stability: stable
+  # A standard is external and a convention is this repository's; each
+  # checkable statement taken from either is a requirement. "Rule" is not a
+  # second word for it: .claude/rules/ already means prose (docs/authoring.md).
+  - id: governance.standard
+    display_name: standard
+    definition: >-
+      An external standard or convention set a repository follows, such as
+      an RFC, a protocol specification or JSON Schema, named with the
+      version it follows. A convention published here is not a standard;
+      a checkable statement taken from either is a requirement.
+    tags: [governance]
+    stability: provisional
+  - id: governance.enforcement
+    display_name: enforcement
+    definition: >-
+      How a requirement is held: the check that runs it, where it runs
+      (pre-commit, pre-push, CI, release or runtime) and whether it blocks,
+      as a gate does, or only advises.
+    tags: [governance]
+    stability: provisional
 
   # Source-code words: how EC-0045 to EC-0047 talk about the status a
   # resource reports, the retries and waits that decide it, and the holds a

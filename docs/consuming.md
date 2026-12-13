@@ -425,6 +425,29 @@ name what each environment binding reaches: `target = "platform-api#public-http"
 registered `capability` such as `postgresql`. The rules are the [dependencies](../engineering-conventions/definitions/conventions/dependencies/README.md)
 topic and [EC-0020](../engineering-conventions/definitions/conventions/environment/env-schema.md).
 
+## Read the requirement index
+
+A tool that shows or links the requirements, such as an organization's architecture site, reads them from the
+requirement index, `engineering-conventions/checks/data/index.json`, rather than parsing the convention documents. It
+is the interface `engineering-conventions#requirements-index` ([decision
+0049](decisions/0049-an-interface-names-the-standards-it-follows.md)): under `conventions.index`, each requirement by
+its ID with its title, status, severity, `since`, convention, document path and anchor; each convention by its ID; the
+profiles; and the vocabulary lists the checks read. A requirement's page is its document's path on the release's tag,
+with the anchor: `https://github.com/musher-dev/engineering-conventions/blob/v<version>/engineering-conventions/<path>#<anchor>`.
+
+The index is `gated`. A change that breaks a reader of it, a requirement ID removed or a term renamed, ships only in a
+release marked breaking, and every release's bundle carries `release.json`, the release record that lists the index
+with its SHA-256. Vendor it like any interface, at `<product>/contracts/vendor/engineering-conventions/engineering-conventions/`
+with that record unchanged and the index at `checks/data/index.json`, and pin it:
+
+```toml
+[[dependencies]]
+repository = "engineering-conventions"
+output = "engineering-conventions"
+interfaces = ["requirements-index"]
+version = "0.9.13"
+```
+
 ## Lint a site's copy
 
 A repository that publishes a site, or whose kind is `website` or `documentation`, lints the site's copy with Vale

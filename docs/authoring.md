@@ -9,7 +9,7 @@ applies them.
 
 | Word | Means | Not |
 | --- | --- | --- |
-| **convention** | A document with an `EC-NNNN` ID, holding related requirements | `standard`, `policy` |
+| **convention** | A document with an `EC-NNNN` ID, holding related requirements | `standard` (an external document a repository follows), `policy` |
 | **requirement** | One normative statement with a `<FAMILY>-<NN>` ID | `rule` (`.claude/rules` already means prose) |
 | **check** | An implementation that validates a requirement: a Rego package, a schema, a Vale rule, a platform check such as CI-14 | |
 | **waiver** | A consumer's time-boxed, tracked deviation from a requirement | `exception` (Conftest and Python both use that word) |
@@ -18,7 +18,7 @@ applies them.
 | **conventions declaration** | A consumer's `.repo/conventions.toml` | `manifest` |
 | **output** | Something a repository publishes for others to consume: an image, library, command-line tool, bundle or site | `artifact` (GitHub Actions already means a workflow's upload) |
 | **outputs declaration** | A publishing repository's `.repo/outputs.toml` | |
-| **interface** | A surface another repository builds or runs against, declared in `[[interfaces]]` and addressed as `<repository>#<id>` | `contract` (the retired output kind), `API` (one format of many) |
+| **interface** | A surface another repository builds or runs against, declared in `[[interfaces]]` and addressed as `<repository>#<id>` | `contract` (the retired output kind), `API` (what a running product serves; its definition is one interface) |
 | **dependencies declaration** | A consuming repository's `.repo/dependencies.toml`: each vendored release and its pin | `lock file` |
 | **identity declaration** | Every repository's `.repo/repository.toml`: its name, system, component, kind, owner, lifecycle, audience and tier | `manifest`, `catalog-info` |
 | **system** | A registered grouping of repositories, the first token of each of their names, such as `platform` | `team`, `domain` |

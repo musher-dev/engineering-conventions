@@ -141,6 +141,30 @@
         "docs": {
           "description": "The document that says how to build against it, relative to the repository root, with an optional #anchor.",
           "$ref": "common.schema.json#/definitions/repoPath"
+        },
+        "standards": {
+          "description": "The external standards the interface follows, such as its format's specification, an RFC or a protocol specification, each with the version followed when the standard has one.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "url"],
+            "properties": {
+              "title": {
+                "description": "The standard's name as its publisher gives it, e.g. RFC 8707: Resource Indicators for OAuth 2.0.",
+                "$ref": "common.schema.json#/definitions/nonEmptyString"
+              },
+              "url": {
+                "description": "The standard's canonical https URL, of the version followed when it has one.",
+                "$ref": "common.schema.json#/definitions/httpsUrl"
+              },
+              "version": {
+                "description": "The version followed, as the standard writes it, e.g. 2025-06-18 or 2020-12. Omitted for a standard that has none, such as an RFC.",
+                "$ref": "common.schema.json#/definitions/nonEmptyString"
+              }
+            }
+          }
         }
       }
     }

@@ -229,11 +229,14 @@ jobs:
           install-args: >-
             aqua:go-task/task aqua:astral-sh/uv python pipx:check-jsonschema
             aqua:mikefarah/yq aqua:vale-cli/vale
+      # contracts:check is generate:check under the name every producer of an
+      # interface offers (IFACE-12): the requirement index is one of the
+      # generated files.
       - name: Validate schemas, generated files and prose
         env:
           # Generating needs the CLI, not its linters and test runner.
           UV_NO_DEV: "1"
-        run: task schemas:check schemas:validate generate:check prose:lint
+        run: task schemas:check schemas:validate contracts:check prose:lint
 
       # Last, so it runs only when every check above passed (decision 0040).
       - name: Record that this job passed on these inputs
@@ -276,6 +279,10 @@ jobs:
             || github.event.merge_group.base_sha
             || github.event.before }}
         run: task cli:invariants BASELINE="$BASELINE"
+      # The requirement index is a gated interface (decision 0049): a break
+      # since the last release tag must be marked breaking (IFACE-12).
+      - name: Compare the requirement index with the last release
+        run: task contracts:breaking
 
   conventions:
     name: Conventions / Self

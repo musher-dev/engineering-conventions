@@ -209,12 +209,14 @@ dependencies_documents := [doc.contents |
 	doc.path == dependencies_path
 ]
 
+# The obsolete identity declaration (EC-0009, retired by decision 0050). A
+# repository that still has one is reported (ADOPT-12), and lib/repository
+# reads what it says that .repo/conventions.toml does not, until it is gone.
 repository_path := ".repo/repository.toml"
 
 repository_declared if repository_path in repository_files
 
-# The identity declaration (EC-0009), read like the other declarations: a
-# non-mapping reads as empty, and REPO-02 reports its shape.
+# Read like the other declarations: a non-mapping reads as empty.
 default repository_declaration := {}
 
 repository_declaration := doc.contents if {
@@ -228,9 +230,10 @@ repository_documents := [doc.contents |
 	doc.path == repository_path
 ]
 
-# The repository's actual name, when the runner knows it: bin/conventions
-# adds it to the inventory from --repository, GITHUB_REPOSITORY or the origin
-# remote (EC-0010). Undefined when the runner could not tell.
+# The repository's actual name and owner, when the runner knows them:
+# bin/conventions adds them to the inventory from --repository,
+# GITHUB_REPOSITORY or the origin remote (decision 0050). Each is undefined
+# when the runner could not tell.
 actual_repository_names contains name if {
 	some doc in inventory_documents
 	name := doc.contents.conventions_inventory.repository.name
@@ -241,6 +244,18 @@ actual_repository_names contains name if {
 actual_repository_name := name if {
 	count(actual_repository_names) == 1
 	some name in actual_repository_names
+}
+
+actual_repository_owners contains owner if {
+	some doc in inventory_documents
+	owner := doc.contents.conventions_inventory.repository.owner
+	is_string(owner)
+	owner != ""
+}
+
+actual_repository_owner := owner if {
+	count(actual_repository_owners) == 1
+	some owner in actual_repository_owners
 }
 
 # Where mise reads project configuration (its config search), plus the dev

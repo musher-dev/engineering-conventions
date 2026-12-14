@@ -244,7 +244,7 @@ REPO-14 or REPO-15 is reported instead.
 **Correct:**
 
 ```text
-.repo/repository.toml         # kind = "service", [layout] product = "platform-api"
+.repo/conventions.toml        # profile = "service", [layout] product = "platform-api"
 platform-api/go.mod
 platform-api/env.schema.yaml
 ```
@@ -252,7 +252,7 @@ platform-api/env.schema.yaml
 **Incorrect:**
 
 ```text
-.repo/repository.toml         # kind = "service", [layout] product = "platform-api"
+.repo/conventions.toml        # profile = "service", [layout] product = "platform-api"
 platform-api/go.mod
 platform-api/.env.example     # the variables, undeclared; ENVS-26 reports it too
 ```

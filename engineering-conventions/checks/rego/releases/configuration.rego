@@ -13,6 +13,7 @@ package conventions.checks.releases.configuration
 
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
+import data.conventions.lib.profile
 import data.conventions.lib.release_please as rp
 import data.conventions.lib.steps
 
@@ -337,8 +338,9 @@ findings contains lib.finding("REL-09", rp.config_path, message) if {
 }
 
 findings contains lib.finding("REL-09", rp.config_path, message) if {
-	kind := files.repository_declaration.kind
-	is_string(kind)
+	# The profile is the repository's kind; base-repo, the default, is none.
+	kind := profile.name
+	kind != "base-repo"
 	not kind in prose_kinds
 	some path, settings in rp.settings
 	visible(changelog_sections(settings), "docs")

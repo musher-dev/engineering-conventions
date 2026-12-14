@@ -159,7 +159,8 @@ Checked by: conftest · Severity: warning · Since: 0.6.2
 
 The organization releases through one GitHub App, identified by the Actions variable `RELEASE_APP_CLIENT_ID` and
 the secret `RELEASE_APP_PRIVATE_KEY`, set on each repository that releases. One App means one bypass actor on every
-tag ruleset ([REL-13](release-tags.md#rel-13)) and one place to rotate a key. `actions/create-github-app-token`
+tag ruleset, which the organization's `release-tags` ruleset names ([EC-0025](release-tags.md#scope)), and one place
+to rotate a key. `actions/create-github-app-token`
 names an App by `client-id`; `app-id` is its older input. Each job asks only for the permissions it uses (`permission-contents`,
 `permission-pull-requests`), so a token that leaks from a job can do only that job's work. The check reports an App
 token step in `release.yml` that uses another `client-id` or `private-key`, uses `app-id`, or requests no
@@ -241,7 +242,7 @@ uploads release assets without an `actions/attest` (or `actions/attest-build-pro
 
 GitHub offers artifact attestations only in public repositories, unless the organization is on GitHub Enterprise
 Cloud. A private or internal repository therefore declares `visibility = "private"` or `"internal"` in its
-[identity declaration](../repository/identity-declaration.md#the-declaration-file), and its release needs only the
+[conventions declaration](../adoption/conventions-declaration.md#the-declaration-file), and its release needs only the
 `SHA256SUMS` file, uploaded beside the assets: on an immutable release it still lets a consumer verify every download,
 and an image carries its build provenance and SBOM in the registry instead (`provenance: mode=max`, `sbom: true`).
 The check reports such a repository's job that uploads release assets without naming a `SHA256SUMS` file in a command

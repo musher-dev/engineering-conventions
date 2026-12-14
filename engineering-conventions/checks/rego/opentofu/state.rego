@@ -131,7 +131,7 @@ problem(key) := "is outside tfstate/, so retention rules and tools that scan tfs
 } else := shape(key) if {
 	shape(key)
 } else := "names no repository after tfstate/, so it is unique only by luck and says nothing of its owner" if {
-	name := repository.judged_name
+	name := repository.name
 	not matches(segments(key.value)[1], name)
 } else := "names no root, so a second root in the repository has nowhere to go" if {
 	depth(key) < 3
@@ -171,7 +171,7 @@ root_matches(key) if {
 
 default repository_segment := "<repository>"
 
-repository_segment := repository.judged_name
+repository_segment := repository.name
 
 root_segment(key) := key.root if key.root != ""
 

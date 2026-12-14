@@ -10,3 +10,6 @@ paths = [".github/workflows/validate.yml"]
 reason = "Renaming the workflow waits for the release branch to close."
 tracking = "https://github.com/musher-dev/engineering-conventions/issues/1"
 expires = 2026-12-01
+
+[layout]
+product = "platform-api"

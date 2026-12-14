@@ -9,3 +9,6 @@ version = "0.1.0"
 [[hostnames]]
 domain = "example.dev"
 hosts = ["console", "docs", "v"]
+
+[layout]
+product = "platform-api"

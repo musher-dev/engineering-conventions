@@ -107,8 +107,8 @@ without replacing it.
 
 ### How a kind selects them
 
-The [identity declaration](../repository/identity-declaration.md)'s `kind` selects the profile, and the profile
-selects the requirements:
+The [conventions declaration](../adoption/conventions-declaration.md) names the profile for the repository's kind,
+and the profile selects the requirements:
 
 | Profile | TASK-10 | TASK-11 | TASK-12 |
 | --- | --- | --- | --- |
@@ -247,6 +247,6 @@ Checked by: review · Severity: warning · Since: 0.6.0
 ## References
 
 - [EC-0015 Taskfile style](taskfile-style.md)
-- [EC-0009 Identity declaration](../repository/identity-declaration.md)
+- [EC-0001 Conventions declaration](../adoption/conventions-declaration.md)
 - [Task: Including other Taskfiles](https://taskfile.dev/docs/guide#including-other-taskfiles)
 - [Task: Task aliases](https://taskfile.dev/docs/guide#task-aliases)

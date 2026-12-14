@@ -671,6 +671,9 @@ def test_the_inventory_carries_a_known_repository_name(stub: Path, home: Path, r
     run.check(home, repo, NOW, repository="platform-api")
     inventory = as_map(as_map(read_json(stub / "inventory.json"))["conventions_inventory"])
     assert inventory["repository"] == {"name": "platform-api"}
+    run.check(home, repo, NOW, repository="musher-dev/platform-api")
+    inventory = as_map(as_map(read_json(stub / "inventory.json"))["conventions_inventory"])
+    assert inventory["repository"] == {"name": "platform-api", "owner": "musher-dev"}
     # A name the launcher would not pass on is treated as unknown here too.
     run.check(home, repo, NOW, repository="not a name")
     inventory = as_map(as_map(read_json(stub / "inventory.json"))["conventions_inventory"])
@@ -678,17 +681,17 @@ def test_the_inventory_carries_a_known_repository_name(stub: Path, home: Path, r
 
 
 @pytest.mark.parametrize(
-    "url",
+    ("url", "expected"),
     [
-        "https://github.com/musher-dev/platform-api.git",
-        "https://github.com/musher-dev/platform-api",
-        "git@github.com:musher-dev/platform-api.git",
-        "ssh://git@github.com/musher-dev/platform-api.git/",
-        "git@example.com:platform-api.git\n",
+        ("https://github.com/musher-dev/platform-api.git", "musher-dev/platform-api"),
+        ("https://github.com/musher-dev/platform-api", "musher-dev/platform-api"),
+        ("git@github.com:musher-dev/platform-api.git", "musher-dev/platform-api"),
+        ("ssh://git@github.com/musher-dev/platform-api.git/", "musher-dev/platform-api"),
+        ("git@example.com:platform-api.git\n", "platform-api"),
     ],
 )
-def test_remote_name(url: str) -> None:
-    assert run.remote_name(url) == "platform-api"
+def test_remote_name(url: str, expected: str) -> None:
+    assert run.remote_name(url) == expected
 
 
 def test_repository_name_sources_in_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -699,11 +702,13 @@ def test_repository_name_sources_in_order(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path / "elsewhere"))
     assert run.repository_name(tmp_path) is None
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
-    assert run.repository_name(tmp_path) == "sdk-python"
+    assert run.repository_name(tmp_path) == "musher-dev/sdk-python"
     monkeypatch.setenv("CONVENTIONS_REPOSITORY", "sdk-typescript")
     assert run.repository_name(tmp_path) == "sdk-typescript"
     assert run.repository_name(tmp_path, "sdk-cli") == "sdk-cli"
     assert run.repository_name(tmp_path, "..") is None
+    assert run.repository_name(tmp_path, "musher-dev/..") is None
+    assert run.repository_name(tmp_path, "a/b/c") is None
 
 
 def test_cli_check_passes_the_repository_name(

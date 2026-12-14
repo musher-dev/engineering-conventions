@@ -6,7 +6,7 @@
   },
   {
     "id": "SITE-01",
-    "path": ".repo/repository.toml",
+    "path": ".repo/conventions.toml",
     "severity": "warning"
   }
 ]

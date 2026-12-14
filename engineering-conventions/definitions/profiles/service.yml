@@ -1,5 +1,5 @@
-# The profile the identity declaration selects for kind = "service"
-# (EC-0009). It adds the build, test and dev tasks to what base-repo applies,
+# The profile for kind = "service", named in .repo/conventions.toml
+# (EC-0001). It adds the build, test and dev tasks to what base-repo applies,
 # and the environment contract a deployable process declares (ENVS-01).
 schema_version: 1
 id: service

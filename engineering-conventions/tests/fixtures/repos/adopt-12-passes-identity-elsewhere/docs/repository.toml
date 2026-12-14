@@ -1,0 +1,3 @@
+# A file of the same name outside .repo/ is not the identity declaration.
+name = "platform-api"
+kind = "service"

@@ -19,7 +19,7 @@ shape it was handed when it may be handed more than one. That is true of two dec
 | `.repo/conventions.toml` | `conventions check` | the release the repository pins |
 | `.repo/dependencies.toml` | `conventions check` | the release the repository pins |
 | `.repo/outputs.toml` | `conventions check`, and the org graph built from every repository's declarations | any release; version 1 and 2 coexist in this series |
-| `.repo/repository.toml` | `conventions check`, and `musher-dev/infra-github` | infra-github pins its own vocabulary |
+| `.repo/repository.toml` | `conventions check`, and `musher-dev/.github-private` | .github-private pins its own vocabulary |
 
 The conventions declaration and the dependencies declaration are read only by the conventions tool of the release
 the repository pins. That pin already says which shape the file has, so the field adds nothing; nothing in `src/`,
@@ -37,7 +37,7 @@ The same review asked whether `<product>/contracts/` belongs in `.repo/` with th
   value is still reported, by ADOPT-02 and DEPS-02. Every example, fixture and this repository's own declaration
   leave it out. This amends [decision 0022](0022-interfaces-and-dependencies.md), whose dependencies declaration
   carried it.
-- `.repo/outputs.toml` and `.repo/repository.toml` keep it: the org graph and `musher-dev/infra-github` read them
+- `.repo/outputs.toml` and `.repo/repository.toml` keep it: the org graph and `musher-dev/.github-private` read them
   with tools pinned to other releases, and version 2 of the outputs declaration is the case the field exists for.
 
 **An interface's files stay in `<product>/contracts/` (IFACE-08), not in `.repo/`.** The two directories hold

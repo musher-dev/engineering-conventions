@@ -66,7 +66,7 @@ findings contains lib.finding("DEPS-03", files.dependencies_path, message) if {
 
 findings contains lib.finding("DEPS-03", files.dependencies_path, message) if {
 	some dep in dependencies
-	dep.repository == repository.declared_name
+	dep.repository == repository.name
 	message := sprintf(
 		concat(" ", [
 			"the repository declares a dependency on itself (%q); a repository reads its own",

@@ -1,20 +1,21 @@
 # METADATA
 # title: Repository layout
 # description: >-
-#   The product directory the identity declaration names in [layout]
+#   The product directory .repo/conventions.toml names in [layout]
 #   (EC-0018), or the product directories a multi-product repository lists,
 #   read once for the layout, environment and interface checks.
 package conventions.lib.layout
 
 import data.conventions.lib.files
+import data.conventions.lib.repository
 
-table := files.repository_declaration.layout if is_object(files.repository_declaration.layout)
+table := repository.layout
 
 product_key_declared if "product" in object.keys(table)
 
 declared_product := table.product if is_string(table.product)
 
-# One path segment, as the schema has it; anything else is REPO-02's.
+# One path segment, as the schema has it; anything else is ADOPT-02's.
 segment_pattern := `^[A-Za-z0-9][A-Za-z0-9._-]*$`
 
 # The declared product directory, when there is one.

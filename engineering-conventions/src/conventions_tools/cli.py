@@ -191,9 +191,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     check_parser.add_argument(
         "--repository",
-        metavar="NAME",
+        metavar="[OWNER/]NAME",
         help=(
-            "the repository's actual name, which REPO-07 compares with the declared one; "
+            "the repository's owner and name, which the layout and release checks read; "
             "default CONVENTIONS_REPOSITORY, else GITHUB_REPOSITORY when REPO_DIR is "
             "GITHUB_WORKSPACE, else the origin remote when REPO_DIR is a work-tree root"
         ),

@@ -141,7 +141,7 @@ test_rel_18_attested_checksums if {
 		`job "bundle" uploads release assets without attesting them through a SHA256SUMS file; write`,
 		"SHA256SUMS over the assets, upload it with them, and attest it with actions/attest",
 		"subject-checksums: <dir>/SHA256SUMS (a private or internal repository, where GitHub offers",
-		"no attestations, declares visibility in .repo/repository.toml and needs only SHA256SUMS)",
+		"no attestations, declares visibility in .repo/conventions.toml and needs only SHA256SUMS)",
 	])}
 	results_public := checks.findings with input as array.concat(release_with(unattested), [visible("public")])
 		with data.conventions.index as td.index

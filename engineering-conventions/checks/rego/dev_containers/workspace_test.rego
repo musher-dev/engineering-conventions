@@ -57,9 +57,9 @@ test_devc_22_message_names_the_product if {
 
 test_devc_22_no_product_declared if {
 	target := concat("/", [workspace_folder, "demo/target"])
-	found := workspace.findings with input as repo(mounts([target]), {}, [])
+	found := workspace.findings with input as repo(mounts([target]), {"product": ""}, [])
 	{f.message | some f in found} == {stray(target, concat(" ", [
-		"lands in the workspace, but .repo/repository.toml declares no product directory;",
+		"lands in the workspace, but .repo/conventions.toml declares no product directory;",
 		"declare one in [layout] and mount under it, or remove the mount",
 	]))}
 }
@@ -105,4 +105,9 @@ test_devc_23_multi_product if {
 
 test_devc_23_not_required_without_cargo if {
 	count(workspace.findings) == 0 with input as repo({}, single, ["platform-api/package.json"])
+}
+
+test_devc_22_silent_without_a_layout if {
+	target := concat("/", [workspace_folder, "demo/target"])
+	count(workspace.findings) == 0 with input as repo(mounts([target]), {}, [])
 }

@@ -2,6 +2,9 @@
 # through: its build enforces the families below, and every other family is
 # still reported, marked "not enforced", until the adoption is finished.
 
+# The profile for its kind: a service.
+profile = "service"
+
 # A staged adoption (decision 0019). Only these families count toward
 # `conventions check --fail-on warning` until `expires`. The rest are reported
 # without failing the build, like the TASK-05 finding in Taskfile.yml.
@@ -22,3 +25,7 @@ reason = """\
   proven on the image it will pin."""
 tracking = "https://github.com/your-org/platform-api/issues/3"
 expires = "2027-03-20"
+
+# Where the product lives (EC-0018).
+[layout]
+product = "platform-api"

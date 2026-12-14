@@ -1,0 +1,12 @@
+# How the repository adopts the conventions (EC-0001). Its identity, the
+# name, system, owner and the rest, is desired state where the repository was
+# created; what the checks need of it is here.
+
+# The profile for its kind: a service.
+profile = "service"
+waivers = []
+
+# Where the product lives (EC-0018): one directory named after the
+# repository, holding its build manifest. The root keeps what acts on it.
+[layout]
+product = "platform-api"

@@ -13,6 +13,7 @@ package conventions.checks.sites.search_indexing
 
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
+import data.conventions.lib.profile
 
 # SITE-01. A declared site that does not say.
 findings contains lib.finding("SITE-01", files.outputs_path, message) if {
@@ -25,12 +26,12 @@ findings contains lib.finding("SITE-01", files.outputs_path, message) if {
 }
 
 # SITE-01. A site by kind, with no site output to say it on.
-findings contains lib.finding("SITE-01", files.repository_path, message) if {
-	files.repository_declaration.kind in site_kinds
+findings contains lib.finding("SITE-01", profile.path, message) if {
+	profile.name in site_kinds
 	count(site_outputs) == 0
 	message := sprintf(
 		"the repository's kind is %s but %s declares no site output; declare the site there and %s",
-		[files.repository_declaration.kind, files.outputs_path, answer],
+		[profile.name, files.outputs_path, answer],
 	)
 }
 

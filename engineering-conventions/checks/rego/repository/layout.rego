@@ -1,7 +1,7 @@
 # METADATA
 # title: Repository layout
 # description: >-
-#   The identity declaration says where the product lives (REPO-14); the
+#   The conventions declaration says where the product lives (REPO-14); the
 #   product directory exists (REPO-15), is named after the repository
 #   (REPO-16) and holds its build manifest (REPO-17); the root holds no
 #   product content (REPO-18) except exceptions with reasons (REPO-19), or
@@ -15,20 +15,21 @@ package conventions.checks.repository.layout
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
 import data.conventions.lib.layout
+import data.conventions.lib.repository
 import data.conventions.lib.updates
 
-# REPO-14. Only a declaration that exists; without one, REPO-01 reports it.
-findings contains lib.finding("REPO-14", files.repository_path, message) if {
-	files.repository_declared
+# REPO-14. Every repository says, in its conventions declaration or, until
+# it is deleted, an obsolete identity declaration.
+findings contains lib.finding("REPO-14", repository.layout_path, message) if {
 	not product_key_declared
 	message := concat(" ", [
-		"the identity declaration does not say where the product lives; add [layout] with",
+		"the conventions declaration does not say where the product lives; add [layout] with",
 		`product = "<repository-name>", or product = "" when the repository has no product directory`,
 	])
 }
 
 # REPO-15
-findings contains lib.finding("REPO-15", files.repository_path, message) if {
+findings contains lib.finding("REPO-15", repository.layout_path, message) if {
 	product_dir
 	not product_dir in existing_directories
 	message := sprintf(
@@ -39,7 +40,7 @@ findings contains lib.finding("REPO-15", files.repository_path, message) if {
 
 # REPO-15. A multi-product repository's products entry that names no
 # directory.
-findings contains lib.finding("REPO-15", files.repository_path, message) if {
+findings contains lib.finding("REPO-15", repository.layout_path, message) if {
 	some entry in layout.products
 	not entry_matched(entry)
 	message := sprintf(
@@ -48,11 +49,10 @@ findings contains lib.finding("REPO-15", files.repository_path, message) if {
 	)
 }
 
-# REPO-16. Judged against the declared name: REPO-07 reports a declared name
-# that is not the actual one.
-findings contains lib.finding("REPO-16", files.repository_path, message) if {
-	name := files.repository_declaration.name
-	is_string(name)
+# REPO-16. Judged against the repository's name, which the runner reads from
+# its remote.
+findings contains lib.finding("REPO-16", repository.layout_path, message) if {
+	name := repository.name
 	product_dir != name
 	message := sprintf(
 		"the product directory %s/ is not named after the repository; rename it to %s/ and set [layout] product = %q",
@@ -104,7 +104,7 @@ findings contains lib.finding("REPO-18", name, message) if {
 }
 
 # REPO-19
-findings contains lib.finding("REPO-19", files.repository_path, message) if {
+findings contains lib.finding("REPO-19", repository.layout_path, message) if {
 	declares_placement
 	some name, reason in root_exceptions
 	not has_reason(reason)
@@ -114,7 +114,7 @@ findings contains lib.finding("REPO-19", files.repository_path, message) if {
 	)
 }
 
-findings contains lib.finding("REPO-19", files.repository_path, message) if {
+findings contains lib.finding("REPO-19", repository.layout_path, message) if {
 	declares_placement
 	some name, reason in root_exceptions
 	has_reason(reason)

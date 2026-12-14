@@ -106,7 +106,6 @@ EXAMPLE_RELEASE_FILES = (
     ".repo/outputs.toml",
     ".github/release-please/config.json",
     ".github/release-please/manifest.json",
-    ".github/rulesets/release-tags.json",
     ".github/workflows/release.yml",
 )
 

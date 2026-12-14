@@ -113,8 +113,9 @@ def expected_findings(case: Path) -> list[Expectation]:
 # A case that needs release data (ADOPT-08, say) carries it next to its
 # expected.json, in the shape bundle:build writes into a release.
 RELEASE_FILE = "release.json"
-# A case whose repository has a known actual name (REPO-07, say) gives it as
-# {"name": ...}, as bin/conventions would learn it from the origin remote.
+# The repository's owner and name, {"owner": ..., "name": ...}, as
+# bin/conventions would learn them from the origin remote. The clean case
+# gives one every case inherits; a case gives its own to differ (REPO-16, say).
 REPOSITORY_FILE = "repository.json"
 
 # Every case is an overlay on the clean case, which conforms fully: the case
@@ -161,9 +162,17 @@ def materialize(case: Path, target: Path) -> Path:
 
 
 def repository_of(case: Path) -> str | None:
-    """The actual repository name a case gives in repository.json, if any."""
+    """The repository a case gives in repository.json, else clean's, as OWNER/NAME or NAME."""
     path = case / REPOSITORY_FILE
-    return get_str(as_map(read_json(path)), "name") or None if path.is_file() else None
+    if not path.is_file():
+        path = case.parent / BASE_CASE / REPOSITORY_FILE
+    if not path.is_file():
+        return None
+    given = as_map(read_json(path))
+    name, owner = get_str(given, "name"), get_str(given, "owner")
+    if not name:
+        return None
+    return f"{owner}/{name}" if owner else name
 
 
 def snapshot_file(product: Path) -> Path:

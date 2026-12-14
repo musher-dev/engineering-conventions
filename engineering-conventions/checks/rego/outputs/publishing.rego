@@ -117,16 +117,9 @@ records_storage(job) if {
 	runs.line_runs(storage_record_patterns, line)
 }
 
-# The repository's own URL: its organization, from the team that owns it,
-# and its declared name (EC-0009).
-repository_url := sprintf("https://github.com/%s/%s", [org, name]) if {
-	name := files.repository_declaration.name
-	is_string(name)
-	owner := files.repository_declaration.owner
-	is_string(owner)
-	some match in regex.find_all_string_submatch_n(`^@([A-Za-z0-9-]+)/`, owner, 1)
-	org := match[1]
-}
+# The repository's own URL, from the owner and name the runner reads from
+# its remote (decision 0050).
+repository_url := sprintf("https://github.com/%s/%s", [repository.owner, repository.name])
 
 # The steps that run together: a workflow job with the env it inherits, or
 # a composite action.

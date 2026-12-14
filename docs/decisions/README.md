@@ -62,6 +62,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0047](0047-a-steps-name-carries-its-phase.md) | A step's name carries its phase, through a closed dictionary of verbs | proposed |
 | [0048](0048-the-runner-finds-hosts-under-a-declared-domain.md) | The runner finds the hosts under a declared domain in every text file | proposed |
 | [0049](0049-an-interface-names-the-standards-it-follows.md) | An interface names the standards it follows, the requirement index is an interface, and an API is named apart from its surface | proposed |
+| [0050](0050-identity-and-protection-are-governed-where-created.md) | GitHub identity and protection are governed where they are created | accepted |
 
 ## Writing a decision
 

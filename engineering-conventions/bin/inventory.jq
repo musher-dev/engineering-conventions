@@ -2,7 +2,7 @@
 # (decision 0015).
 #
 #   stdin (-Rn)       every repository path, one per line
-#   --arg name        the repository's actual name, or empty when unknown
+#   --arg name        the repository's OWNER/NAME or NAME, or empty when unknown
 #   named arguments   "text:PATH" (--rawfile, the file's text),
 #                     "size:PATH" (--arg, its size in bytes),
 #                     "digest:PATH" (--arg, its SHA-256 in lower-case hex),
@@ -42,7 +42,9 @@ def reason:
 {
   conventions_inventory: (
     {files: [inputs | select(. != "")]}
-    + (if $name == "" then {} else {repository: {name: $name}} end)
+    + (if $name == "" then {}
+       elif ($name | contains("/")) then {repository: ($name | split("/") | {name: .[1], owner: .[0]})}
+       else {repository: {name: $name}} end)
     + {
       texts: (named("text:") | from_entries),
       sizes: (named("size:") | map(.value |= tonumber) | from_entries),

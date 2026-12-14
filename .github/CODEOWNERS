@@ -12,21 +12,22 @@
 # green checks. The author's own approval never counts, so another member of
 # the team approves; an organization admin can bypass.
 #
-# What is owned, and why:
-#   /.github/          the gate itself: this file, the workflows that run the
-#                      required checks, the release config
-#   /.repo/            the declarations: profile, layout, outputs, and the waivers
-#                      that silence this repository's own findings
+# What is owned, and why. First the organization's common critical paths, which
+# hold the gate itself (desired state in musher-dev/.github-private):
+#   /.github/          the workflows that run the required checks, the release
+#                      config and this file
+#   /Taskfile.yml  /taskfiles/
+#                      the tasks the checks and the hooks run
+#   /.config/          the tool pins and the rules the checks apply
+# Then this repository's danger zone:
 #   /engineering-conventions/definitions/
 #                      the requirements, terms and profiles every consumer
 #                      inherits when it pins a release
-#   /.claude/settings.json
-#                      the deny rules that stop an agent pushing to main
 #
-# Everything else is unowned on purpose. The checks and tooling are held to the
-# definitions by fixtures and CI, and pin, lock and vendored files
-# (.config/mise/, .devcontainer/devcontainer-lock.json, checks/data/vendor/,
-# checks/schemas/vendor/) stay unowned so bot pull requests merge on green CI.
+# Everything else is unowned on purpose: the checks and tooling, held to the
+# definitions by fixtures and CI, the declarations under .repo/, AGENTS.md and
+# .claude/. The release-please manifest is left unowned (a later line with no
+# owner), so the release pull request merges on green.
 #
 # Syntax rules that bite:
 #   - LAST matching pattern wins — order from broad to specific.
@@ -41,6 +42,8 @@
 #     in musher-dev/.github-private.
 
 /.github/                                @musher-dev/engineering
-/.repo/                                  @musher-dev/engineering
+/.github/release-please/manifest.json
+/Taskfile.yml                            @musher-dev/engineering
+/taskfiles/                              @musher-dev/engineering
+/.config/                                @musher-dev/engineering
 /engineering-conventions/definitions/    @musher-dev/engineering
-/.claude/settings.json                   @musher-dev/engineering

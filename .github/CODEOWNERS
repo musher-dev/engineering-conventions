@@ -21,9 +21,8 @@
 #   /engineering-conventions/definitions/
 #                      the requirements, terms and profiles every consumer
 #                      inherits when it pins a release
-#   /.claude/hooks/, /.claude/settings.json
-#                      the hook and deny rules that stop an agent merging a
-#                      pull request or pushing to main
+#   /.claude/settings.json
+#                      the deny rules that stop an agent pushing to main
 #
 # Everything else is unowned on purpose. The checks and tooling are held to the
 # definitions by fixtures and CI, and pin, lock and vendored files
@@ -45,5 +44,4 @@
 /.github/                                @musher-dev/engineering
 /.repo/                                  @musher-dev/engineering
 /engineering-conventions/definitions/    @musher-dev/engineering
-/.claude/hooks/                          @musher-dev/engineering
 /.claude/settings.json                   @musher-dev/engineering

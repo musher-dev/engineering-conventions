@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.13](https://github.com/musher-dev/engineering-conventions/compare/v0.9.12...v0.9.13) (2026-12-14)
+
+
+### Features
+
+* **conventions:** name APIs and the standards an interface follows ([#196](https://github.com/musher-dev/engineering-conventions/issues/196)) ([4e43c70](https://github.com/musher-dev/engineering-conventions/commit/4e43c707b2a74ac76cd02a05fd53bb0f47a900d8))
+
 ## [0.9.12](https://github.com/musher-dev/engineering-conventions/compare/v0.9.11...v0.9.12) (2026-12-12)
 
 

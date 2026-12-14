@@ -3,8 +3,8 @@ name: Validate Pull Request
 # Owns the pull request title, which becomes the squash commit that
 # release-please reads to choose the next version and write the changelog. The
 # author reads a failure here, as a sticky comment on the pull request.
-# `Validate Pull Request / Title` is a required context in
-# .github/rulesets/main-branch.json.
+# `Validate Pull Request / Title` is a required context in the organization's
+# ruleset for this repository, applied from musher-dev/.github-private.
 #
 # The same job fails a title whose type is weaker than the change class the
 # index.json diff against the base implies

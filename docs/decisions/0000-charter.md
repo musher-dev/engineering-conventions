@@ -4,10 +4,14 @@ date: 2026-09-23
 status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
-amended_by: ["0036"]
+amended_by: ["0036", "0050"]
 ---
 
 # 0000 — Charter
+
+> Amended by [decision 0050](0050-identity-and-protection-are-governed-where-created.md): teams and their membership,
+> repository names and identity, custom properties and rulesets are owned by `musher-dev/.github-private`, which creates
+> every repository.
 
 ## Context
 

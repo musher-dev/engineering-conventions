@@ -782,9 +782,10 @@ terms:
     tags: [env.shared-stem]
     stability: provisional
 
-  # Systems: the first token of a repository's name (REPO-09) and the system
-  # field of .repo/repository.toml (REPO-03). A system groups repositories by
-  # what they provide together; it is never a team.
+  # Systems: the first token of a repository's name. A system groups
+  # repositories by what they provide together; it is never a team. Which
+  # repository belongs to which is desired state in musher-dev/.github-private
+  # (decision 0050).
   - id: repository.system.platform
     display_name: platform
     token: platform
@@ -855,8 +856,8 @@ terms:
       note: >-
         Retired with musher-dev/company, its only repository. What that
         repository held moved to repositories in other systems, so no
-        repository is named company-* and REPO-09 no longer accepts the
-        token (decision 0036).
+        repository is named company-* and the token is no longer accepted
+        (decision 0036).
   - id: repository.system.catalog
     display_name: catalog
     token: catalog
@@ -867,10 +868,9 @@ terms:
     tags: [repository.system]
     stability: provisional
 
-  # Repository kinds: a repository's primary role, the kind field of
-  # .repo/repository.toml (REPO-03). The kind selects the convention profile
-  # of the same name. What a repository publishes is its outputs
-  # declaration, not its kind.
+  # Repository kinds: a repository's primary role. Each kind has the
+  # convention profile of the same name, which .repo/conventions.toml names.
+  # What a repository publishes is its outputs declaration, not its kind.
   - id: repository.kind.service
     display_name: service
     token: service
@@ -946,8 +946,8 @@ terms:
     tags: [repository.kind]
     stability: provisional
 
-  # Lifecycles: the lifecycle field of .repo/repository.toml (REPO-03), the
-  # values Backstage uses for spec.lifecycle.
+  # Lifecycles: where a repository is in its life, the values Backstage uses
+  # for spec.lifecycle.
   - id: repository.lifecycle.experimental
     display_name: experimental
     token: experimental
@@ -973,9 +973,9 @@ terms:
     tags: [repository.lifecycle]
     stability: provisional
 
-  # Audiences: the audience field of .repo/repository.toml (REPO-03). Who
-  # the repository's outputs are for, which is not the same as whether
-  # GitHub shows the repository to the public.
+  # Audiences: who a repository's outputs are for, which is not the same as
+  # whether GitHub shows the repository to the public; the optional audience
+  # in .repo/conventions.toml.
   - id: repository.audience.internal
     display_name: internal
     token: internal
@@ -1188,8 +1188,9 @@ terms:
       the organization, the declaration or the history already says.
     tags: [meta]
     stability: provisional
-    # Tokens banned anywhere in a repository name (REPO-10). The note is the
-    # advice the check prints. A version suffix such as v2 is refused by a
+    # Tokens banned anywhere in a repository name. REPO-10 checked them until
+    # 0.10.0; musher-dev/.github-private checks names now. The note is the
+    # advice. A version suffix such as v2 is refused by a
     # pattern in the check, not listed here.
     aliases:
       - text: musher
@@ -1232,26 +1233,32 @@ terms:
         scope: [repository-name]
         note: >-
           Names a lifecycle, which changes while the name must not; drop the
-          token and set lifecycle = "experimental" in .repo/repository.toml.
+          token and set the repository's lifecycle to experimental.
       - text: legacy
         status: banned
         scope: [repository-name]
         note: >-
           Names a lifecycle, which changes while the name must not; drop the
-          token and set lifecycle = "deprecated" in .repo/repository.toml.
+          token and set the repository's lifecycle to deprecated.
       - text: old
         status: banned
         scope: [repository-name]
         note: >-
           Names a lifecycle, which changes while the name must not; drop the
-          token and set lifecycle = "deprecated" in .repo/repository.toml.
+          token and set the repository's lifecycle to deprecated.
   - id: conventions.identity-declaration
     display_name: identity declaration
     definition: >-
-      The file .repo/repository.toml in every repository, which states its
-      name, system, component, kind, owner, lifecycle, audience and tier.
+      The file .repo/repository.toml a repository kept until 0.10.0, which
+      stated its name, system, component, kind, owner, lifecycle, audience
+      and tier.
     tags: [meta]
     stability: provisional
+    deprecated:
+      note: >-
+        Obsolete since 0.10.0: a repository's identity is desired state in
+        musher-dev/.github-private, and ADOPT-12 reports the file until it is
+        deleted (decision 0050).
   - id: conventions.agent-context
     display_name: agent context
     definition: >-
@@ -1334,6 +1341,15 @@ terms:
       How a requirement is held: the check that runs it, where it runs
       (pre-commit, pre-push, CI, release or runtime) and whether it blocks,
       as a gate does, or only advises.
+    tags: [governance]
+    stability: provisional
+  - id: governance.desired-state
+    display_name: desired state
+    definition: >-
+      What a repository that manages other things declares should exist:
+      the resources, their settings and their relationships, as reviewed
+      code. Requirements are checked against it before it is applied, and
+      what exists is compared with it to find drift.
     tags: [governance]
     stability: provisional
 

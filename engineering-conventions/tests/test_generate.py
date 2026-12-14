@@ -53,7 +53,6 @@ def test_index_top_level_shape(content: Content) -> None:
         "profiles",
         "release_record_schema",
         "repository",
-        "repository_schema",
         "requirements",
         "schema_version",
         "skill_frontmatter_schema",
@@ -339,7 +338,7 @@ def test_repository_vocabulary_projection(content: Content) -> None:
         "util",
         "utils",
     ]
-    assert 'lifecycle = "experimental"' in str(banned["new"])
+    assert "lifecycle to experimental" in str(banned["new"])
 
 
 def test_repository_name_tokens_do_not_leak_into_other_scopes(content: Content) -> None:
@@ -369,12 +368,6 @@ def test_action_synonyms_need_an_action_term(content: Content) -> None:
     terms = tuple(stray if t.id == term.id else t for t in content.terminology.terms)
     with pytest.raises(vocabulary.ContentError):
         vocabulary.action_synonyms(replace(content.terminology, terms=terms))
-
-
-def test_index_carries_a_self_contained_repository_schema(content: Content) -> None:
-    schema = as_map(_index(content)["repository_schema"])
-    assert "common.schema.json" not in json.dumps(schema)
-    assert "tier" in as_list(schema["required"])
 
 
 def test_prose_aliases_do_not_leak_into_identifier_tokens(content: Content) -> None:

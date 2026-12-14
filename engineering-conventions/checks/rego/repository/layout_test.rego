@@ -23,8 +23,8 @@ test_no_product if {
 }
 
 test_repo_14_no_layout if {
-	found := layout.findings with input as [td.repository(td.identity), td.inventory([".repo/repository.toml"])]
-	td.pairs(found) == {["REPO-14", ".repo/repository.toml"]}
+	found := layout.findings with input as [td.declaration({}), td.inventory([".repo/conventions.toml"])]
+	td.pairs(found) == {["REPO-14", ".repo/conventions.toml"]}
 }
 
 test_repo_14_layout_without_product if {
@@ -32,8 +32,14 @@ test_repo_14_layout_without_product if {
 	td.ids(found) == {"REPO-14"}
 }
 
-test_repo_14_quiet_without_a_declaration if {
-	count(layout.findings) == 0 with input as [td.inventory(["README.md"])]
+test_repo_14_reported_without_a_declaration if {
+	found := layout.findings with input as [td.inventory(["README.md"])]
+	td.pairs(found) == {["REPO-14", ".repo/conventions.toml"]}
+}
+
+test_layout_findings_point_at_the_conventions_declaration if {
+	docs := [td.declaration({"layout": conforming}), td.inventory([".repo/conventions.toml"])]
+	td.pairs(layout.findings) == {["REPO-15", ".repo/conventions.toml"]} with input as docs
 }
 
 test_repo_15_missing_directory if {

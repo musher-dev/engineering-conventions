@@ -3,8 +3,8 @@
 # description: >-
 #   A dev container mounts into the workspace only inside a declared product
 #   directory (DEVC-22), and links each Cargo product for rust-analyzer
-#   (DEVC-23). The product directory is the identity declaration's [layout]
-#   (EC-0018).
+#   (DEVC-23). The product directory is the conventions declaration's
+#   [layout] (EC-0018).
 # scope: package
 # custom:
 #   convention: EC-0027
@@ -18,10 +18,10 @@ import data.conventions.lib.mise
 
 devcontainers := mise.devcontainers
 
-# DEVC-22. Silent without an identity declaration, and beside a product
-# REPO-02 reports as malformed.
+# DEVC-22. Silent without a declared layout, which REPO-14 asks for, and
+# beside a product ADOPT-02 reports as malformed.
 findings contains lib.finding("DEVC-22", path, message) if {
-	files.repository_declared
+	layout.product_key_declared
 	not malformed_product
 	some [path, target, inside] in folder_mounts
 	not in_product(inside, product_patterns)
@@ -60,7 +60,7 @@ folder_mounts contains [path, target, inside] if {
 
 # --- The product directory ------------------------------------------------
 
-# A product is declared, but not as one path segment; REPO-02 reports it.
+# A product is declared, but not as one path segment; ADOPT-02 reports it.
 malformed_product if {
 	is_string(layout.declared_product)
 	layout.declared_product != ""
@@ -95,7 +95,7 @@ stray_advice := sprintf(
 ) if {
 	count(layout.products) > 0
 } else := concat(" ", [
-	"lands in the workspace, but .repo/repository.toml declares no product directory;",
+	"lands in the workspace, but .repo/conventions.toml declares no product directory;",
 	"declare one in [layout] and mount under it, or remove the mount",
 ])
 

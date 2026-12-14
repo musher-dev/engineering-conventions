@@ -161,9 +161,8 @@
           }
         },
         "replaced_by": {
-          "description": "Requirements that take over from a retired one. Required once the status is retired.",
+          "description": "Requirements that take over from a retired one. Required once the status is retired; empty when nothing here replaces it, because another repository now governs what it held, which the body then names.",
           "type": "array",
-          "minItems": 1,
           "uniqueItems": true,
           "items": { "$ref": "common.schema.json#/definitions/requirementId" }
         }

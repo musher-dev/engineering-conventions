@@ -3,73 +3,54 @@ package conventions.lib.repository_test
 import data.conventions.lib.repository
 import data.conventions.lib.testdata_test as td
 
-declared(name) := [td.repository(object.union(td.identity, {"name": name}))]
+legacy(contents) := [td.repository(object.union(td.identity, contents))]
 
-test_vocabulary_is_read_from_the_index if {
-	repository.systems == {"engineering", "platform", "sdk"} with data.conventions.index as td.index
-	repository.kinds == {"library", "service", "specification"} with data.conventions.index as td.index
-	repository.lifecycles == {"deprecated", "experimental", "production"} with data.conventions.index as td.index
-	repository.audiences == {"internal", "public"} with data.conventions.index as td.index
-	repository.systems == set() with data.conventions.index as {}
+named(name) := [td.named_inventory([], name)]
+
+owned(owner, name) := [td.file("/tmp/inventory.json", {"conventions_inventory": {
+	"files": [],
+	"repository": {"name": name, "owner": owner},
+}})]
+
+test_name_comes_from_the_runner_then_an_obsolete_declaration if {
+	repository.name == "platform-web" with input as array.concat(legacy({}), named("platform-web"))
+	repository.name == "platform-api" with input as legacy({})
+	not repository.name with input as [td.inventory([])]
+	not repository.name with input as legacy({"name": ""})
 }
 
-test_judged_name_prefers_the_actual_name if {
-	docs := array.concat(declared("platform-api"), [td.named_inventory([], "platform-web")])
-	repository.judged_name == "platform-web" with input as docs
-	repository.judged_name == "platform-api" with input as declared("platform-api")
-	not repository.judged_name with input as [td.inventory([])]
+test_owner_comes_from_the_runner_then_the_declared_team if {
+	repository.owner == "acme" with input as array.concat(legacy({}), owned("acme", "platform-api"))
+	repository.owner == "musher-dev" with input as legacy({})
+	not repository.owner with input as named("platform-api")
 }
 
-test_reserved_names_are_exempt if {
-	repository.exempt with input as [td.named_inventory([], ".github")]
-	repository.exempt with input as declared(".github-private")
-	not repository.exempt with input as declared("platform-api")
+test_component_is_declared_or_follows_the_system if {
+	docs := array.concat(legacy({"component": "web"}), [td.declaration({"component": "operator-api"})])
+	repository.component == "operator-api" with input as docs
+	repository.component == "web" with input as legacy({"component": "web"})
+	repository.component == "operator-console" with input as named("platform-operator-console")
+	not repository.component with input as named("pelorus")
 }
 
-test_kept_names if {
-	repository.kept with input as declared("specifications")
-	repository.kept with input as [td.named_inventory([], "pelorus")]
-	not repository.kept with input as declared("gadgets")
-	not repository.kept with input as declared("platform-api")
-	not repository.exempt with input as declared("specifications")
+test_audience_is_declared if {
+	repository.audience == "public" with input as [td.declaration({"audience": "public"})]
+	repository.audience == "internal" with input as legacy({})
+	not repository.audience with input as []
 }
 
-test_well_formed if {
-	repository.well_formed("platform-api")
-	repository.well_formed("platform-operator-console")
-	repository.well_formed("sdk-python3")
-	not repository.well_formed("platform")
-	not repository.well_formed("Platform-API")
-	not repository.well_formed("platform_api")
-	not repository.well_formed("platform--api")
-	not repository.well_formed("3d-models")
-	not repository.well_formed(concat("-", ["platform", letters(55)]))
-	repository.well_formed(concat("-", ["platform", letters(54)]))
-}
-
-letters(n) := concat("", ["a" | some _ in numbers.range(1, n)])
-
-test_banned_tokens_and_versions if {
-	repository.banned("musher") with data.conventions.index as td.index
-	repository.banned("v2") with data.conventions.index as td.index
-	not repository.banned("api") with data.conventions.index as td.index
-	not repository.banned("v2beta") with data.conventions.index as td.index
-	advice := repository.advice("utils") with data.conventions.index as td.index
-	advice == "Says nothing about what it holds; name what it holds."
-	startswith(repository.advice("v10"), "Names a version") with data.conventions.index as td.index
-}
-
-test_tokens if {
-	repository.tokens("platform-operator-console") == ["platform", "operator", "console"]
-	repository.system_token("platform-operator-console") == "platform"
-}
-
-visible(visibility) := [td.repository(object.union(td.identity, {"visibility": visibility}))]
-
-test_attestations_unavailable_only_when_declared_private_or_internal if {
-	repository.attestations_unavailable with input as visible("private")
-	repository.attestations_unavailable with input as visible("internal")
-	not repository.attestations_unavailable with input as visible("public")
-	not repository.attestations_unavailable with input as declared("platform-api")
+test_attestations_unavailable_only_when_private_or_internal if {
+	repository.attestations_unavailable with input as [td.declaration({"visibility": "private"})]
+	repository.attestations_unavailable with input as legacy({"visibility": "internal"})
+	not repository.attestations_unavailable with input as [td.declaration({"visibility": "public"})]
+	not repository.attestations_unavailable with input as legacy({})
 	not repository.attestations_unavailable with input as [td.inventory([])]
+}
+
+test_layout_and_the_file_that_declares_it if {
+	repository.layout == {"product": "a"} with input as [td.declaration({"layout": {"product": "a"}})]
+	repository.layout_path == ".repo/conventions.toml" with input as [td.declaration({"layout": {"product": "a"}})]
+	repository.layout == {"product": "b"} with input as legacy({"layout": {"product": "b"}})
+	repository.layout_path == ".repo/repository.toml" with input as legacy({"layout": {"product": "b"}})
+	repository.layout_path == ".repo/conventions.toml" with input as []
 }

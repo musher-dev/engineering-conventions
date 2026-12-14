@@ -4,12 +4,16 @@ import data.conventions.lib.schema
 import data.conventions.lib.testdata_test as td
 
 test_valid_declaration_has_no_problems if {
-	schema.problems([object.union({"schema_version": 1}, td.identity)], td.repository_schema) == []
+	schema.problems([{"schema_version": 1, "profile": "service", "waivers": []}], td.declaration_schema) == []
 }
 
 test_problems_are_sorted_and_rendered if {
-	declaration := {"schema_version": 1, "name": "x", "owner": "@musher-dev/x", "tier": 4, "team": "x"}
-	found := schema.problems([declaration], td.repository_schema)
+	bounded := {
+		"type": "object",
+		"additionalProperties": false,
+		"properties": {"tier": {"type": "integer", "maximum": 3}},
+	}
+	found := schema.problems([{"tier": 4, "team": "x"}], bounded)
 	found == [
 		"the declaration: Additional property team is not allowed.",
 		"`tier`: Must be less than or equal to 3.",

@@ -24,13 +24,13 @@
 # `release changes`, which reads a release's commits, pull requests and
 # changelog at its tag to write its change manifest (decision 0045).
 #
-# The repository's actual name, which REPO-07 compares with the declared one,
-# comes from --repository or CONVENTIONS_REPOSITORY, else GITHUB_REPOSITORY
+# The repository's owner and name, which the layout and release checks read,
+# come from --repository or CONVENTIONS_REPOSITORY, else GITHUB_REPOSITORY
 # when the checked directory is GITHUB_WORKSPACE, else the origin remote
-# when it is a work-tree root, else nowhere (EC-0010).
+# when it is a work-tree root, else nowhere (decision 0050).
 #
 # Usage:
-#   conventions check [--fail-on error|warning] [--output text|json|FORMAT] [--repository NAME] [-C DIR]
+#   conventions check [--fail-on error|warning] [--output text|json|FORMAT] [--repository [OWNER/]NAME] [-C DIR]
 #   conventions prose [-C DIR] [PATH...]
 #   conventions openapi [-C DIR] [--ruleset FILE] [FILE...]
 #   conventions hadolint [-C DIR] [--config FILE] [FILE...]
@@ -107,37 +107,45 @@ list_files() {
   done | LC_ALL=C sort -u
 }
 
-# The last path segment of a remote URL, in any of its forms:
-# https://host/owner/name.git, git@host:owner/name.git, ssh://git@host/owner/name.
+# The owner and name a remote URL ends in, as OWNER/NAME, or NAME alone when
+# it has no owner segment: https://host/owner/name.git,
+# git@host:owner/name.git and ssh://git@host/owner/name all give owner/name.
 remote_name() {
   url=${1%/}
   url=${url%.git}
-  url=${url##*/}
-  printf '%s\n' "${url##*:}"
+  name=${url##*[/:]}
+  rest=${url%[/:]*}
+  owner=${rest##*[/:]}
+  case ${owner} in
+    '' | *@* | *.* | "${url}") printf '%s\n' "${name}" ;;
+    *) printf '%s/%s\n' "${owner}" "${name}" ;;
+  esac
 }
 
-# The repository's actual name (EC-0010), or empty when nothing says it. The
-# GitHub and origin sources are trusted only for the directory they describe,
-# so checking a fixture or a subdirectory never borrows the enclosing name.
+# The repository's owner and name, as OWNER/NAME or NAME, or empty when
+# nothing says it. The GitHub and origin sources are trusted only for the
+# directory they describe, so checking a fixture or a subdirectory never
+# borrows the enclosing name.
 repository_name() {
   name=${repository:-${CONVENTIONS_REPOSITORY:-}}
   if [ -z "${name}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${GITHUB_WORKSPACE:-}" ] &&
     [ "$(cd -- "${GITHUB_WORKSPACE}" 2> /dev/null && pwd -P)" = "$(cd -- "${root}" && pwd -P)" ]; then
-    name=${GITHUB_REPOSITORY##*/}
+    name=${GITHUB_REPOSITORY}
   fi
   if [ -z "${name}" ] && is_work_tree_root; then
     name=$(remote_name "$(git -C "${root}" remote get-url origin 2> /dev/null || true)")
   fi
-  # Only a plain GitHub name is passed on, so it needs no JSON escaping.
+  # Only a plain GitHub owner and name are passed on, so they need no JSON
+  # escaping.
   case ${name} in
-    '' | . | .. | *[!A-Za-z0-9._-]*) ;;
+    '' | */*/* | . | .. | */. | */.. | ./* | ../* | /* | */ | *[!A-Za-z0-9._/-]*) ;;
     *) printf '%s\n' "${name}" ;;
   esac
 }
 
 # What conftest reads: workflows, actions, rulesets, the release-please config
 # and release-please manifest, committed's configuration (COMMIT-01), the
-# TOML declarations under .repo/ (conventions, outputs, repository identity
+# TOML declarations under .repo/ (conventions, outputs, the obsolete identity
 # and dependencies), the release record of each vendored copy (DEPS-05), the
 # mise configuration ADOPT-09 looks for a pin in (lib/files.rego), a dev
 # container's lockfile and the compose stacks beside it (DEVC), and a

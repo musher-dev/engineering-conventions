@@ -12,8 +12,8 @@
 package conventions.checks.environment.env_shared
 
 import data.conventions.lib.env
-import data.conventions.lib.files
 import data.conventions.lib.findings as lib
+import data.conventions.lib.profile
 
 tier := env.grammar.deployment_environment
 
@@ -69,7 +69,7 @@ findings contains lib.finding("ENVS-29", entry.path, message) if {
 
 # ENVS-29. A name the CI vendor sets only inside a run, declared by a service.
 findings contains lib.finding("ENVS-29", entry.path, message) if {
-	files.repository_declaration.kind == "service"
+	profile.name == "service"
 	some entry in env.bindings
 	some reserved in env.grammar.reserved_prefixes
 	reserved.runner_only

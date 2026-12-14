@@ -2,14 +2,15 @@
 id: EC-0025
 title: Release tags
 summary: >-
-  An active tag ruleset committed under .github/rulesets/ covers every tag
-  release-please creates, blocks creating, moving and deleting them, and lets
-  only the release App bypass it; and published releases are immutable.
+  Published releases are immutable. Release tags are protected by the
+  organization rulesets musher-dev/.github-private applies, which block
+  creating, moving and deleting them and let only the release App bypass
+  them; REL-12 and REL-13, which asked for a committed tag ruleset, are
+  retired.
 status: draft
 topic: releases
 applies_to:
   paths:
-    - .github/rulesets/*.json
     - .github/release-please/config.json
 created: 2026-09-29
 owners:
@@ -26,17 +27,19 @@ references:
 requirements:
   - id: REL-12
     title: An active tag ruleset covers every release tag
-    status: proposed
+    status: retired
     severity: warning
     since: 0.6.2
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.releases.tags
   - id: REL-13
     title: The ruleset blocks creating, moving and deleting a release tag, and only an App may bypass it
-    status: proposed
+    status: retired
     severity: warning
     since: 0.6.2
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.releases.tags
@@ -58,14 +61,18 @@ published release something nobody changes.
 
 ## Scope
 
-This convention governs the rulesets committed under `.github/rulesets/` of a repository that has a release-please
-config ([EC-0024](release-configuration.md)), and the repository's immutable-releases setting. A ruleset takes effect
-when it is applied to the repository; the committed JSON is what reviewers read and what these checks read.
+This convention governs a repository that has a release-please config ([EC-0024](release-configuration.md)), and its
+immutable-releases setting. Its release tags are protected by the `release-tags` organization ruleset that
+`musher-dev/.github-private` applies to every repository that releases, which blocks creating, updating, deleting and
+force-pushing a release tag and lets only the release App bypass it
+([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
+A repository commits no tag ruleset of its own.
 
 ## Status and authority
 
-This convention is a **draft** owned by this repository (`authority: self`), and every requirement is `proposed` at
-severity `warning`. [Decision 0017](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0017-releases-from-drafts.md)
+This convention is a **draft** owned by this repository (`authority: self`), and REL-14 is `proposed` at severity
+`warning`. REL-12 and REL-13 are retired.
+[Decision 0017](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0017-releases-from-drafts.md)
 records the choices.
 
 ## Requirements
@@ -74,51 +81,19 @@ records the choices.
 
 **An active tag ruleset covers every release tag.**
 
-Without a tag ruleset, anyone who can push to the repository can create `v1.4.3` by hand, or delete and recreate
-`v1.4.2` on another commit. A ruleset that exists but is disabled, or whose pattern misses the tags release-please
-makes, protects nothing. The check takes each tag the release-please config creates, `refs/tags/v1.0.0` for a single
-package and `refs/tags/<component>/v1.0.0` for each of several, and reports it when no ruleset with `target` `tag` and
-`enforcement` `active` includes it (GitHub's fnmatch patterns: `*` stops at a slash, `**` does not, `~ALL` matches
-everything) without also excluding it.
+Retired in 0.10.0 with nothing to replace it here: the organization's `release-tags` ruleset covers every release
+tag, and a repository deletes its `.github/rulesets/*.json`.
 
-**Correct:**
-
-```json
-{ "name": "Release Tags", "target": "tag", "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } } }
-```
-
-**Incorrect:** no tag ruleset, or one with `"enforcement": "disabled"`, or, for component tags, `"include":
-["refs/tags/v*"]`.
-
-Checked by: conftest · Severity: warning · Since: 0.6.2
+Checked by: nothing (retired) · Severity: warning · Since: 0.6.2
 
 ### REL-13
 
 **The ruleset blocks creating, moving and deleting a release tag, and only an App may bypass it.**
 
-Each rule closes one way a tag changes under a consumer: `creation` stops a person pushing a release tag by hand,
-`update` and `non_fast_forward` stop one being moved, and `deletion` stops one being removed and reused. The release
-App creates tags, so it is the ruleset's one bypass actor; an organization admin, a repository role or a deploy key
-that may bypass it can also move a tag, and none of them goes through a release pull request. The check reports each
-of the four rules missing from a tag ruleset that covers a release tag, and each bypass actor whose `actor_type` is not
-`Integration`.
+Retired in 0.10.0 with nothing to replace it here: the organization's `release-tags` ruleset holds those rules, and
+only the release App bypasses it.
 
-**Correct:**
-
-```json
-{ "bypass_actors": [{ "actor_id": 1234567, "actor_type": "Integration", "bypass_mode": "always" }],
-  "rules": [{ "type": "creation" }, { "type": "update" }, { "type": "deletion" }, { "type": "non_fast_forward" }] }
-```
-
-**Incorrect:**
-
-```json
-{ "bypass_actors": [{ "actor_id": 1, "actor_type": "OrganizationAdmin", "bypass_mode": "always" }],
-  "rules": [{ "type": "deletion" }] }
-```
-
-Checked by: conftest · Severity: warning · Since: 0.6.2
+Checked by: nothing (retired) · Severity: warning · Since: 0.6.2
 
 ### REL-14
 

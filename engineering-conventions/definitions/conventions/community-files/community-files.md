@@ -413,9 +413,10 @@ Checked by: conftest · Severity: warning · Since: 0.7.1
 **Every repository has a CODEOWNERS.**
 
 A repository without a CODEOWNERS asks no one in particular to review a change: a pull request waits until someone
-happens to look, and a ruleset cannot require a code owner's approval ([BRANCH-03](../branch-protection/default-branch-protection.md#branch-03)).
-CODEOWNERS is also where a reader finds who owns the repository's paths, which the identity declaration's `owner`
-names only for the whole ([EC-0009](../repository/identity-declaration.md)). The check reports a repository with
+happens to look, and the organization's ruleset cannot require a code owner's approval
+([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
+CODEOWNERS is also where a reader finds who owns the repository's paths, which the repository's `owner` names only for
+the whole. The check reports a repository with
 no CODEOWNERS in any place GitHub reads one; [COMM-03](#comm-03) says which place.
 
 **Correct:**
@@ -436,7 +437,7 @@ Checked by: conftest · Severity: warning · Since: 0.8.0
 
 CODEOWNERS names the gate: the few paths whose change carries trust or a wide blast radius, and who must approve a
 change to them. A `*` line names everything, so it gates nothing in particular. With a ruleset that requires a code
-owner's review ([BRANCH-03](../branch-protection/default-branch-protection.md#branch-03)), every pull request waits for
+owner's review, as the organization's does, every pull request waits for
 the same person, a bot's pin bump, a lock file and a typo fix included, and that person learns to approve without
 reading. The paths that matter are then reviewed no more carefully than the rest. So a catch-all is banned outright:
 **COMM-09 cannot be waived**, and a waiver that names it is itself reported ([ADOPT-06](../adoption/conventions-declaration.md#adopt-06)).
@@ -507,7 +508,7 @@ Checked by: conftest · Severity: warning · Since: 0.9.2
 A CODEOWNERS line whose owner GitHub cannot use is skipped as quietly as one it cannot parse. An owner that does not
 exist, a team that was renamed, a person who left the organization, and an owner without explicit write access to the
 repository all leave the line's paths with no code owner, so a ruleset that requires a code owner's review
-([BRANCH-03](../branch-protection/default-branch-protection.md#branch-03)) no longer asks anyone for them. None of
+no longer asks anyone for them. None of
 that is in the repository: it depends on the organization's people and teams, which change without a commit. GitHub
 lists every line it could not apply, with the reason, through its CODEOWNERS errors API, and is the authority on what
 it honours, so this requirement delegates to it rather than guessing offline.

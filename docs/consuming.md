@@ -6,12 +6,12 @@ configuration and one command, the same locally and in CI.
 ## Try it without adopting anything
 
 ```sh
-mise exec github:musher-dev/engineering-conventions@0.9.13 -- conventions check  # x-release-please-version
+mise exec github:musher-dev/engineering-conventions@0.10.0 -- conventions check  # x-release-please-version
 ```
 
 mise downloads that release, verifies it and runs it against the repository you are in. Nothing is written to the
-repository. The run reports ADOPT-09, because nothing pins a release yet, and REPO-01, because the repository does
-not declare its identity.
+repository. The run reports ADOPT-09, because nothing pins a release yet, and REPO-14, because nothing says where
+the repository's product lives.
 
 Name a version rather than `@latest`. mise hides a release younger than its `minimum_release_age` setting, so for a
 while after each release `@latest` resolves to an older one, and 0.1.0, the oldest, predates the `conventions`
@@ -27,7 +27,7 @@ being told ([EC-0017](../engineering-conventions/definitions/conventions/toolcha
 min_version = "2026.9.12"   # the mise that CI and the dev container install
 
 [tools]
-"github:musher-dev/engineering-conventions" = "0.9.13"  # x-release-please-version
+"github:musher-dev/engineering-conventions" = "0.10.0"  # x-release-please-version
 ```
 
 Then lock it, commit `.config/mise/mise.lock` beside the configuration, and run it:
@@ -49,7 +49,7 @@ conventions dependencies badges --out DIR  # render a currency badge per pin, wi
 conventions release changes --tag TAG --out FILE  # write the change manifest of the release TAG cut (online)
 ```
 
-With the identity declaration below, that is the whole adoption. What mise does with the line:
+With the conventions declaration below, that is the whole adoption. What mise does with the line:
 
 - It downloads the release's tarball and verifies its checksum and its GitHub build-provenance attestation, which
   proves this repository's release workflow built it. `mise lock` records both in
@@ -99,15 +99,14 @@ tasks:
 
 [`examples/consumer`](../engineering-conventions/examples/consumer/) is a complete, conforming repository: the mise
 configuration and its lockfile, a `Validate` workflow that runs the step above as its `Conventions` job, a
-pull-request-title workflow, and a ruleset that requires only the aggregate.
+and a pull-request-title workflow.
 
-## Protect the default branch and keep dependencies current
+## Keep dependencies current
 
-Commit the default branch's ruleset under `.github/rulesets/`, as GitHub exports it: active, covering
-`~DEFAULT_BRANCH`, with `deletion`, `non_fast_forward`, a `pull_request` rule that needs an approval or a code owner's
-review, and `required_status_checks` naming the validate workflow's aggregate (BRANCH-01 to BRANCH-04,
-[EC-0041](../engineering-conventions/definitions/conventions/branch-protection/default-branch-protection.md)). Keep a
-`.github/CODEOWNERS` (COMM-08).
+`musher-dev/.github-private` protects every default branch and release tag with organization rulesets
+([decision 0050](decisions/0050-identity-and-protection-are-governed-where-created.md)), so a repository commits no
+`.github/rulesets/*.json`. Keep a `.github/CODEOWNERS` (COMM-08): the organization's rulesets ask for a code owner's
+review.
 
 Let Renovate, or a Dependabot update per ecosystem, propose every update: the actions in the workflows and each
 composite action, the base image of every Dockerfile, and the product's manifest in the product directory (DEPS-11 to
@@ -123,32 +122,26 @@ release: when a badge turns yellow or orange, run `task deps:sync`, or change th
 caller and the README snippet are in
 [EC-0033](../engineering-conventions/definitions/conventions/dependencies/keeping-dependencies-current.md#currency-badges).
 
-## Declare the repository's identity
+## Name the profile and the product
 
-Every repository says what it is in `.repo/repository.toml`:
+`musher-dev/.github-private` creates every repository and holds its identity, its name, system, component, kind,
+owner, lifecycle, audience and tier, as desired state
+([decision 0050](decisions/0050-identity-and-protection-are-governed-where-created.md)). What the checks still need
+is in `.repo/conventions.toml`:
 
 ```toml
-schema_version = 1
-name = "platform-api"
-system = "platform"
-component = "api"
-kind = "service"
-owner = "@musher-dev/platform"
-lifecycle = "production"
-audience = "internal"
-tier = 1
+profile = "service"
+waivers = []
 
 [layout]
 product = "platform-api"
 ```
 
-The `name` is the repository's name on GitHub, `<system>-<component>`, with the system taken from the registered
-systems. The `kind` selects the convention profile of the same name, so a service is checked as a service without
-any other file. `conventions check` reports REPO-01 until the file exists, and checks every value against the
-registered ones. The format is
-[EC-0009](../engineering-conventions/definitions/conventions/repository/identity-declaration.md), and the naming rules
-are [EC-0010](../engineering-conventions/definitions/conventions/repository/repository-names.md). A repository that is
-still to be renamed keeps its current name in the declaration: see [Legacy repository names](#legacy-repository-names).
+`profile` names the convention profile for the repository's kind, so a service is checked as a service; leave it out
+only for `base-repo`. `component`, `audience` and `visibility` are optional: `component` defaults to the repository's
+name after its system, and a `private` or `internal` `visibility` tells REL-18 that GitHub cannot attest the
+repository's release assets. The format is
+[EC-0001](../engineering-conventions/definitions/conventions/adoption/conventions-declaration.md).
 
 The `[layout]` table says where the product lives: `product` is the directory, named after the repository, that holds
 the product's build manifest, or `""` for a repository with no product directory. The root then holds no manifest,
@@ -160,31 +153,15 @@ manifest for a product directory to hold, and its tooling, if any, lives in a di
 
 ### How the checks learn the repository's name
 
-REPO-07 compares the declared name with the repository's actual name. `conventions check` learns the actual name, in
-order, from:
+REPO-16, the outputs' repository URL and the OpenTofu state keys use the repository's name and owner.
+`conventions check` learns them, in order, from:
 
-1. `--repository NAME`, or the `CONVENTIONS_REPOSITORY` environment variable;
+1. `--repository [OWNER/]NAME`, or the `CONVENTIONS_REPOSITORY` environment variable;
 2. `GITHUB_REPOSITORY` in GitHub Actions, only when the directory checked is `GITHUB_WORKSPACE`;
-3. the last segment of the `origin` remote's URL, only when the directory checked is the root of a git work tree.
+3. the last two segments of the `origin` remote's URL, only when the directory checked is the root of a git work tree.
 
-A directory checked with `-C` inside another work tree, or a copy with no remote, has no actual name: REPO-07 is not
-checked, and the other naming requirements judge the declared name. Pass `--repository` when the remote does not carry
-the repository's name, such as a mirror.
-
-### Legacy repository names
-
-A repository created before the naming grammar can adopt the conventions before it is renamed:
-
-1. Declare the name the repository has today, and set `component` to what the repository holds, usually that same
-   name. Set `system` to the registered system the repository belongs to.
-2. Run `conventions check` and waive only the naming findings the current name actually produces. A waiver of a
-   requirement that reports nothing is itself a finding (ADOPT-06).
-3. Write each waiver's `reason` and its tracking issue about the current name, never about the next one.
-
-Never declare, waive or write down a planned name in a repository before the rename happens. Declarations, waivers,
-issues and CI logs are all readable by everyone who can read the repository, and a planned name belongs to whoever
-plans it until the rename is applied. Update the declaration in the pull request after the rename, when REPO-07 starts
-comparing it with the new name.
+A directory checked with `-C` inside another work tree, or a copy with no remote, has no name: the checks that need
+one are not run. Pass `--repository` when the remote does not carry the repository's name, such as a mirror.
 
 ## Define the standard tasks
 
@@ -461,7 +438,7 @@ your mise configuration pins, and apply the styles to the site's sources:
 StylesPath = ../../.vale
 MinAlertLevel = warning
 # x-release-please-start-version
-Packages = https://github.com/musher-dev/engineering-conventions/releases/download/v0.9.13/MusherProse.zip
+Packages = https://github.com/musher-dev/engineering-conventions/releases/download/v0.10.0/MusherProse.zip
 # x-release-please-end
 
 [formats]
@@ -498,7 +475,7 @@ Download the release tarball, verify it, and run its launcher with conftest and 
 Spectral for `openapi`, hadolint for `hadolint`):
 
 ```sh
-version=0.9.13  # x-release-please-version
+version=0.10.0  # x-release-please-version
 gh release download "v${version}" -R musher-dev/engineering-conventions -p "engineering-conventions-${version}.tar.gz"
 gh attestation verify "engineering-conventions-${version}.tar.gz" -R musher-dev/engineering-conventions \
   --signer-workflow musher-dev/engineering-conventions/.github/workflows/release.yml \
@@ -636,8 +613,8 @@ file to be renamed, the derived-name checks wait, so a first run can show fewer 
 files first, then fix the names the next run reports.
 
 **No rulesets, no required-check findings.** GHA-15, GHA-16 and GHA-32 compare the workflows with the required
-status checks in `.github/rulesets/*.json`. A repository that does not commit its rulesets there gets no findings from
-them. That is not a pass: export the rulesets from the repository settings and commit them to have them checked.
+status checks in `.github/rulesets/*.json` when a repository still commits one. The organization's rulesets in
+`musher-dev/.github-private` require each repository's `Validate / Required`, and are checked there.
 
 ## Waivers
 
@@ -708,3 +685,17 @@ adds is not enforced until you list it. The rules are in
 When the `engineering-conventions` badge says a release is out, change the version in `.config/mise/config.toml` and
 run `mise lock`, or accept Renovate's pull request that does. Read
 the release notes first: what each kind of release can change is in [versioning](versioning.md).
+
+### Upgrading to 0.10.0
+
+0.10.0 moves a repository's GitHub identity and protection to `musher-dev/.github-private`
+([decision 0050](decisions/0050-identity-and-protection-are-governed-where-created.md)). In one pull request:
+
+1. Set `profile` in `.repo/conventions.toml` to the `kind` that `.repo/repository.toml` declares, unless it is
+   `base-repo`. Move its `[layout]` table there too, and `visibility` or `component` if it sets them.
+2. Delete `.repo/repository.toml`. Until it is gone, its `kind`, `[layout]`, `visibility` and `component` are still
+   read, and ADOPT-12 reports it.
+3. Delete `.github/rulesets/*.json`: the organization's rulesets protect the default branch and release tags. Keep
+   `.github/CODEOWNERS`.
+4. Delete any waiver of REPO-01 to REPO-13, BRANCH-01 to BRANCH-04, REL-12 or REL-13. Those requirements are retired;
+   a waiver of one suppresses nothing and is not reported, so removing it is tidying, not a fix.

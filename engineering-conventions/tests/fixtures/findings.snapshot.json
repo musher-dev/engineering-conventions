@@ -29,7 +29,7 @@
     [".repo/conventions.toml", "ADOPT-06", "warning", "waiver 1 (COMM-09) names a requirement that cannot be waived; delete it", true]
   ],
   "adopt-07-unknown-profile": [
-    [".repo/conventions.toml", "ADOPT-07", "warning", "profile \"base-repository\" is not defined by this release, so service applies instead; use one of \"base-repo\", \"content\", \"documentation\", \"infrastructure\", \"library\", \"service\", \"specification\", \"template\", \"tool\", \"website\"", true]
+    [".repo/conventions.toml", "ADOPT-07", "warning", "profile \"base-repository\" is not defined by this release, so base-repo applies instead; use one of \"base-repo\", \"content\", \"documentation\", \"infrastructure\", \"library\", \"service\", \"specification\", \"template\", \"tool\", \"website\"", true]
   ],
   "adopt-08-version-mismatch": [
     [".repo/conventions.toml", "ADOPT-08", "warning", "conventions.version is \"0.1.0\" but this is release 0.2.0, so the findings are this release's; set conventions.version to \"0.2.0\", or run the 0.1.0 bundle", true]
@@ -44,6 +44,10 @@
     [".github/workflows/validate.yml", "GHA-07", "warning", "name \"CI\" should be \"Validate\": a workflow's name is its filename stem in Title Case", true],
     [".repo/conventions.toml", "ADOPT-11", "warning", "the staged adoption expired on 2026-09-01, so every family is enforced again; enforce the remaining families and delete the [adoption] table, or renew it with a new expires date", true]
   ],
+  "adopt-12-obsolete-identity": [
+    [".repo/repository.toml", "ADOPT-12", "warning", "the identity declaration is obsolete, because musher-dev/.github-private governs a repository's identity; set profile (from its kind) and any [layout], visibility or component it states in .repo/conventions.toml, then delete .repo/repository.toml", true]
+  ],
+  "adopt-12-passes-identity-elsewhere": [],
   "adoption-enforce-subset": [
     [".github/workflows/validate.yml", "GHA-07", "warning", "name \"CI\" should be \"Validate\": a workflow's name is its filename stem in Title Case", false]
   ],
@@ -106,28 +110,6 @@
   "agent-19-passes-path-forms": [],
   "agent-19-unmatched-path": [
     [".claude/rules/api.md", "AGENT-19", "warning", "the paths: entry \"services/api/**\" matches no file in the repository, so Claude Code never loads the rule for it; point it at the files the rule governs, or delete it", true]
-  ],
-  "branch-01-evaluate-only": [
-    [".github/rulesets/main-branch.json", "BRANCH-01", "warning", "no active branch ruleset in .github/rulesets/ covers the default branch, so anyone who can push may delete it, force-push to it, or merge without review or checks; add one whose ref_name includes ~DEFAULT_BRANCH", true]
-  ],
-  "branch-01-no-ruleset": [
-    [".github/rulesets/main-branch.json", "BRANCH-01", "warning", "no active branch ruleset in .github/rulesets/ covers the default branch, so anyone who can push may delete it, force-push to it, or merge without review or checks; add one whose ref_name includes ~DEFAULT_BRANCH", true],
-    [".github/workflows/validate-pull-request.yml", "GHA-12", "warning", "job \"title\" is named \"Validate Pull Request / Title\", but GitHub already shows the workflow name before the job's, so it reads twice; rename it to \"Title\" (only a required-check job leads with its workflow's name)", true]
-  ],
-  "branch-01-passes-all-branches": [],
-  "branch-02-force-push-allowed": [
-    [".github/rulesets/main-branch.json", "BRANCH-02", "warning", "the rulesets covering the default branch have no non_fast_forward rule; add non_fast_forward, so the branch is never deleted or rewritten and every change reaches it through a checked pull request", true]
-  ],
-  "branch-02-passes-split-rulesets": [],
-  "branch-03-no-review": [
-    [".github/rulesets/main-branch.json", "BRANCH-03", "warning", "the pull_request rule requires no review: set required_approving_review_count to 1 or more, or set require_code_owner_review and keep a CODEOWNERS that names an owner for every path", true]
-  ],
-  "branch-03-passes-code-owner-review": [],
-  "branch-04-passes-aggregate-only": [],
-  "branch-04-validate-not-required": [
-    [".github/rulesets/main-branch.json", "BRANCH-04", "warning", "the default branch requires no check a validate workflow reports, so a change can merge without its validation; require the validate workflow's aggregate, such as \"Validate / Required\"", true],
-    [".github/workflows/validate-pull-request.yml", "GHA-12", "warning", "job \"title\" is named \"Validate Pull Request / Title\", but GitHub already shows the workflow name before the job's, so it reads twice; rename it to \"Title\" (only a required-check job leads with its workflow's name)", true],
-    [".github/workflows/validate.yml", "GHA-12", "warning", "job \"required\" is named \"Validate / Required\", but GitHub already shows the workflow name before the job's, so it reads twice; rename it to \"Required\" (only a required-check job leads with its workflow's name)", true]
   ],
   "clean": [],
   "comm-01-invalid-and-yaml-forms": [
@@ -296,7 +278,7 @@
   ],
   "conf-21-passes-default-with-allowlist": [],
   "copy-01-passes-website-with-vale-config": [
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+    [".repo/conventions.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "copy-01-site-without-vale-config": [
     [".repo/outputs.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
@@ -304,17 +286,17 @@
   ],
   "copy-02-package-by-name": [
     [".config/prose/vale.ini", "COPY-02", "warning", "Packages names MusherProse by name, which installs whatever release is latest when vale sync runs; use https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip", true],
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+    [".repo/conventions.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "copy-02-passes-pinned-urls": [
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+    [".repo/conventions.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "copy-03-passes-markdown-only": [
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+    [".repo/conventions.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "copy-03-unmapped-svelte": [
     [".config/prose/vale.ini", "COPY-03", "warning", "[site/src/**/*.{md,svelte}] matches .svelte files, which Vale skips without a format; add svelte = html under [formats]", true],
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
+    [".repo/conventions.toml", "SITE-01", "warning", "the repository's kind is website but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "dec-01-directory-form": [
     ["docs/adrs/0002-loose.md", "DEC-01", "warning", "docs/adrs/0002-loose.md is a file in docs/adrs, whose records are directories; move it to docs/adrs/NNNN-slug/+page.md, or out of the decisions directory", true]
@@ -1098,9 +1080,11 @@
   ],
   "image-12-passes-private-repository": [],
   "image-12-unattested-image": [
-    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/repository.toml)", true]
+    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/conventions.toml)", true]
   ],
-  "mise-pin-without-declaration": [],
+  "mise-pin-without-declaration": [
+    [".repo/conventions.toml", "REPO-14", "warning", "the conventions declaration does not say where the product lives; add [layout] with product = \"<repository-name>\", or product = \"\" when the repository has no product directory", true]
+  ],
   "oas-02-floating-owasp-version": [
     [".config/openapi/spectral.yaml", "OAS-02", "warning", ".config/openapi/spectral.yaml extends the OWASP API security ruleset as https://unpkg.com/@stoplight/spectral-owasp-ruleset/dist/ruleset.mjs, which names no exact release; extend https://unpkg.com/@stoplight/spectral-owasp-ruleset@2.0.1/dist/ruleset.mjs, which names one exact release", true],
     [".repo/outputs.toml", "REL-01", "warning", "the repository declares versioned outputs (contracts) but has no release-please config at .github/release-please/config.json; release them with release-please in manifest mode so every version has a tag, a changelog and a GitHub Release", true]
@@ -1170,12 +1154,12 @@
   ],
   "out-13-passes-metadata-labels": [
     [".github/workflows/publish.yml", "IMAGE-11", "warning", "job \"image\" pushes an image without scanning it first; before the push, run trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed on the built image (or aquasecurity/trivy-action with exit-code: 1), so a known vulnerability stops the publish", true],
-    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/repository.toml)", true],
+    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/conventions.toml)", true],
     [".github/workflows/publish.yml", "OUT-14", "warning", "job \"image\" pushes an image without writing its storage record, so the organization's linked artifacts do not list it; attest the pushed digest with actions/attest and push-to-registry: true, which writes it, and grant artifact-metadata: write", true]
   ],
   "out-13-unlabelled-image": [
     [".github/workflows/publish.yml", "IMAGE-11", "warning", "job \"image\" pushes an image without scanning it first; before the push, run trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed on the built image (or aquasecurity/trivy-action with exit-code: 1), so a known vulnerability stops the publish", true],
-    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/repository.toml)", true],
+    [".github/workflows/publish.yml", "IMAGE-12", "warning", "job \"image\" pushes an image without attesting its build provenance; attest the pushed digest with actions/attest and push-to-registry: true (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/conventions.toml)", true],
     [".github/workflows/publish.yml", "OUT-13", "warning", "job \"image\" step \"Publish the image\" publishes an image to ghcr.io without the label org.opencontainers.image.source=https://github.com/musher-dev/platform-api, so GHCR connects the package to no repository; add the label to the build, take the labels from docker/metadata-action, or set it with LABEL in the Dockerfile", true],
     [".github/workflows/publish.yml", "OUT-14", "warning", "job \"image\" pushes an image without writing its storage record, so the organization's linked artifacts do not list it; attest the pushed digest with actions/attest and push-to-registry: true, which writes it, and grant artifact-metadata: write", true]
   ],
@@ -1214,12 +1198,6 @@
   "rel-10-release-as": [
     [".github/release-please/config.json", "REL-10", "warning", "package \".\" still sets \"release-as\", which pins every later release; remove it now that the release it was for is cut, and pin a version with a Release-As: commit footer instead", true]
   ],
-  "rel-12-unprotected-tags": [
-    [".github/release-please/config.json", "REL-12", "warning", "no active tag ruleset in .github/rulesets/ covers refs/tags/v1.0.0, so anyone who can push may create, move or delete it; add one with target \"tag\" whose ref_name includes refs/tags/v*", true]
-  ],
-  "rel-13-admin-bypass": [
-    [".github/rulesets/release-tags.json", "REL-13", "warning", "the tag ruleset protecting release tags lets a OrganizationAdmin bypass it; only the release App (actor_type \"Integration\") may create a release tag", true]
-  ],
   "rel-15-second-release-workflow": [
     [".github/workflows/release-notes.yml", "REL-15", "warning", "step \"Render the release pull request's notes\" in job \"notes\" runs release-please outside release.yml; run it only in .github/workflows/release.yml, so one workflow owns release pull requests, tags and releases", true]
   ],
@@ -1236,7 +1214,7 @@
     [".github/workflows/release.yml", "REL-18", "warning", "job \"assets\" uploads release assets without a SHA256SUMS file; write SHA256SUMS over the assets and upload it with them, so a consumer can verify each download", true]
   ],
   "rel-18-unattested-assets": [
-    [".github/workflows/release.yml", "REL-18", "warning", "job \"assets\" uploads release assets without attesting them through a SHA256SUMS file; write SHA256SUMS over the assets, upload it with them, and attest it with actions/attest subject-checksums: <dir>/SHA256SUMS (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/repository.toml and needs only SHA256SUMS)", true]
+    [".github/workflows/release.yml", "REL-18", "warning", "job \"assets\" uploads release assets without attesting them through a SHA256SUMS file; write SHA256SUMS over the assets, upload it with them, and attest it with actions/attest subject-checksums: <dir>/SHA256SUMS (a private or internal repository, where GitHub offers no attestations, declares visibility in .repo/conventions.toml and needs only SHA256SUMS)", true]
   ],
   "rel-19-default-token-publish": [
     [".github/workflows/release.yml", "REL-19", "warning", "step \"Publish the draft release\" in job \"finalize\" publishes the draft release with ${{ github.token }}; publish it with the release App's token, since a release published by the default token starts no workflow on its published event", true]
@@ -1246,48 +1224,16 @@
   ],
   "rel-conforming-multi": [],
   "rel-conforming-single": [],
-  "repo-01-undeclared": [
-    [".repo/repository.toml", "REPO-01", "warning", "the repository does not declare its identity; add .repo/repository.toml with its name, system, component, kind, owner, lifecycle, audience and tier", true]
-  ],
-  "repo-02-invalid-declaration": [
-    [".repo/repository.toml", "REPO-02", "warning", "`tier`: Must be less than or equal to 3.", true]
-  ],
-  "repo-03-unregistered-kind": [
-    [".repo/repository.toml", "REPO-03", "warning", "kind \"microservice\" is not a registered kind; use one of \"content\", \"documentation\", \"infrastructure\", \"library\", \"service\", \"specification\", \"template\", \"tool\", \"website\"", true]
-  ],
-  "repo-04-name-mismatch": [
-    [".repo/repository.toml", "REPO-04", "warning", "name is \"platform-api\", but system and component make \"platform-server\"; a repository's name is <system>-<component>, so correct whichever is wrong", true]
-  ],
-  "repo-07-actual-name": [
-    [".repo/repository.toml", "REPO-07", "warning", "the declaration names the repository \"platform-api\", but it is \"platform-web\"; set name to \"platform-web\", with system and component to match, or rename the repository and its declaration together", true]
-  ],
-  "repo-08-grammar": [
-    [".repo/repository.toml", "REPO-08", "warning", "repository name \"platform-API\" is not lowercase kebab-case; rename it to \"platform-api\"", true]
-  ],
-  "repo-08-legacy-name": [
-    [".repo/repository.toml", "REPO-08", "warning", "repository name \"gadgets\" is not <system>-<component>: a registered system, a hyphen and a component, in lowercase letters, digits and hyphens", true]
-  ],
-  "repo-08-passes-kept-name": [],
-  "repo-09-unregistered-system": [
-    [".repo/repository.toml", "REPO-07", "warning", "the declaration names the repository \"platform-api\", but it is \"widgets-api\"; set name to \"widgets-api\", with system and component to match, or rename the repository and its declaration together", true],
-    [".repo/repository.toml", "REPO-09", "warning", "repository name \"widgets-api\" starts with \"widgets\", which is not a registered system; start it with one of \"brand\", \"catalog\", \"engineering\", \"host\", \"infra\", \"observability\", \"platform\", \"sdk\"", true]
-  ],
-  "repo-10-banned-token": [
-    [".repo/repository.toml", "REPO-10", "warning", "repository name \"platform-api-v2\" holds the token \"v2\". Names a version, which changes while the name must not; drop the token and version what the repository publishes instead.", true]
-  ],
-  "repo-11-long-name": [
-    [".repo/repository.toml", "REPO-11", "warning", "repository name \"platform-organization-membership-reconciler\" is 43 characters, more than 40; shorten the component so the name stays readable in paths, image names and URLs", true]
-  ],
   "repo-14-no-layout": [
-    [".repo/repository.toml", "REPO-14", "warning", "the identity declaration does not say where the product lives; add [layout] with product = \"<repository-name>\", or product = \"\" when the repository has no product directory", true]
+    [".repo/conventions.toml", "REPO-14", "warning", "the conventions declaration does not say where the product lives; add [layout] with product = \"<repository-name>\", or product = \"\" when the repository has no product directory", true]
   ],
   "repo-15-missing-product": [
     [".github/dependabot.yml", "REPO-22", "warning", "the gomod update names the directory \"/platform-api\", which does not exist; correct it, or remove it", true],
-    [".repo/repository.toml", "REPO-15", "warning", "the declared product directory platform-api/ does not exist; create it, or correct [layout] product", true]
+    [".repo/conventions.toml", "REPO-15", "warning", "the declared product directory platform-api/ does not exist; create it, or correct [layout] product", true]
   ],
   "repo-16-product-name": [
     [".github/dependabot.yml", "DEPS-13", "warning", "nothing updates the go dependencies api/go.mod declares; add an update with package-ecosystem gomod and directory \"/api\" to the Dependabot configuration, or configure Renovate", true],
-    [".repo/repository.toml", "REPO-16", "warning", "the product directory api/ is not named after the repository; rename it to platform-api/ and set [layout] product = \"platform-api\"", true]
+    [".repo/conventions.toml", "REPO-16", "warning", "the product directory api/ is not named after the repository; rename it to platform-api/ and set [layout] product = \"platform-api\"", true]
   ],
   "repo-17-no-manifest": [
     [".github/dependabot.yml", "DEPS-18", "warning", "the gomod update scans \"/platform-api\", which holds nothing the gomod ecosystem reads, so Dependabot aborts the update; point it at the directories that do, or use the ecosystem that reads what is there", true],
@@ -1300,7 +1246,7 @@
     ["go.sum", "REPO-18", "warning", "go.sum is product content at the repository root; move it into platform-api/, or list it under [layout.root_exceptions] with the reason it stays", true]
   ],
   "repo-19-exception-reason": [
-    [".repo/repository.toml", "REPO-19", "warning", "the root exception \"go.sum\" gives no reason; say why it stays at the root, or remove the entry", true]
+    [".repo/conventions.toml", "REPO-19", "warning", "the root exception \"go.sum\" gives no reason; say why it stays at the root, or remove the entry", true]
   ],
   "repo-20-dependabot-root": [
     [".github/dependabot.yml", "DEPS-11", "warning", "nothing updates the actions used by the composite action in .github/actions/setup-tools; add \"/.github/actions/setup-tools\" to the directories of a github-actions update in the Dependabot configuration, or configure Renovate", true],
@@ -1330,10 +1276,6 @@
   "repo-24-unmentioned-host": [
     [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"docs.example.dev\", which already ends in the domain; list the host's labels alone, \"docs\"", true],
     [".repo/conventions.toml", "REPO-24", "warning", "hosts under example.dev lists \"legacy\", but no file mentions legacy.example.dev; remove it, so the list holds only hosts in use", true]
-  ],
-  "repository-github-exempt": [
-    [".repo/repository.toml", "COPY-01", "warning", "the repository publishes a site but has no Vale config to lint its copy; add .config/prose/vale.ini that installs https://github.com/musher-dev/engineering-conventions/releases/download/v0.1.0/MusherProse.zip and applies MusherCopy, proselint, write-good to the site's sources", true],
-    [".repo/repository.toml", "SITE-01", "warning", "the repository's kind is documentation but .repo/outputs.toml declares no site output; declare the site there and add indexable = true or indexable = false", true]
   ],
   "site-01-passes-declared": [],
   "site-01-site-output-undeclared": [

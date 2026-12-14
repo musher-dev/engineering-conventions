@@ -23,7 +23,7 @@ applies_to:
     - "*/tofu/**/Taskfile.yml"
     - opentofu/**/Taskfile.yml
     - "*/opentofu/**/Taskfile.yml"
-    - .repo/repository.toml
+    - .repo/conventions.toml
 created: 2026-09-30
 owners:
   - "@justinmerrell"
@@ -133,9 +133,9 @@ is `tfstate/<repository>/<root>/terraform.tfstate`; on the `gcs` backend the pre
 A root split by environment puts the environment after the root: `tfstate/<repository>/<root>/<env>/terraform.tfstate`,
 or the prefix `tfstate/<repository>/<root>/<env>`.
 
-For the repository's name, the check takes the actual name when the runner knows it (from `--repository`,
-`GITHUB_REPOSITORY` or the origin remote), and otherwise the `name` declared in `.repo/repository.toml`
-([EC-0009](../repository/identity-declaration.md)). When it knows neither, it does not check the repository segment.
+For the repository's name, the check takes the name the runner knows (from `--repository`, `GITHUB_REPOSITORY` or the
+origin remote), and otherwise the `name` an obsolete `.repo/repository.toml` still declares. When it knows neither,
+it does not check the repository segment.
 
 Each part prevents a failure:
 

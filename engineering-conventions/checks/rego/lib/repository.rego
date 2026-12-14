@@ -1,84 +1,88 @@
 # METADATA
-# title: Repository identity and name
+# title: Repository identity
 # description: >-
-#   The registered systems, kinds, lifecycles and audiences, the tokens a
-#   repository name may not hold, the name the naming checks judge (the
-#   actual name when the runner knows it, else the declared one, EC-0010),
-#   and the declared visibility.
+#   What the checks know about the repository they check. Its name and owner
+#   come from the runner, which reads them from --repository,
+#   GITHUB_REPOSITORY or the origin remote; its component, audience,
+#   visibility and layout from .repo/conventions.toml. Identity itself is
+#   governed where the repository is created (decision 0050). An obsolete
+#   .repo/repository.toml still supplies what the conventions declaration
+#   does not, until it is deleted (ADOPT-12).
 package conventions.lib.repository
 
 import data.conventions.lib.files
 
-vocabulary := object.get(data.conventions.index, "vocabulary", {})
+# The obsolete identity declaration, read only as a fallback.
+legacy := files.repository_declaration
 
-systems := {token | some token in object.get(vocabulary, "repository_systems", [])}
+declared := files.declaration
 
-kinds := {token | some token in object.get(vocabulary, "repository_kinds", [])}
+# The repository's name on GitHub, without the organization.
+name := actual if {
+	actual := files.actual_repository_name
+} else := legacy.name if {
+	nonempty(legacy.name)
+}
 
-lifecycles := {token | some token in object.get(vocabulary, "repository_lifecycles", [])}
+# The organization that holds the repository: the runner's owner, else the
+# organization of the team an obsolete identity declaration names.
+owner := actual if {
+	actual := files.actual_repository_owner
+} else := org if {
+	is_string(legacy.owner)
+	some match in regex.find_all_string_submatch_n(`^@([A-Za-z0-9-]+)/`, legacy.owner, 1)
+	org := match[1]
+}
 
-audiences := {token | some token in object.get(vocabulary, "repository_audiences", [])}
+# What the repository holds within its system: the declared component, else
+# its name after the system's token, as api in platform-api.
+component := declared.component if {
+	nonempty(declared.component)
+} else := legacy.component if {
+	nonempty(legacy.component)
+} else := concat("-", array.slice(parts, 1, count(parts))) if {
+	parts := split(name, "-")
+	count(parts) > 1
+}
 
-# Each banned token with the advice REPO-10 prints.
-banned_tokens := object.get(vocabulary, "banned_repository_tokens", {})
+# Who the repository's outputs are for: internal or public.
+audience := declared.audience if {
+	nonempty(declared.audience)
+} else := legacy.audience if {
+	nonempty(legacy.audience)
+}
 
-declared_name := files.repository_declaration.name if is_string(files.repository_declaration.name)
-
-judged_name := files.actual_repository_name
-
-judged_name := declared_name if not files.actual_repository_name
-
-# The declared visibility on GitHub, when the declaration states one.
-declared_visibility := files.repository_declaration.visibility if is_string(files.repository_declaration.visibility)
+# The repository's visibility on GitHub, when it is stated.
+visibility := declared.visibility if {
+	is_string(declared.visibility)
+} else := legacy.visibility if {
+	is_string(legacy.visibility)
+}
 
 # GitHub attests artifacts only in public repositories unless the
 # organization is on Enterprise Cloud, so a repository that declares itself
 # private or internal is not asked to (REL-18). One that declares nothing is.
-attestations_unavailable if declared_visibility in {"private", "internal"}
+attestations_unavailable if visibility in {"private", "internal"}
 
-# GitHub reserves these names for an organization's default community
-# health files and profile, so they cannot follow the grammar.
-exempt_names := {".github", ".github-private"}
-
-exempt if judged_name in exempt_names
-
-# Single-token names that REPO-08 accepts permanently: organization-wide
-# repositories whose name is already their identity (EC-0010, Kept names).
-# Only REPO-08 is lifted; the other naming checks judge a well-formed name.
-kept_names := {"infra", "pelorus", "platform", "specifications"}
-
-kept if judged_name in kept_names
-
-# Lowercase kebab-case with at least two tokens: a system, then a component.
-name_pattern := `^[a-z][a-z0-9]*(-[a-z0-9]+)+$`
-
-# GitHub allows 100 characters; 63 is the DNS label limit that image names,
-# Kubernetes objects and hostnames derived from a repository name meet.
-max_length := 63
-
-preferred_length := 40
-
-well_formed(name) if {
-	regex.match(name_pattern, name)
-	count(name) <= max_length
+# Where the product lives (EC-0018): the conventions declaration's [layout],
+# else the obsolete identity declaration's.
+layout := declared.layout if {
+	is_object(declared.layout)
+} else := legacy.layout if {
+	is_object(legacy.layout)
 }
 
-tokens(name) := split(name, "-")
+# The file a layout finding points at: the one that declares the layout.
+default layout_path := ".repo/conventions.toml"
 
-system_token(name) := tokens(name)[0]
+layout_path := files.repository_path if {
+	not declares_layout
+	is_object(legacy.layout)
+}
 
-version_pattern := `^v[0-9]+$`
+declares_layout if is_object(declared.layout)
 
-banned(token) if banned_tokens[token]
-
-banned(token) if regex.match(version_pattern, token)
-
-advice(token) := banned_tokens[token]
-
-advice(token) := concat(" ", [
-	"Names a version, which changes while the name must not; drop the token",
-	"and version what the repository publishes instead.",
-]) if {
-	regex.match(version_pattern, token)
-	not banned_tokens[token]
+nonempty(value) if {
+	is_string(value)
+	value != ""
 }

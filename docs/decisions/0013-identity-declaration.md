@@ -4,9 +4,14 @@ date: 2026-09-27
 status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
+amended_by: ["0050"]
 ---
 
 # 0013 — Identity declaration
+
+> Amended by [decision 0050](0050-identity-and-protection-are-governed-where-created.md): `.repo/repository.toml` is
+> obsolete and REPO-01 to REPO-06 are retired. Identity is desired state in `musher-dev/.github-private`, and the
+> profile is named in `.repo/conventions.toml`.
 
 ## Context
 
@@ -43,7 +48,7 @@ included in `base-repo`, with every requirement `proposed` at `warning`.
   exist is the organization's decision.
 - **The declaration is the one source** (REPO-06). Two readers are planned, and both run elsewhere:
   - GitHub custom properties `system`, `kind`, `owner`, `lifecycle`, `audience` and `tier`, single-select and editable
-    only by organization actors, synced from each repository's declaration by `musher-dev/infra-github`, with the
+    only by organization actors, synced from each repository's declaration by `musher-dev/.github-private`, with the
     allowed values taken from the pinned release's `index.json`. Rulesets target repositories by these properties.
   - A Backstage catalog entry, generated when one is wanted: a `Component` whose `metadata.name` is `name`,
     `spec.system` is `system`, `spec.type` is `kind`, `spec.owner` is the owning group and `spec.lifecycle` is

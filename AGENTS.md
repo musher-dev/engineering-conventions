@@ -71,6 +71,9 @@ Types and scopes are in [`.config/commits/committed.toml`](.config/commits/commi
 and nowhere else; the header is at most 72 columns, imperative, with a listed
 scope.
 
-**Agents open PRs; humans merge.** Never run `gh pr merge`, enable auto-merge,
-approve a PR, or push to `main`. Enforced by `permissions.deny` plus the
-`.claude/hooks/no-merge-guard.sh` PreToolUse hook.
+**Agents merge their own PRs on green.** Open the pull request, then run
+`gh pr merge --auto --squash`: GitHub merges it once the required checks pass.
+A pull request that touches a path CODEOWNERS owns waits for a code owner's
+review, which an author never gives their own change. Never approve a pull
+request, bypass a required check, or push to `main`; `permissions.deny` in
+`.claude/settings.json` blocks pushing to `main` and force-pushing.

@@ -126,7 +126,7 @@ findings contains lib.finding("ENVS-17", entry.path, message) if {
 	some entry in env.bindings
 	is_string(entry.binding.target)
 	regex.match(target_pattern, entry.binding.target)
-	split(entry.binding.target, "#")[0] == repository.declared_name
+	split(entry.binding.target, "#")[0] == repository.name
 	message := sprintf(
 		concat(" ", [
 			"binding %s targets %q in this repository; a target is another service, so leave a value",

@@ -99,7 +99,11 @@ def banned_identifier_tokens(terminology: Terminology) -> dict[str, str]:
 
 
 def banned_repository_tokens(terminology: Terminology) -> dict[str, str]:
-    """Tokens banned anywhere in a repository name, each with the advice REPO-10 prints."""
+    """Tokens banned anywhere in a repository name, each with its advice.
+
+    REPO-10 checked them until 0.10.0; they stay in the index for the
+    repository that now checks names where repositories are created.
+    """
     banned: dict[str, str] = {}
     missing: list[str] = []
     for term, alias in _terms_with_aliases(terminology):

@@ -125,6 +125,18 @@ test_gha_12_unrequired_aggregate_is_allowed_only_without_rulesets if {
 	reads_twice("required", "Validate / Required", "Required") in messages(found_with_rules, "GHA-12")
 }
 
+test_gha_12_single_job_workflow_is_allowed_only_without_rulesets if {
+	single := {"name": "Validate Pull Request", "on": "pull_request", "jobs": {
+		"title": {"name": "Validate Pull Request / Title"},
+	}}
+	docs := [wf("validate-pull-request.yml", single)]
+	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index
+	not "GHA-12" in td.ids(found)
+	with_rules := array.concat(docs, [rules(["Other"])])
+	found_with_rules := jobs_and_steps.findings with input as with_rules with data.conventions.index as td.index
+	reads_twice("title", "Validate Pull Request / Title", "Title") in messages(found_with_rules, "GHA-12")
+}
+
 test_gha_12_repeats_either_workflow_name if {
 	workflow := {"name": "CI", "on": "push", "jobs": {"a": {"name": "CI / Lint"}, "b": {"name": "Validate / Types"}}}
 	found := jobs_and_steps.findings with input as [wf("validate.yml", workflow)] with data.conventions.index as td.index

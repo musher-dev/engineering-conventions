@@ -1,0 +1,5 @@
+# No conventions.version: the release is pinned, if at all, in mise.
+waivers = []
+
+[layout]
+product = "platform-api"

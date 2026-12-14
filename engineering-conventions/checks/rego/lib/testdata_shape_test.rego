@@ -11,8 +11,9 @@ import data.conventions.lib.testdata_test as td
 
 real := data.conventions.index
 
-# GHA-99 stands in for a retired requirement; no release has one to borrow.
-stand_ins := {"GHA-99"}
+# GHA-98 and GHA-99 stand in for retired requirements, one with a
+# replacement and one without; no release has them to borrow.
+stand_ins := {"GHA-98", "GHA-99"}
 
 keys_outside(value, allowed) := object.keys(value) - object.keys(allowed)
 
@@ -25,7 +26,8 @@ test_every_requirement_is_a_real_requirement if {
 }
 
 test_every_requirement_entry_has_real_keys if {
-	shape := real.requirements["GHA-07"]
+	# AGENT-01 is retired and replaced, so it carries replaced_by.
+	shape := object.union(real.requirements["GHA-07"], real.requirements["AGENT-01"])
 	extra := {key | some entry in td.index.requirements; some key in keys_outside(entry, shape)}
 	count(extra) == 0
 }

@@ -3,7 +3,15 @@ package conventions.lib.layout_test
 import data.conventions.lib.layout
 import data.conventions.lib.testdata_test as td
 
-declared(table) := [td.repository(object.union(td.identity, {"layout": table}))]
+declared(table) := [td.declaration({"layout": table})]
+
+legacy(table) := [td.repository(object.union(td.identity, {"layout": table}))]
+
+test_an_obsolete_identity_declaration_still_supplies_the_layout if {
+	layout.product_dir == "platform-api" with input as legacy({"product": "platform-api"})
+	both := array.concat(legacy({"product": "platform-api"}), declared({"product": "platform-web"}))
+	layout.product_dir == "platform-web" with input as both
+}
 
 test_product_dir if {
 	layout.product_dir == "platform-api" with input as declared({"product": "platform-api"})

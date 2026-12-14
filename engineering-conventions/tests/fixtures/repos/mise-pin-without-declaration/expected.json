@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "id": "REPO-14",
+    "path": ".repo/conventions.toml",
+    "severity": "warning"
+  }
+]

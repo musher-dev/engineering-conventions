@@ -13,7 +13,7 @@ topic: sites
 applies_to:
   paths:
     - .repo/outputs.toml
-    - .repo/repository.toml
+    - .repo/conventions.toml
     - "**/robots.txt"
 created: 2026-12-02
 owners:
@@ -95,8 +95,8 @@ makes each site say which it is, and then asks for what that answer requires.
 ## Scope
 
 This convention covers every site a repository publishes: a `site` output in `.repo/outputs.toml`
-([EC-0007](../outputs/outputs-declaration.md)), or a repository whose identity declaration says `kind = "website"` or
-`kind = "documentation"` ([EC-0009](../repository/identity-declaration.md)), the same trigger as
+([EC-0007](../outputs/outputs-declaration.md)), or a repository whose conventions declaration names the `website` or
+`documentation` profile ([EC-0001](../adoption/conventions-declaration.md)), the same trigger as
 [COPY-01](../copy/public-copy.md#copy-01). SITE-06 also covers every host that serves an API, whether or not the
 repository declares it as a site.
 
@@ -122,8 +122,8 @@ the end-to-end tests that already fetch its pages.
 
 Every other requirement here depends on the answer, and a site that never gives one is the failure this convention
 exists to prevent. The answer is `indexable = true` or `indexable = false` on the site's output in
-`.repo/outputs.toml`, beside the `location` it is served from. A repository whose kind is `website` or `documentation`
-and that declares no `site` output is reported on its identity declaration: it declares the site, with the key.
+`.repo/outputs.toml`, beside the `location` it is served from. A repository whose profile is `website` or `documentation`
+and that declares no `site` output is reported on its conventions declaration: it declares the site, with the key.
 
 **Correct:**
 

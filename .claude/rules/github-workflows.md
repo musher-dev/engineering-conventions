@@ -28,7 +28,9 @@ are held to them first. This file routes; it restates none of them.
   is published for consumers and runs in their repository, where a local
   action does not resolve, so it calls `jdx/mise-action` itself, with the
   caller's own mise configuration.
-- **Required checks**: `.github/rulesets/RULESETS.md`. A new gate joins the
+- **Required checks**: `Validate / Required` and `Validate Pull Request /
+  Title`, required by the organization's ruleset in
+  `musher-dev/.github-private`. A new gate joins the
   `Validate / Required` aggregate; renaming a job that a ruleset lists breaks
   every open PR (GHA-36).
 

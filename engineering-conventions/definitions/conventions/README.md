@@ -18,8 +18,8 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0006](github-actions/units-and-renames.md) | Units and renames | github-actions | draft |
 | [EC-0007](outputs/outputs-declaration.md) | Outputs declaration | outputs | draft |
 | [EC-0008](outputs/publishing-and-consuming.md) | Publishing and consuming outputs | outputs | draft |
-| [EC-0009](repository/identity-declaration.md) | Identity declaration | repository | draft |
-| [EC-0010](repository/repository-names.md) | Repository names | repository | draft |
+| [EC-0009](repository/identity-declaration.md) | Identity declaration | repository | retired |
+| [EC-0010](repository/repository-names.md) | Repository names | repository | retired |
 | [EC-0011](configuration/tool-configuration.md) | Tool configuration | configuration | draft |
 | [EC-0012](configuration/suppressions.md) | Suppressions | configuration | draft |
 | [EC-0013](agents/agent-context.md) | Agent context | agents | draft |
@@ -50,7 +50,7 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0038](copy/public-copy.md) | Public copy | copy | draft |
 | [EC-0039](container-images/image-layout.md) | Container image layout | container-images | draft |
 | [EC-0040](container-images/dockerfile-linting.md) | Dockerfile linting | container-images | draft |
-| [EC-0041](branch-protection/default-branch-protection.md) | Default-branch protection | branch-protection | draft |
+| [EC-0041](branch-protection/default-branch-protection.md) | Default-branch protection | branch-protection | retired |
 | [EC-0042](dependencies/automated-updates.md) | Automated dependency updates | dependencies | draft |
 | [EC-0043](container-images/image-publishing.md) | Publishing container images | container-images | draft |
 | [EC-0044](configuration/tool-strictness.md) | Tool strictness | configuration | draft |
@@ -67,7 +67,7 @@ ID is permanent: it is never renumbered or reused.
 | [ADOPT-01](adoption/conventions-declaration.md#adopt-01) | A repository declares its conventions in .repo/conventions.toml | EC-0001 | retired | warning | conftest |
 | [ADOPT-02](adoption/conventions-declaration.md#adopt-02) | The conventions declaration is valid against its schema | EC-0001 | proposed | warning | conftest |
 | [ADOPT-03](adoption/conventions-declaration.md#adopt-03) | An expired waiver no longer suppresses its finding | EC-0001 | proposed | warning | conftest |
-| [ADOPT-04](adoption/conventions-declaration.md#adopt-04) | A waiver names a requirement that exists and is not retired | EC-0001 | proposed | warning | conftest |
+| [ADOPT-04](adoption/conventions-declaration.md#adopt-04) | A waiver names a requirement that exists and has not been replaced | EC-0001 | proposed | warning | conftest |
 | [ADOPT-05](adoption/conventions-declaration.md#adopt-05) | A waiver expires within 180 days | EC-0001 | proposed | warning | conftest |
 | [ADOPT-06](adoption/conventions-declaration.md#adopt-06) | A waiver that suppresses nothing is removed | EC-0001 | proposed | warning | conftest |
 | [ADOPT-07](adoption/conventions-declaration.md#adopt-07) | The declaration names a profile the release defines | EC-0001 | proposed | warning | conftest |
@@ -75,6 +75,7 @@ ID is permanent: it is never renumbered or reused.
 | [ADOPT-09](adoption/conventions-declaration.md#adopt-09) | A repository pins the conventions release it is checked against | EC-0001 | proposed | warning | conftest |
 | [ADOPT-10](adoption/conventions-declaration.md#adopt-10) | Every family a staged adoption enforces is one the release defines | EC-0001 | proposed | warning | conftest |
 | [ADOPT-11](adoption/conventions-declaration.md#adopt-11) | A staged adoption ends within 180 days, and then every family is enforced | EC-0001 | proposed | warning | conftest |
+| [ADOPT-12](adoption/conventions-declaration.md#adopt-12) | A repository keeps no .repo/repository.toml | EC-0001 | proposed | warning | conftest |
 | [AGENT-01](agents/agent-context.md#agent-01) | Project memory is one file, CLAUDE.md or .claude/CLAUDE.md | EC-0013 | retired | warning | conftest |
 | [AGENT-02](agents/agent-context.md#agent-02) | A CLAUDE.md with a README beside it imports that README | EC-0013 | retired | warning | conftest |
 | [AGENT-03](agents/agent-context.md#agent-03) | Every rule under .claude/rules/ is scoped by a non-empty paths list | EC-0013 | proposed | warning | conftest |
@@ -94,10 +95,10 @@ ID is permanent: it is never renumbered or reused.
 | [AGENT-17](agents/agent-context.md#agent-17) | An AGENTS.md with a README beside it imports that README | EC-0013 | proposed | warning | conftest |
 | [AGENT-18](agents/agent-context.md#agent-18) | Every import in an AGENTS.md names a file in the repository | EC-0013 | proposed | warning | conftest |
 | [AGENT-19](agents/agent-context.md#agent-19) | Every paths entry of a rule under .claude/rules/ matches a file in the repository | EC-0013 | proposed | warning | conftest |
-| [BRANCH-01](branch-protection/default-branch-protection.md#branch-01) | An active branch ruleset committed under .github/rulesets/ covers the default branch | EC-0041 | proposed | warning | conftest |
-| [BRANCH-02](branch-protection/default-branch-protection.md#branch-02) | The default branch's rulesets block deletion and force pushes, and require a pull request and status checks | EC-0041 | proposed | warning | conftest |
-| [BRANCH-03](branch-protection/default-branch-protection.md#branch-03) | A pull request to the default branch needs an approval or a code owner's review | EC-0041 | proposed | warning | conftest |
-| [BRANCH-04](branch-protection/default-branch-protection.md#branch-04) | The default branch requires a check that a validate workflow reports | EC-0041 | proposed | warning | conftest |
+| [BRANCH-01](branch-protection/default-branch-protection.md#branch-01) | An active branch ruleset committed under .github/rulesets/ covers the default branch | EC-0041 | retired | warning | conftest |
+| [BRANCH-02](branch-protection/default-branch-protection.md#branch-02) | The default branch's rulesets block deletion and force pushes, and require a pull request and status checks | EC-0041 | retired | warning | conftest |
+| [BRANCH-03](branch-protection/default-branch-protection.md#branch-03) | A pull request to the default branch needs an approval or a code owner's review | EC-0041 | retired | warning | conftest |
+| [BRANCH-04](branch-protection/default-branch-protection.md#branch-04) | The default branch requires a check that a validate workflow reports | EC-0041 | retired | warning | conftest |
 | [COMM-01](community-files/community-files.md#comm-01) | An issue form is a .yml file valid against GitHub's issue-forms schema | EC-0036 | proposed | warning | conftest |
 | [COMM-02](community-files/community-files.md#comm-02) | Issue forms come with a template chooser that is valid and sets blank_issues_enabled | EC-0036 | proposed | warning | conftest |
 | [COMM-03](community-files/community-files.md#comm-03) | A repository with a CODEOWNERS has exactly one, at .github/CODEOWNERS | EC-0036 | proposed | warning | conftest |
@@ -352,8 +353,8 @@ ID is permanent: it is never renumbered or reused.
 | [REL-09](releases/release-configuration.md#rel-09) | The changelog shows the commit types that cut a release and hides the rest | EC-0024 | proposed | warning | conftest |
 | [REL-10](releases/release-configuration.md#rel-10) | No release-as or last-release-sha stays in the release-please config | EC-0024 | proposed | warning | conftest |
 | [REL-11](releases/release-configuration.md#rel-11) | The version lives in the file release-please owns, and every other copy is marked for it | EC-0024 | proposed | warning | review |
-| [REL-12](releases/release-tags.md#rel-12) | An active tag ruleset covers every release tag | EC-0025 | proposed | warning | conftest |
-| [REL-13](releases/release-tags.md#rel-13) | The ruleset blocks creating, moving and deleting a release tag, and only an App may bypass it | EC-0025 | proposed | warning | conftest |
+| [REL-12](releases/release-tags.md#rel-12) | An active tag ruleset covers every release tag | EC-0025 | retired | warning | conftest |
+| [REL-13](releases/release-tags.md#rel-13) | The ruleset blocks creating, moving and deleting a release tag, and only an App may bypass it | EC-0025 | retired | warning | conftest |
 | [REL-14](releases/release-tags.md#rel-14) | Published releases are immutable | EC-0025 | proposed | warning | review |
 | [REL-15](releases/release-workflows.md#rel-15) | Only release.yml runs release-please, on a push, in a concurrency group that never cancels | EC-0026 | proposed | warning | conftest |
 | [REL-16](releases/release-workflows.md#rel-16) | The release workflow mints its tokens from the release App, scoped to what each job needs | EC-0026 | proposed | warning | conftest |
@@ -361,20 +362,20 @@ ID is permanent: it is never renumbered or reused.
 | [REL-18](releases/release-workflows.md#rel-18) | A job that uploads release assets attests them through a SHA256SUMS file, unless the repository is private | EC-0026 | proposed | warning | conftest |
 | [REL-19](releases/release-workflows.md#rel-19) | A draft release is published last, with the release App's token | EC-0026 | proposed | warning | conftest |
 | [REL-20](releases/release-workflows.md#rel-20) | A release workflow that attaches assets can be dispatched to finish a draft | EC-0026 | proposed | warning | conftest |
-| [REPO-01](repository/identity-declaration.md#repo-01) | A repository declares its identity in .repo/repository.toml | EC-0009 | proposed | warning | conftest |
-| [REPO-02](repository/identity-declaration.md#repo-02) | The identity declaration is valid against its schema | EC-0009 | proposed | warning | conftest |
-| [REPO-03](repository/identity-declaration.md#repo-03) | The declared system, kind, lifecycle and audience are registered values | EC-0009 | proposed | warning | conftest |
-| [REPO-04](repository/identity-declaration.md#repo-04) | The declared name is the system and the component joined by a hyphen | EC-0009 | proposed | warning | conftest |
-| [REPO-05](repository/identity-declaration.md#repo-05) | One team owns every repository of a system | EC-0009 | proposed | warning | review |
-| [REPO-06](repository/identity-declaration.md#repo-06) | The identity declaration is the only source of a repository's catalog entry and organization properties | EC-0009 | proposed | warning | review |
-| [REPO-07](repository/repository-names.md#repo-07) | The declared name is the repository's actual name | EC-0010 | proposed | warning | conftest |
-| [REPO-08](repository/repository-names.md#repo-08) | A repository name is a system and a component in lowercase kebab-case, at most 63 characters | EC-0010 | proposed | warning | conftest |
-| [REPO-09](repository/repository-names.md#repo-09) | A repository name starts with a registered system | EC-0010 | proposed | warning | conftest |
-| [REPO-10](repository/repository-names.md#repo-10) | A repository name holds no banned token and no version | EC-0010 | proposed | warning | conftest |
-| [REPO-11](repository/repository-names.md#repo-11) | A repository name is at most 40 characters | EC-0010 | proposed | warning | conftest |
-| [REPO-12](repository/repository-names.md#repo-12) | The component names what the repository holds | EC-0010 | proposed | warning | review |
-| [REPO-13](repository/repository-names.md#repo-13) | A rename changes everything that names the repository in one change, and the old name is never reused | EC-0010 | proposed | warning | review |
-| [REPO-14](repository/layout.md#repo-14) | The identity declaration says where the product lives | EC-0018 | proposed | warning | conftest |
+| [REPO-01](repository/identity-declaration.md#repo-01) | A repository declares its identity in .repo/repository.toml | EC-0009 | retired | warning | conftest |
+| [REPO-02](repository/identity-declaration.md#repo-02) | The identity declaration is valid against its schema | EC-0009 | retired | warning | conftest |
+| [REPO-03](repository/identity-declaration.md#repo-03) | The declared system, kind, lifecycle and audience are registered values | EC-0009 | retired | warning | conftest |
+| [REPO-04](repository/identity-declaration.md#repo-04) | The declared name is the system and the component joined by a hyphen | EC-0009 | retired | warning | conftest |
+| [REPO-05](repository/identity-declaration.md#repo-05) | One team owns every repository of a system | EC-0009 | retired | warning | review |
+| [REPO-06](repository/identity-declaration.md#repo-06) | The identity declaration is the only source of a repository's catalog entry and organization properties | EC-0009 | retired | warning | review |
+| [REPO-07](repository/repository-names.md#repo-07) | The declared name is the repository's actual name | EC-0010 | retired | warning | conftest |
+| [REPO-08](repository/repository-names.md#repo-08) | A repository name is a system and a component in lowercase kebab-case, at most 63 characters | EC-0010 | retired | warning | conftest |
+| [REPO-09](repository/repository-names.md#repo-09) | A repository name starts with a registered system | EC-0010 | retired | warning | conftest |
+| [REPO-10](repository/repository-names.md#repo-10) | A repository name holds no banned token and no version | EC-0010 | retired | warning | conftest |
+| [REPO-11](repository/repository-names.md#repo-11) | A repository name is at most 40 characters | EC-0010 | retired | warning | conftest |
+| [REPO-12](repository/repository-names.md#repo-12) | The component names what the repository holds | EC-0010 | retired | warning | review |
+| [REPO-13](repository/repository-names.md#repo-13) | A rename changes everything that names the repository in one change, and the old name is never reused | EC-0010 | retired | warning | review |
+| [REPO-14](repository/layout.md#repo-14) | The conventions declaration says where the product lives | EC-0018 | proposed | warning | conftest |
 | [REPO-15](repository/layout.md#repo-15) | The declared product directory exists | EC-0018 | proposed | warning | conftest |
 | [REPO-16](repository/layout.md#repo-16) | The product directory is named after the repository | EC-0018 | proposed | warning | conftest |
 | [REPO-17](repository/layout.md#repo-17) | The product directory holds its build manifest | EC-0018 | proposed | warning | conftest |

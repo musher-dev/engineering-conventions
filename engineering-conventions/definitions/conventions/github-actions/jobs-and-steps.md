@@ -165,8 +165,9 @@ Terms used below, as [EC-0002](workflow-files.md#scope) defines them:
 
 **Required checks need committed rulesets.** GHA-15, GHA-16 and [GHA-32](execution-hygiene.md#gha-32) compare the
 workflows with the required status checks in `.github/rulesets/*.json`. A repository that does not commit its rulesets
-there gives them nothing to compare, so they report nothing. A clean result from them then says nothing about the
-repository's branch protection; commit the rulesets (exported from the repository settings) to have them checked.
+there gives them nothing to compare, so they report nothing. Since 0.10.0 the organization's rulesets in
+`musher-dev/.github-private` protect the default branch, and are checked there
+([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
 
 ## Status and authority
 
@@ -373,8 +374,9 @@ is wrong gets one GHA-07 finding rather than one GHA-12 finding per job. While t
 half of the check waits.
 
 A repository that commits no rulesets has no required contexts, and may still name its aggregate
-`<Workflow> / Required`, the job a ruleset will require. Every job name also needs a Subject: an empty segment such as
-`/ Lint` is reported.
+`<Workflow> / Required`, and the job of a single-job workflow `<Workflow> / <Subject>`: the organization's rulesets
+may require either by that name, and the repository cannot show which. Every job name also needs a Subject: an empty
+segment such as `/ Lint` is reported.
 
 The Subject and Check segments are written, not derived, so their casing is a review matter: capitalize the Subject's
 words and keep display forms, and write the Check in sentence case. Telling a proper noun from an ordinary word needs

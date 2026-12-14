@@ -16,7 +16,7 @@ applies_to:
     - _vale.ini
     - vale.ini
     - .repo/outputs.toml
-    - .repo/repository.toml
+    - .repo/conventions.toml
 created: 2026-10-01
 owners:
   - "@justinmerrell"
@@ -82,8 +82,8 @@ general writing problems, and one rule of its own for what those packages do not
 ## Scope
 
 This convention covers the copy of every site a repository publishes: a `site` output in `.repo/outputs.toml`
-([EC-0007](../outputs/outputs-declaration.md)), or a repository whose identity declaration says `kind = "website"` or
-`kind = "documentation"` ([EC-0009](../repository/identity-declaration.md)). Copy is the prose a visitor reads: page
+([EC-0007](../outputs/outputs-declaration.md)), or a repository whose conventions declaration names the `website` or
+`documentation` profile ([EC-0001](../adoption/conventions-declaration.md)). Copy is the prose a visitor reads: page
 text, headings and the text in a site's components, whatever file it is written in. Code, identifiers and generated
 reference text are out of scope.
 
@@ -160,7 +160,7 @@ A site's copy changes in every pull request that touches a page, and nobody re-r
 a linter, a cliché or a "coming soon" reaches production unnoticed and stays there.
 
 A repository publishes a site when `.repo/outputs.toml` declares an output with `kind = "site"`, or when
-`.repo/repository.toml` says `kind = "website"` or `kind = "documentation"`. Its Vale config is a `vale.ini` under
+`.repo/conventions.toml` names the `website` or `documentation` profile. Its Vale config is a `vale.ini` under
 `.config/`, the home [EC-0011](../configuration/tool-configuration.md) gives a tool's configuration, or a `.vale.ini`,
 `_vale.ini` or `vale.ini` at the root, which Vale finds by itself and CONF-01 reports as misplaced.
 

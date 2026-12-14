@@ -20,7 +20,7 @@ applies them.
 | **outputs declaration** | A publishing repository's `.repo/outputs.toml` | |
 | **interface** | A surface another repository builds or runs against, declared in `[[interfaces]]` and addressed as `<repository>#<id>` | `contract` (the retired output kind), `API` (what a running product serves; its definition is one interface) |
 | **dependencies declaration** | A consuming repository's `.repo/dependencies.toml`: each vendored release and its pin | `lock file` |
-| **identity declaration** | Every repository's `.repo/repository.toml`: its name, system, component, kind, owner, lifecycle, audience and tier | `manifest`, `catalog-info` |
+| **desired state** | What a repository that manages other things declares should exist, such as `musher-dev/.github-private`'s repositories and rulesets | `config`, `inventory` |
 | **system** | A registered grouping of repositories, the first token of each of their names, such as `platform` | `team`, `domain` |
 | **component** | What one repository holds within its system, the rest of its name, such as `api` in `platform-api` | |
 | **family** | A requirement-ID prefix registered in `definitions/conventions/families.yml` | |
@@ -99,8 +99,8 @@ repository, the proposal carries `authority` pointing there
    - `expected.json`, listing the exact findings (`[{"id", "path", "severity"}]`, sorted);
    - `release.json`, when the check reads release data (ADOPT-08, say): the record `bundle:build` writes into a
      release;
-   - `repository.json`, when the check needs the repository's actual name (REPO-07, say): `{"name": "..."}`, as
-     `bin/conventions` learns it from the origin remote.
+   - `repository.json`, when the check needs a repository name other than `clean/`'s (REPO-16, say):
+     `{"owner": "...", "name": "..."}`, as `bin/conventions` learns them from the origin remote.
 
    `clean/` itself must still produce no findings. A requirement with no fixture fails the invariants: a check that
    is never seen to fire could be checking nothing.

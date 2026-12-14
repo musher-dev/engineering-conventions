@@ -4,7 +4,8 @@
 #   A repository pins the release it is checked against (ADOPT-09), and its
 #   optional .repo/conventions.toml is valid (ADOPT-02) with every waiver
 #   known, time-boxed, in force and still needed, and any staged adoption
-#   naming real families and time-boxed too (ADOPT-10, ADOPT-11).
+#   naming real families and time-boxed too (ADOPT-10, ADOPT-11), and no
+#   obsolete identity declaration is left (ADOPT-12).
 # scope: package
 # custom:
 #   convention: EC-0001
@@ -64,13 +65,30 @@ findings contains lib.finding("ADOPT-04", files.declaration_path, message) if {
 	)
 }
 
+# A requirement retired in favour of another: the waiver belongs on that one.
+# One retired with no replacement here, because another repository now
+# governs what it held, suppresses nothing and is left alone: retiring a
+# requirement never makes a repository fail (decision 0050).
 findings contains lib.finding("ADOPT-04", files.declaration_path, message) if {
 	some index, waiver in waivers.declared
 	requirements[waiver.requirement].status == "retired"
+	replacements := object.get(requirements[waiver.requirement], "replaced_by", [])
+	count(replacements) > 0
 	message := sprintf(
-		"%s names %s, which is retired and never reported; delete the waiver",
-		[waivers.label(index, waiver), waiver.requirement],
+		"%s names %s, which is retired and never reported; move the waiver to %s if it still applies, or delete it",
+		[waivers.label(index, waiver), waiver.requirement, concat(" or ", replacements)],
 	)
+}
+
+# ADOPT-12. The identity declaration is obsolete: GitHub identity is
+# governed where the repository is created (decision 0050).
+findings contains lib.finding("ADOPT-12", files.repository_path, message) if {
+	files.repository_declared
+	message := concat(" ", [
+		"the identity declaration is obsolete, because musher-dev/.github-private governs a repository's",
+		"identity; set profile (from its kind) and any [layout], visibility or component it states in",
+		".repo/conventions.toml, then delete .repo/repository.toml",
+	])
 }
 
 # ADOPT-05
@@ -206,12 +224,6 @@ raw_findings contains finding if {
 raw_findings contains finding if {
 	some convention
 	package_findings := data.conventions.checks.dev_containers[convention].findings
-	some finding in package_findings
-}
-
-raw_findings contains finding if {
-	some convention
-	package_findings := data.conventions.checks.branch_protection[convention].findings
 	some finding in package_findings
 }
 

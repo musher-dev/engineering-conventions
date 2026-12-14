@@ -8,3 +8,6 @@ version = "0.1.0"
 enforce = ["ADOPT", "OUT"]
 tracking = "https://github.com/musher-dev/engineering-conventions/issues/1"
 expires = "2026-12-01"
+
+[layout]
+product = "platform-api"

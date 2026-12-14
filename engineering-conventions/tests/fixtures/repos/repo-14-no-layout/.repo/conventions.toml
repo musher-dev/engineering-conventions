@@ -1,0 +1,5 @@
+profile = "base-repo"
+waivers = []
+
+[conventions]
+version = "0.1.0"

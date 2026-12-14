@@ -11,7 +11,7 @@ applies_to:
   paths:
     - .github/workflows/*.yml
     - .github/workflows/*.yaml
-    - .repo/repository.toml
+    - .repo/conventions.toml
 created: 2026-10-13
 owners:
   - "@justinmerrell"
@@ -154,7 +154,7 @@ GHCR. With `artifact-metadata: write` the same step writes the storage record OU
 GitHub offers artifact attestations only in public repositories, unless the organization is on GitHub Enterprise
 Cloud. As for release assets ([REL-18](../releases/release-workflows.md#rel-18)), a repository that declares
 `visibility = "private"` or `"internal"` in its
-[identity declaration](../repository/identity-declaration.md#the-declaration-file) is exempt; its image carries its
+[conventions declaration](../adoption/conventions-declaration.md#the-declaration-file) is exempt; its image carries its
 provenance and SBOM in the registry from the build instead (`provenance: mode=max`, `sbom: true`), and it still posts
 its storage record (OUT-14). A repository that does not declare its visibility is held to the attestation.
 

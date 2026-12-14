@@ -555,7 +555,7 @@ may declare a consumer prefix, and every binding is then named after the service
 ```yaml
 service: platform-api
 naming:
-  consumer_prefix: MUSHER_API         # MUSHER_ and component = "api" from .repo/repository.toml (ENVS-24)
+  consumer_prefix: MUSHER_API         # MUSHER_ and the repository's component, "api" (ENVS-24)
   components: [CACHE, DATABASE, HTTP]
   legacy: [DATABASE_URL]              # unprefixed when the schema adopted the prefix; only shrinks
 bindings:
@@ -1122,14 +1122,14 @@ Checked by: conftest · Severity: warning · Since: 0.7.1
 **A consumer prefix is `MUSHER_` and the repository's component.**
 
 The prefix names the program that reads the variables, so it has one spelling everywhere that program is deployed:
-`MUSHER_`, then the `component` of `.repo/repository.toml` in upper snake case, its hyphens as underscores. Any other
-prefix names a reader nobody can find, or another repository's. The check needs the identity declaration's
-`component`, and reports nothing without one.
+`MUSHER_`, then the repository's component in upper snake case, its hyphens as underscores. Any other prefix names a
+reader nobody can find, or another repository's. The component is the `component` in `.repo/conventions.toml`, or else
+the repository's name after its system: `api` for `platform-api`. The check reports nothing when it knows neither.
 
 **Correct:**
 
 ```yaml
-# .repo/repository.toml: name = "platform-api", component = "api"
+# The repository platform-api, whose component is api
 naming:
   consumer_prefix: MUSHER_API
 ```

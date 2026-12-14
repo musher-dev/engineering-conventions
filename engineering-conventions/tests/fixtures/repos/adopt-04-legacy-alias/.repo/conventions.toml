@@ -8,3 +8,6 @@ requirement = "CI-14"
 reason = "The workflow rename waits for the release branch to close."
 tracking = "https://github.com/musher-dev/engineering-conventions/issues/1"
 expires = "2026-12-01"
+
+[layout]
+product = "platform-api"

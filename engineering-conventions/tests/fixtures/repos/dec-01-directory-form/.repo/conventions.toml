@@ -9,3 +9,6 @@ version = "0.1.0"
 path = "docs/adrs"
 form = "directory"
 page = "+page.md"
+
+[layout]
+product = "platform-api"

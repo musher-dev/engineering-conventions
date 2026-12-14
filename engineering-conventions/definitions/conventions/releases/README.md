@@ -1,7 +1,7 @@
 # Releases
 
-These conventions govern how a repository cuts releases: its release-please configuration, the ruleset that protects
-its release tags, and the workflow that turns a merged release pull request into a published, immutable release.
+These conventions govern how a repository cuts releases: its release-please configuration, its immutable releases,
+and the workflow that turns a merged release pull request into a published, immutable release.
 
 The governing rule, in one sentence:
 
@@ -19,7 +19,7 @@ records why each choice was made.
 | Convention | Requirements | Covers |
 | --- | --- | --- |
 | [EC-0024 Release configuration](release-configuration.md) | REL-01 – REL-11 | Where the config and release-please manifest live, the tag grammar, release pull requests, drafts, 0.x bumps, changelog sections, one-off overrides, version files |
-| [EC-0025 Release tags](release-tags.md) | REL-12 – REL-14 | The tag ruleset and immutable releases |
+| [EC-0025 Release tags](release-tags.md) | REL-12 – REL-14 | Immutable releases; the tag ruleset (REL-12, REL-13) is retired, because organization rulesets protect release tags |
 | [EC-0026 Release workflows](release-workflows.md) | REL-15 – REL-20 | The one release workflow, its App token, attested assets, publishing the draft, recovery |
 
 ## Quick reference
@@ -33,7 +33,7 @@ records why each choice was made.
 | Releases | `draft: true`, `force-tag-creation: true` | REL-07 |
 | 0.x | `bump-minor-pre-major`, `bump-patch-for-minor-pre-major` | REL-08 |
 | Changelog | `feat`, `fix` shown; `chore`, `ci`, `test`, `build`, `style`, `refactor` hidden | REL-09 |
-| Tag ruleset | `creation`, `update`, `deletion`, `non_fast_forward`; the App bypasses | REL-12, REL-13 |
+| Release tags | Protected by the organization's `release-tags` ruleset; none committed here | |
 | Token | `client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}`, `private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}` | REL-16 |
 | Assets | `SHA256SUMS`, attested with `actions/attest` `subject-checksums` unless the repository is private | REL-18 |
 | Consuming a component tag with mise | `version_prefix = "<component>/v"` | |

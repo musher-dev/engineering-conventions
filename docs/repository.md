@@ -39,7 +39,7 @@ them, never in `.repo/` ([decision 0033](decisions/0033-a-declaration-is-version
 repository offers no interfaces, so it has no `contracts/`.
 
 This is the layout every repository follows ([EC-0018](../engineering-conventions/definitions/conventions/repository/layout.md)):
-`.repo/repository.toml` declares `[layout] product = "engineering-conventions"`, and `task conventions:self` checks
+`.repo/conventions.toml` declares `[layout] product = "engineering-conventions"`, and `task conventions:self` checks
 that the root holds no product content and that the Taskfile and Dependabot name the same directory.
 
 The product directory is a native uv project root: with the working directory set to it, `uv run pytest` or

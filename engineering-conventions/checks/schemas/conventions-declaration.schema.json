@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Conventions declaration",
-  "description": "A consuming repository's optional .repo/conventions.toml: the convention profile that applies to it and every waiver it holds, and, for a repository that does not pin the release in mise, the release it is checked against. ADOPT-02 checks a declaration against this schema.",
+  "description": "A consuming repository's .repo/conventions.toml: the convention profile for its kind, where its product lives, every waiver it holds, and, for a repository that does not pin the release in mise, the release it is checked against. ADOPT-02 checks a declaration against this schema.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -22,8 +22,54 @@
       }
     },
     "profile": {
-      "description": "The convention profile that applies, e.g. base-repo. Defaults to base-repo.",
+      "description": "The convention profile that applies: the one named for the repository's kind, e.g. service. Defaults to base-repo.",
       "$ref": "common.schema.json#/definitions/slug"
+    },
+    "component": {
+      "description": "What the repository holds within its system, e.g. api in platform-api. Optional: without it, the repository's name after its first token. ENVS-24 derives the consumer prefix from it.",
+      "$ref": "common.schema.json#/definitions/slug"
+    },
+    "audience": {
+      "description": "Who the repository's outputs are for: internal or public. Not the same as its visibility on GitHub. Optional.",
+      "enum": ["internal", "public"]
+    },
+    "visibility": {
+      "description": "The repository's visibility on GitHub: public, private or internal. Optional. REL-18 asks a public repository, and one that does not declare it, to attest its release assets.",
+      "enum": ["public", "private", "internal"]
+    },
+    "layout": {
+      "description": "Where the repository keeps its product (EC-0018). REPO-14 asks for it; a repository without a product directory sets product to \"\".",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "description": "The product directory: one path segment named after the repository, e.g. platform-api, or \"\" when the repository has no product directory.",
+          "type": "string",
+          "pattern": "^([A-Za-z0-9][A-Za-z0-9._-]*)?$"
+        },
+        "products": {
+          "description": "A multi-product repository's peer products, beside product = \"\": each entry a product directory, or a path in which any segment after the first may be * for any one directory, e.g. apps/*. Each product directory holds its own manifest (REPO-17) and may hold its own env.schema.yaml (ENVS-02) and contracts/ (IFACE-08).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(/([A-Za-z0-9][A-Za-z0-9._-]*|\\*))*$"
+          }
+        },
+        "root_exceptions": {
+          "description": "Root entries REPO-18 would report, each mapped to the reason it stays at the root, e.g. package.json = \"Repository tooling only; the product has its own\". REPO-19 checks each entry and reason.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[^/]+$" },
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "dependencies": {
+        "products": {
+          "required": ["product"],
+          "properties": { "product": { "const": "" } }
+        }
+      }
     },
     "vocabulary": {
       "description": "Repository-specific vocabulary on top of the release's.",

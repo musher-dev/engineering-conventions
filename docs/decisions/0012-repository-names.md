@@ -4,10 +4,14 @@ date: 2026-09-27
 status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
-amended_by: ["0046"]
+amended_by: ["0046", "0050"]
 ---
 
 # 0012 — Repository names
+
+> Amended by [decision 0050](0050-identity-and-protection-are-governed-where-created.md): repository names are checked
+> in `musher-dev/.github-private`, where repositories are created and renamed, and REPO-07 to REPO-13 are retired. The
+> grammar's reasoning stands.
 
 ## Context
 

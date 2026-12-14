@@ -3,3 +3,10 @@ waivers = []
 
 [conventions]
 version = "0.1.0"
+
+[layout]
+product = ""
+products = ["apps/*"]
+
+[layout.root_exceptions]
+"go.work" = "The workspace that builds the products under apps/ together."

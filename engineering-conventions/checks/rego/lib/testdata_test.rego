@@ -21,7 +21,7 @@ requirement_ids := [
 # families need not declare an identity; the service profile selects them.
 repo_requirement_ids := [
 	"REPO-01", "REPO-02", "REPO-03", "REPO-04",
-	"REPO-07", "REPO-08", "REPO-09", "REPO-10", "REPO-11",
+	"REPO-07", "REPO-08", "REPO-09", "REPO-10", "REPO-11", "REPO-14",
 ]
 
 index := {
@@ -44,14 +44,26 @@ index := {
 		} |
 			some id in array.concat(requirement_ids, repo_requirement_ids)
 		},
-		{"GHA-99": {
-			"convention": "EC-0002",
-			"status": "retired",
-			"severity": "warning",
-			"path": "definitions/conventions/github-actions/workflow-files.md",
-			"anchor": "gha-99",
-			"waivable": true,
-		}},
+		{
+			"GHA-99": {
+				"convention": "EC-0002",
+				"status": "retired",
+				"severity": "warning",
+				"path": "definitions/conventions/github-actions/workflow-files.md",
+				"anchor": "gha-99",
+				"waivable": true,
+				"replaced_by": ["GHA-07"],
+			},
+			# Retired with no replacement: another repository governs it now.
+			"GHA-98": {
+				"convention": "EC-0002",
+				"status": "retired",
+				"severity": "warning",
+				"path": "definitions/conventions/github-actions/workflow-files.md",
+				"anchor": "gha-98",
+				"waivable": true,
+			},
+		},
 	),
 	"profiles": {
 		"base-repo": {"display_name": "Base", "requirements": requirement_ids, "severity": {}},
@@ -113,7 +125,6 @@ index := {
 	"outputs_schema": outputs_schema,
 	"dependencies_schema": dependencies_schema,
 	"release_record_schema": release_record_schema,
-	"repository_schema": repository_schema,
 	"decision_schema": decision_schema,
 	"skill_frontmatter_schema": skill_frontmatter_schema,
 	"subagent_frontmatter_schema": subagent_frontmatter_schema,
@@ -248,7 +259,8 @@ declaration(contents) := file(".repo/conventions.toml", contents)
 # schema_version is filled in so a test states only what it is about.
 repository(contents) := file(".repo/repository.toml", object.union({"schema_version": 1}, contents))
 
-# A conforming identity declaration (EC-0009).
+# An obsolete identity declaration (EC-0009, retired in 0.10.0), which the
+# checks still read as a fallback until ADOPT-12 has it deleted.
 identity := {
 	"name": "platform-api",
 	"system": "platform",
@@ -351,23 +363,4 @@ image_output := {
 	"publish_workflow": "publish.yml",
 	"location": "ghcr.io/example/api",
 	"docs": "api/README.md#run",
-}
-
-# A cut-down identity schema with the shapes REPO-02's messages depend on: a
-# missing required key, an unknown key and a value out of range.
-repository_schema := {
-	"type": "object",
-	"additionalProperties": false,
-	"required": ["schema_version", "name", "owner", "tier"],
-	"properties": {
-		"schema_version": {"const": 1},
-		"name": {"type": "string"},
-		"system": {"type": "string"},
-		"component": {"type": "string"},
-		"kind": {"type": "string"},
-		"owner": {"type": "string", "pattern": "^@musher-dev/[a-z0-9-]+$"},
-		"lifecycle": {"type": "string"},
-		"audience": {"type": "string"},
-		"tier": {"type": "integer", "minimum": 1, "maximum": 3},
-	},
 }

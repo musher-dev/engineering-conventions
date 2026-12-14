@@ -1,5 +1,5 @@
-# The profile the identity declaration selects for kind = "content"
-# (EC-0009). It is base-repo until requirements specific to the kind exist.
+# The profile for kind = "content", named in .repo/conventions.toml
+# (EC-0001). It is base-repo until requirements specific to the kind exist.
 schema_version: 1
 id: content
 display_name: Content

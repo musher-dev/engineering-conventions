@@ -34,8 +34,9 @@ An **alias** is a word to avoid in favour of the term:
   directory names and IDs, which the conventions that govern them check (for
   example GHA-05 for workflow filenames). `prose` means documentation, which
   the `MusherConventions` Vale style checks. `repository-name` means a token
-  of a repository's own name, which REPO-10 checks; its `note` is required,
-  because the check prints it as the advice. `action-token` means a word that
+  of a repository's own name, which `musher-dev/.github-private` checks
+  where repositories are created (REPO-10 did until 0.10.0); its `note` is
+  required, because it is the advice. `action-token` means a word that
   stands in for an action token as the first token of a composite action's
   directory, such as `auth` for `authenticate`; GHA-20 suggests the term's
   token in its place. Each scope is projected on its own, so a token banned

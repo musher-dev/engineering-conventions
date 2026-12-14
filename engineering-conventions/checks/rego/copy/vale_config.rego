@@ -15,6 +15,7 @@ package conventions.checks.copy.vale_config
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
 import data.conventions.lib.ini
+import data.conventions.lib.profile
 
 copy := data.conventions.index.copy
 
@@ -121,12 +122,12 @@ site_outputs contains output.id if {
 
 publishes_site if count(site_outputs) > 0
 
-publishes_site if files.repository_declaration.kind in site_kinds
+publishes_site if profile.name in site_kinds
 
 # The declaration that says so, for COPY-01's path.
 site_source := files.outputs_path if count(site_outputs) > 0
 
-else := files.repository_path
+else := profile.path
 
 default packages(_) := []
 

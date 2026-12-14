@@ -42,9 +42,9 @@ PARSE_ID = "PARSE"
 #   NAME='regex'   or   NAME="${NAME}|"'regex'
 LAUNCHER_PATTERN = re.compile(r"^(?P<name>[A-Z_]+)=(?:\"\$\{(?P=name)\}\|\")?'(?P<regex>[^']*)'$")
 LAUNCHER_NUMBER = re.compile(r"^(?P<name>[A-Z_]+)=(?P<value>[0-9]+)$")
-# A repository name the runner passes on; anything else is treated as unknown,
-# as bin/conventions does.
-REPOSITORY_NAME = re.compile(r"[A-Za-z0-9._-]+")
+# A repository the runner passes on, as NAME or OWNER/NAME; anything else is
+# treated as unknown, as bin/conventions does.
+REPOSITORY_NAME = re.compile(r"(?:[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+")
 # How conftest names the file it could not parse when it aborts.
 CONFTEST_PARSE_ERROR = re.compile(r"parse configurations: (?P<reason>.*), path: (?P<path>\S+)\s*$")
 
@@ -204,29 +204,46 @@ def is_work_tree_root(repo: Path) -> bool:
 
 
 def remote_name(url: str) -> str:
-    """The last path segment of a remote URL: https://, git@host:owner/x.git or ssh://."""
-    last = url.strip().removesuffix("/").removesuffix(".git").rsplit("/", 1)[-1]
-    return last.rsplit(":", 1)[-1]
+    """The owner and name a remote URL ends in, as OWNER/NAME, or NAME alone.
+
+    https://host/owner/x.git, git@host:owner/x.git and ssh://git@host/owner/x
+    all give owner/x; a URL with no owner segment, such as git@host:x.git,
+    gives x.
+    """
+    path = url.strip().removesuffix("/").removesuffix(".git")
+    segments = re.split(r"[/:]", path)
+    name = segments[-1]
+    owner = segments[-2] if len(segments) > 1 else ""
+    if owner and "@" not in owner and "." not in owner:
+        return f"{owner}/{name}"
+    return name
 
 
 def _valid_name(name: str | None) -> str | None:
-    if name and name not in {".", ".."} and REPOSITORY_NAME.fullmatch(name):
+    if name and REPOSITORY_NAME.fullmatch(name) and not {".", ".."} & set(name.split("/")):
         return name
     return None
 
 
+def split_repository(repository: str) -> dict[str, str]:
+    """{"name": ..., "owner": ...} from OWNER/NAME, or {"name": ...} from NAME."""
+    owner, _, name = repository.rpartition("/")
+    return {"name": name, "owner": owner} if owner else {"name": name}
+
+
 def repository_name(repo: Path, given: str | None = None) -> str | None:
-    """The repository's actual name, found the way bin/conventions finds it (EC-0010).
+    """The repository's owner and name, found the way bin/conventions finds them.
 
     `given` (--repository), else CONVENTIONS_REPOSITORY, else GITHUB_REPOSITORY
     when repo is GITHUB_WORKSPACE, else the origin remote when repo is a work
-    tree root. Only the command line calls this: `check` never reads the
+    tree root, as OWNER/NAME when the source says the owner and NAME when it
+    does not. Only the command line calls this: `check` never reads the
     environment, so fixtures and tests see only the name they pass.
     """
     name = given or os.environ.get("CONVENTIONS_REPOSITORY")
     github, workspace = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_WORKSPACE")
     if not name and github and workspace and Path(workspace).resolve() == repo.resolve():
-        name = github.rsplit("/", 1)[-1]
+        name = github
     if not name and is_work_tree_root(repo):
         origin = _git(repo, "remote", "get-url", "origin")
         if origin is not None and origin.returncode == 0:
@@ -493,7 +510,7 @@ def inventory_document(
         hostnames[domain] = hostname_mentions(repo, domain, chosen)
     listing: dict[str, object] = {"files": files}
     if repository is not None:
-        listing["repository"] = {"name": repository}
+        listing["repository"] = split_repository(repository)
     listing |= {
         "texts": texts,
         "sizes": sizes,
@@ -659,8 +676,8 @@ def check(
 ) -> Report:
     """Check `repo`; `release` overrides the bundle's release data (fixtures use it).
 
-    `repository` is the repository's actual name, which REPO-07 compares with
-    the declared one; None leaves it unknown. It is never read from the
+    `repository` is the repository's actual name, as OWNER/NAME or NAME,
+    which REPO-16 and the release checks read; None leaves it unknown. It is never read from the
     environment here (see `repository_name`).
     """
     repo = repo.resolve()

@@ -388,8 +388,8 @@ Checked by: conftest · Severity: warning · Since: 0.6.2
 release-please cuts a release only when a commit lands in a visible changelog section, so which sections are visible
 decides what releases. `feat` and `fix` change what a consumer receives and must be visible; `chore`, `ci`, `test`,
 `build`, `style` and `refactor` change nothing a consumer receives and must be hidden. `docs` is hidden too, except in
-a repository whose documents are what it publishes (kind `specification` or `documentation` in
-`.repo/repository.toml`), where prose is what consumers pin. Section names are the repository's to choose. The check
+a repository whose documents are what it publishes (profile `specification` or `documentation` in
+`.repo/conventions.toml`), where prose is what consumers pin. Section names are the repository's to choose. The check
 reads the effective `changelog-sections`, or release-please's defaults when there are none, and reports each type
 shown or hidden against this rule.
 

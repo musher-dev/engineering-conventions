@@ -41,7 +41,7 @@ findings contains lib.finding("IMAGE-12", entry.path, message) if {
 		concat(" ", [
 			"job %q pushes an image without attesting its build provenance; attest the pushed digest",
 			"with actions/attest and push-to-registry: true (a private or internal repository, where",
-			"GitHub offers no attestations, declares visibility in .repo/repository.toml)",
+			"GitHub offers no attestations, declares visibility in .repo/conventions.toml)",
 		]),
 		[entry.job_id],
 	)

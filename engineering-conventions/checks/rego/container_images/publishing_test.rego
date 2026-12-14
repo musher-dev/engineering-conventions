@@ -83,7 +83,7 @@ test_image_12_attestation if {
 	messages(unattested, "IMAGE-12") == {concat(" ", [
 		`job "image" pushes an image without attesting its build provenance; attest the pushed digest`,
 		"with actions/attest and push-to-registry: true (a private or internal repository, where",
-		"GitHub offers no attestations, declares visibility in .repo/repository.toml)",
+		"GitHub offers no attestations, declares visibility in .repo/conventions.toml)",
 	])}
 	packages_only := [workflow({"permissions": {"packages": "write"}, "steps": [scan, push, attest]})]
 	unpermitted := publishing.findings with input as repo(packages_only)

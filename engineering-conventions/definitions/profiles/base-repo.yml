@@ -1,14 +1,12 @@
-# The profile every repository starts from, and the default when neither
-# a conventions declaration nor the identity declaration's kind selects
-# another. Every kind profile inherits it.
+# The profile every repository starts from, and the default when its
+# conventions declaration names no other. Every kind profile inherits it.
 schema_version: 1
 id: base-repo
 display_name: Base repository
 description: >-
   Every repository in the organisation: declaring its conventions, its
-  outputs, the interfaces they deliver, the dependencies it vendors and
-  its identity, releasing what it versions with release-please
-  from drafts, a name from the registered systems, where its
+  outputs, the interfaces they deliver and the dependencies it vendors,
+  releasing what it versions with release-please from drafts, where its
   product lives, tool configuration kept in .config/ with every
   suppression reasoned and time-boxed, every tool version pinned once in
   mise, the GitHub Actions naming, structure and hygiene every repository
@@ -20,8 +18,8 @@ description: >-
   local .env that is never committed, the dev container of any
   repository that has one, where the files that build a container image
   live and the hadolint that lints each Dockerfile, the updater that
-  keeps its actions, images and packages current, the ruleset that
-  protects its default branch, the community files GitHub reads: issue
+  keeps its actions, images and packages current, the community files
+  GitHub reads: issue
   and discussion forms, a CODEOWNERS, and a security policy,
   the OpenAPI documents of any OpenAPI interface it offers, the
   commit messages and pull request titles of every repository, checked
@@ -44,7 +42,7 @@ include:
   families:
     [
       ADOPT, GHA, OUT, REL, REPO, AGENT, CONF, HOOKS, TOOL, DEC, DEVC, DEPS, COMM, OAS, COMMIT, COPY,
-      SITE, IMAGE, BRANCH, STATUS, RETRY, TRUST,
+      SITE, IMAGE, STATUS, RETRY, TRUST,
     ]
   # EC-0015 applies to any Taskfile, and EC-0020 to any environment
   # schema. Of EC-0016 and EC-0019, only what every repository shares

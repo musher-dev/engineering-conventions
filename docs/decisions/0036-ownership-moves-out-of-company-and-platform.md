@@ -5,9 +5,13 @@ status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
 amends: ["0000", "0007", "0022"]
+amended_by: ["0050"]
 ---
 
 # 0036 — musher-dev/company's ownership moves to the repositories that hold it, the governance words are defined here, and the org graph is assembled in musher-dev/pelorus
+
+> Amended by [decision 0050](0050-identity-and-protection-are-governed-where-created.md): teams, repository names and
+> identity, custom properties and rulesets are owned by `musher-dev/.github-private`.
 
 ## Context
 
@@ -41,7 +45,7 @@ amending the charter.
 | --- | --- |
 | Why Musher exists and what it decides, designs and ships: its purpose, its vocabulary and the design model | `musher-dev/pelorus` |
 | The roster: who is in the organization | `musher-dev/foundation-bootstrap` |
-| Teams and their membership, and applying names, custom properties and rulesets to the organization | `musher-dev/infra-github` |
+| Teams and their membership, and applying names, custom properties and rulesets to the organization | `musher-dev/.github-private` |
 | Telemetry names: spans, metrics, attributes, events | `musher-dev/observability-schema-registry` |
 | Document specifications: the component, blueprint and catalog formats | `musher-dev/specifications` |
 | Positioning, product vocabulary and the customer glossary | `musher-dev/platform` and `musher-dev/pelorus` |

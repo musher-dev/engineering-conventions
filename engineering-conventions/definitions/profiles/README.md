@@ -4,10 +4,11 @@ A convention profile is the set of requirements that applies to one kind of
 repository, and the severity each is reported at. The checks use, in order:
 
 1. the profile a repository names in `.repo/conventions.toml`
-   ([EC-0001](../conventions/adoption/conventions-declaration.md)), an
-   override most repositories leave out;
-2. the profile named for the `kind` in `.repo/repository.toml`
-   ([EC-0009](../conventions/repository/identity-declaration.md));
+   ([EC-0001](../conventions/adoption/conventions-declaration.md)): the one
+   for its kind;
+2. the profile named for the `kind` in an obsolete `.repo/repository.toml`,
+   until ADOPT-12 has it deleted
+   ([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md));
 3. `base-repo`.
 
 A name the release does not define is skipped, so a typo falls through to the
@@ -16,15 +17,15 @@ next choice rather than switching every check off.
 | Profile | For |
 | --- | --- |
 | [`base-repo`](base-repo.yml) | Every repository; the copy of any site it publishes (COPY) |
-| [`service`](service.yml) | `kind = "service"`; adds TASK-11, TASK-12, ENVS-01 and IFACE-08 |
-| [`website`](website.yml) | `kind = "website"`; adds TASK-11 and IFACE-08 |
-| [`library`](library.yml) | `kind = "library"`; adds TASK-11 and IFACE-08 |
-| [`tool`](tool.yml) | `kind = "tool"`; adds TASK-11 and IFACE-08 |
-| [`infrastructure`](infrastructure.yml) | `kind = "infrastructure"`; adds the TOFU family |
-| [`specification`](specification.yml) | `kind = "specification"` |
-| [`content`](content.yml) | `kind = "content"` |
-| [`documentation`](documentation.yml) | `kind = "documentation"` |
-| [`template`](template.yml) | `kind = "template"` |
+| [`service`](service.yml) | `profile = "service"`; adds TASK-11, TASK-12, ENVS-01 and IFACE-08 |
+| [`website`](website.yml) | `profile = "website"`; adds TASK-11 and IFACE-08 |
+| [`library`](library.yml) | `profile = "library"`; adds TASK-11 and IFACE-08 |
+| [`tool`](tool.yml) | `profile = "tool"`; adds TASK-11 and IFACE-08 |
+| [`infrastructure`](infrastructure.yml) | `profile = "infrastructure"`; adds the TOFU family |
+| [`specification`](specification.yml) | `profile = "specification"` |
+| [`content`](content.yml) | `profile = "content"` |
+| [`documentation`](documentation.yml) | `profile = "documentation"` |
+| [`template`](template.yml) | `profile = "template"` |
 
 Every registered kind has a profile of the same name, and `task invariants`
 fails when one is missing. Each kind's profile inherits `base-repo` and adds

@@ -1,5 +1,5 @@
-# The profile the identity declaration selects for kind = "infrastructure"
-# (EC-0009). It adds the OpenTofu conventions to what base-repo applies.
+# The profile for kind = "infrastructure", named in .repo/conventions.toml
+# (EC-0001). It adds the OpenTofu conventions to what base-repo applies.
 schema_version: 1
 id: infrastructure
 display_name: Infrastructure

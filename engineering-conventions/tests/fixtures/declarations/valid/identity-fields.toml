@@ -1,0 +1,13 @@
+# What .repo/repository.toml used to say that the checks still read
+# (decision 0050): the profile for the kind, and where the product lives.
+profile = "service"
+component = "operator-api"
+audience = "internal"
+visibility = "private"
+
+[layout]
+product = ""
+products = ["apps/*"]
+
+[layout.root_exceptions]
+"go.work" = "The workspace that builds the products under apps/ together."

@@ -4,14 +4,14 @@ title: Repository layout
 summary: >-
   A repository keeps what its product is built from in one directory named
   after the repository, declared as [layout] product in
-  .repo/repository.toml, and keeps the root for what acts on the product.
+  .repo/conventions.toml, and keeps the root for what acts on the product.
   Dependabot and the Taskfile name the product directory the declaration
   names.
 status: draft
 topic: repository
 applies_to:
   paths:
-    - .repo/repository.toml
+    - .repo/conventions.toml
     - .github/dependabot.yml
     - .github/dependabot.yaml
     - Taskfile.yml
@@ -28,7 +28,7 @@ references:
     url: https://taskfile.dev/reference/templating/#special-variables
 requirements:
   - id: REPO-14
-    title: The identity declaration says where the product lives
+    title: The conventions declaration says where the product lives
     status: proposed
     severity: warning
     since: 0.6.0
@@ -139,7 +139,7 @@ one after the repository means every repository agrees on where its product live
 ## Scope
 
 This convention covers where a repository keeps its product, and the three places that must name it literally:
-`.repo/repository.toml`, Dependabot's configuration and the root Taskfile. Where tool configuration goes within the
+`.repo/conventions.toml`, Dependabot's configuration and the root Taskfile. Where tool configuration goes within the
 repository level, and what the product directory holds beyond its manifest, are not decided here.
 
 **Multi-product repositories declare their products.** A repository with several peer products under one workspace
@@ -161,13 +161,12 @@ DEVC-22 and DEVC-23, in [EC-0027](../dev-containers/dev-container-configuration.
 
 ## Declaring the product
 
-The product directory is declared once, in the `[layout]` table of the identity declaration
-([EC-0009](identity-declaration.md)):
+The product directory is declared once, in the `[layout]` table of the conventions declaration
+([EC-0001](../adoption/conventions-declaration.md)):
 
 ```toml
-# .repo/repository.toml
-name = "platform-api"
-# … the identity fields …
+# .repo/conventions.toml
+profile = "service"
 
 [layout]
 product = "platform-api"
@@ -205,11 +204,12 @@ itself, and REPO-20 and REPO-21 check that each literal agrees with the declarat
 
 ### REPO-14
 
-**The identity declaration says where the product lives.**
+**The conventions declaration says where the product lives.**
 
 Every other requirement here keys off one declaration. A repository that states none leaves each tool to guess where
-the product is, and a reader to look. Only a repository that has an identity declaration is asked; one without it
-already gets REPO-01.
+the product is, and a reader to look. Until 0.10.0 the table was in `.repo/repository.toml`, which is obsolete
+([ADOPT-12](../adoption/conventions-declaration.md#adopt-12)); while that file remains, its `[layout]` is read when
+`.repo/conventions.toml` has none, and findings point at the file that declares it.
 
 **Correct:**
 
@@ -237,14 +237,14 @@ renamed or never created leaves every literal that names it pointing at nothing.
 **Correct:**
 
 ```text
-.repo/repository.toml         # product = "platform-api"
+.repo/conventions.toml        # product = "platform-api"
 platform-api/go.mod
 ```
 
 **Incorrect:**
 
 ```text
-.repo/repository.toml         # product = "platform-api"
+.repo/conventions.toml        # product = "platform-api"
 api/go.mod                    # the product is somewhere else
 ```
 
@@ -255,14 +255,13 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: developme
 **The product directory is named after the repository.**
 
 Naming the product directory after the repository is what lets a reader, a search and a tool find the product in
-any repository without reading its declaration. It is compared with the declared `name`; REPO-07 compares that name
-with the repository's actual one.
+any repository without reading its declaration. It is compared with the repository's name, which the runner reads
+from `--repository`, `GITHUB_REPOSITORY` or the origin remote; when it cannot tell, the requirement is not checked.
 
 **Correct:**
 
 ```toml
-name = "platform-api"
-
+# in musher-dev/platform-api
 [layout]
 product = "platform-api"
 ```
@@ -270,8 +269,7 @@ product = "platform-api"
 **Incorrect:**
 
 ```toml
-name = "platform-api"
-
+# in musher-dev/platform-api
 [layout]
 product = "server"
 ```
@@ -458,7 +456,7 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: developme
 
 ## References
 
-- [EC-0009 Identity declaration](identity-declaration.md)
+- [EC-0001 Conventions declaration](../adoption/conventions-declaration.md)
 - [Decision 0016: Rules adopted from other repositories get new families, and keep their old IDs as aliases](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0016-adopted-rules-get-new-families.md)
 - [Dependabot options reference: directories](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference#directories-or-directory--)
 - [Task: Special variables](https://taskfile.dev/reference/templating/#special-variables)

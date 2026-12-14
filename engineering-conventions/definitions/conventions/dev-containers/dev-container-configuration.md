@@ -22,7 +22,7 @@ applies_to:
     - .devcontainer/**/Dockerfile
     - .github/dependabot.yml
     - .github/workflows/*.yml
-    - .repo/repository.toml
+    - .repo/conventions.toml
 created: 2026-09-29
 owners:
   - "@justinmerrell"
@@ -190,8 +190,8 @@ or the root `.devcontainer.json`. A repository without one has no finding here.
 Where a value is written with a variable (`${localEnv:…}`, `${VERSION}` in a `FROM`), the check leaves it alone: the
 environment or the build decides it. Whether the variable itself is one the specification defines is DEVC-18's.
 
-DEVC-22 and DEVC-23 also read the product directory the identity declaration names in `[layout]`
-([EC-0018](../repository/layout.md)), so a repository without `.repo/repository.toml` has no finding from them.
+DEVC-22 and DEVC-23 also read the product directory the conventions declaration names in `[layout]`
+([EC-0018](../repository/layout.md)), so a repository that declares no product directory has no finding from them.
 
 ## Status and authority
 
@@ -597,13 +597,13 @@ path nothing writes: the container starts, the build output lands on the bind mo
 an empty directory at the root. The check reads each mount whose target starts with
 `/workspaces/${localWorkspaceFolderBasename}/` or `${containerWorkspaceFolder}/`, in the string or the object form,
 and requires the rest of the target to be the product directory or under it; in a multi-product repository, under a
-directory a `products` entry matches. A repository whose identity declaration names no product has nowhere such a
+directory a `products` entry matches. A repository whose conventions declaration names no product has nowhere such a
 mount can go, so every one is reported. A mount outside the workspace is not checked.
 
 **Correct:**
 
 ```jsonc
-// .repo/repository.toml: [layout] product = "host-agent"
+// .repo/conventions.toml: [layout] product = "host-agent"
 "mounts": ["source=musher-${devcontainerId}-target,target=/workspaces/${localWorkspaceFolderBasename}/host-agent/target,type=volume"]
 ```
 

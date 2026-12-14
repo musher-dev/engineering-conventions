@@ -67,6 +67,6 @@ run on (conftest, OPA, Vale), which have their own security policies.
   is published last, and the release workflow fails unless GitHub reports the
   published release as immutable. Its assets and tag cannot change afterwards.
 
-- Release tags are immutable: the `Release Tags` ruleset
-  (`.github/rulesets/release-tags.json`) blocks creating, updating or deleting
-  a `v*` tag for everyone but the release automation.
+- Release tags are immutable: an organization ruleset, applied from
+  `musher-dev/.github-private`, blocks creating, updating or deleting a `v*`
+  tag for everyone but the release automation.

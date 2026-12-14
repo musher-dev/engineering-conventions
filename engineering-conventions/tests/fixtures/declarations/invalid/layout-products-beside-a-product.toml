@@ -1,0 +1,6 @@
+# products is read only beside product = "".
+profile = "service"
+
+[layout]
+product = "platform-api"
+products = ["apps/*"]

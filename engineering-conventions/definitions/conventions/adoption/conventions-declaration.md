@@ -3,8 +3,9 @@ id: EC-0001
 title: Conventions declaration
 summary: >-
   Every consuming repository pins the release it is checked against, and
-  declares in an optional .repo/conventions.toml any convention profile other
-  than the default and every time-boxed waiver it holds.
+  declares in .repo/conventions.toml the convention profile for its kind,
+  where its product lives, and every time-boxed waiver it holds. The
+  obsolete .repo/repository.toml is deleted.
 status: active
 topic: adoption
 applies_to:
@@ -42,7 +43,7 @@ requirements:
       engine: conftest
       package: conventions.checks.adoption.declaration
   - id: ADOPT-04
-    title: A waiver names a requirement that exists and is not retired
+    title: A waiver names a requirement that exists and has not been replaced
     status: proposed
     severity: warning
     since: 0.1.0
@@ -105,15 +106,23 @@ requirements:
     validation:
       engine: conftest
       package: conventions.checks.adoption.declaration
+  - id: ADOPT-12
+    title: A repository keeps no .repo/repository.toml
+    status: proposed
+    severity: warning
+    since: 0.10.0
+    validation:
+      engine: conftest
+      package: conventions.checks.adoption.declaration
 ---
 
 # Conventions declaration
 
 A repository that adopts these conventions pins the release it is checked against, usually as one line in its mise
-configuration, `.config/mise/config.toml` (ADOPT-09). Anything else it needs to say goes in an optional
-`.repo/conventions.toml`: a convention profile other than the one its kind selects, repository-specific vocabulary,
-and every waiver it holds. The declaration makes a repository's position explicit and reviewable. A deviation is a
-dated, tracked line in a file, not a silent gap in a check.
+configuration, `.config/mise/config.toml` (ADOPT-09). Anything else it needs to say goes in
+`.repo/conventions.toml`: the convention profile for its kind, where its product lives, repository-specific
+vocabulary, and every waiver it holds. The declaration makes a repository's position explicit and reviewable. A
+deviation is a dated, tracked line in a file, not a silent gap in a check.
 
 ## Scope
 
@@ -139,9 +148,18 @@ waived without making every waiver meaningless.
 ```toml
 # .repo/conventions.toml
 
-# Optional: the convention profile that applies, overriding the one the kind in
-# .repo/repository.toml selects.
-profile = "base-repo"
+# The convention profile for the repository's kind. Leave it out only when
+# base-repo is the profile wanted.
+profile = "service"
+
+# Optional: what the repository holds within its system, when it is not its
+# name after the system's token (ENVS-24 reads it).
+component = "api"
+
+# Optional: who the repository's outputs are for, and its visibility on
+# GitHub (REL-18 reads the visibility).
+audience = "internal"
+visibility = "public"
 
 # Optional: the release this repository is checked against, without the leading v.
 # Leave it out when mise pins the release (github:musher-dev/engineering-conventions).
@@ -153,6 +171,10 @@ version = "0.1.0"
 [vocabulary.display_forms]
 grpc = "gRPC"
 sbom = "SBOM"
+
+# Where the product lives (EC-0018).
+[layout]
+product = "platform-api"
 
 # Optional: the hosts under the organization's domain the files may mention,
 # as labels without the domain (EC-0049).
@@ -188,7 +210,11 @@ ADOPT-02 reports.
 | --- | --- | --- |
 | `schema_version` | no | Deprecated and ignored; leave it out. The release the repository pins already versions this file's shape, because only that release's tool reads it ([decision 0033](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0033-a-declaration-is-versioned-by-its-reader.md)). `1` is still accepted; any other value is reported by ADOPT-02, and a future breaking release rejects the key. |
 | `conventions.version` | no | The release pinned, such as `0.1.0`, for a repository that does not pin it in mise. Upgrade by changing this value and the downloaded bundle together; ADOPT-08 reports a mismatch. |
-| `profile` | no | The convention profile that selects which requirements apply and at what severity. It overrides the profile of the repository's kind ([EC-0009](../repository/identity-declaration.md)); without either, `base-repo` applies. It must be one the pinned release defines (ADOPT-07). |
+| `profile` | unless `base-repo` is wanted | The convention profile that selects which requirements apply and at what severity: the one named for the repository's kind, such as `service` or `library`. Without it, `base-repo` applies. It must be one the pinned release defines (ADOPT-07). |
+| `component` | no | What the repository holds within its system, such as `api`. Without it, the repository's name after its first token, as `api` in `platform-api`. The consumer prefix of an environment schema is derived from it (ENVS-24). |
+| `audience` | no | Who the repository's outputs are for: `internal` or `public`. Not the same as its visibility on GitHub. |
+| `visibility` | no | The repository's visibility on GitHub: `public`, `private` or `internal`. A repository that omits it is treated as public by [REL-18](../releases/release-workflows.md#rel-18). |
+| `layout` | REPO-14 | Where the product lives: `product`, `products` and `root_exceptions`, described in [EC-0018](../repository/layout.md#declaring-the-product). |
 | `vocabulary.display_forms` | no | Extra display forms, keyed by lowercase token. They add to the release's display forms and cannot change one the release defines. |
 | `decisions` | no | Where the repository keeps its decision records, when not in `docs/decisions/` as one `NNNN-slug.md` file each: `path`, `form` and `page`, described in [EC-0021](../decisions/decision-records.md#where-the-records-are). |
 | `hostnames` | no | The hosts under each of the organization's domains the files may mention, one `[[hostnames]]` table per domain with `domain` and `hosts`, described in [EC-0049](../repository/hostnames.md#declaring-the-hosts). |
@@ -242,12 +268,14 @@ requirement's severity from `warning` to `error`. A profile can never lower a se
 | --- | --- |
 | The declaration names a profile the release defines | That profile |
 | The declaration names a profile the release does not define | The kind's profile, else `base-repo`, plus an ADOPT-07 finding |
-| No declaration, or no `profile` in it, and `.repo/repository.toml` declares a registered `kind` | The profile named for the kind |
+| No `profile`, and an obsolete `.repo/repository.toml` declares a registered `kind` | The profile named for the kind, plus an ADOPT-12 finding |
 | Neither | `base-repo` |
 
-`profile` is an override: most repositories leave it out and let their kind select the profile. An unknown profile
-falls back to the kind's profile or `base-repo` rather than to nothing, so a typo in `profile` never switches every
-check off.
+Every kind has a profile of the same name, so a repository names its kind as its `profile`. The kind itself, with the
+rest of a repository's identity, is governed in `musher-dev/.github-private`
+([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
+An unknown profile falls back to `base-repo` rather than to nothing, so a typo in `profile` never switches every check
+off.
 
 The shipped profiles, and the families and requirements each includes, are documented in
 [the profiles README](../../profiles/README.md). In the 0.x series `base-repo` reports proposed requirements, so a
@@ -334,12 +362,15 @@ Checked by: conftest · Severity: warning · Since: 0.1.0
 
 ### ADOPT-04
 
-**A waiver names a requirement that exists and is not retired.**
+**A waiver names a requirement that exists and has not been replaced.**
 
 A waiver for an ID the pinned release does not define suppresses nothing, and usually means a typo (`GHA-7` for
-`GHA-07`) or a requirement that was retired and replaced. Either way the waiver no longer says what the repository
-thinks it says. When a requirement is retired, its tombstone names the requirement that replaced it; move the waiver
-there if it still applies.
+`GHA-07`). A waiver of a requirement that was retired in favour of another no longer says what the repository thinks
+it says: the tombstone names the requirement that replaced it, and the waiver moves there if it still applies.
+
+A requirement retired with no replacement, because another repository now governs what it held, is different. Its
+waiver suppresses nothing and is reported by nothing, so upgrading past the retirement never fails a build; delete the
+waiver when convenient. REPO-07, retired in 0.10.0 when repository names moved to `musher-dev/.github-private`, is one.
 
 **Correct:**
 
@@ -542,10 +573,43 @@ expires = "2028-01-01"        # more than 180 days out
 
 Checked by: conftest · Severity: warning · Since: 0.6.2
 
+### ADOPT-12
+
+**A repository keeps no `.repo/repository.toml`.**
+
+The identity declaration is obsolete: a repository's name, system, component, kind, owner, lifecycle, audience and
+tier are governed where the repository is created, in `musher-dev/.github-private`
+([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
+A copy left in the repository can only drift from the values that are applied. While the file remains, the checks
+still read the profile from its `kind`, and its `[layout]`, `visibility` and `component` when `.repo/conventions.toml`
+does not state them, so the move can be made in one pull request.
+
+**Correct:**
+
+```toml
+# .repo/conventions.toml
+profile = "service"
+
+[layout]
+product = "platform-api"
+```
+
+**Incorrect:**
+
+```toml
+# .repo/repository.toml
+name = "platform-api"
+kind = "service"
+# ...
+```
+
+Checked by: conftest · Severity: warning · Since: 0.10.0
+
 ## References
 
 - [Consuming the conventions](https://github.com/musher-dev/engineering-conventions/blob/main/docs/consuming.md)
 - [Decision 0005: Status, severity and versioning](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0005-status-severity-and-versioning.md)
 - [Decision 0019: A repository may adopt the conventions one family at a time, for a limited time](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0019-staged-adoption.md)
+- [Decision 0050: GitHub identity and protection are governed where they are created](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)
 - `checks/schemas/conventions-declaration.schema.json`
 - `definitions/profiles/README.md`

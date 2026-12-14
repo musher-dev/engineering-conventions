@@ -15,8 +15,8 @@
 package conventions.checks.environment.env_grammar
 
 import data.conventions.lib.env
-import data.conventions.lib.files
 import data.conventions.lib.findings as lib
+import data.conventions.lib.repository
 
 # ENVS-04. The name's shape.
 findings contains lib.finding("ENVS-04", entry.path, message) if {
@@ -120,7 +120,7 @@ findings contains lib.finding("ENVS-24", path, message) if {
 	declared != expected_prefix
 	message := sprintf(
 		"naming.consumer_prefix is %s, but the repository's component is %s; set it to %s",
-		[declared, files.repository_declaration.component, expected_prefix],
+		[declared, repository.component, expected_prefix],
 	)
 }
 
@@ -160,9 +160,7 @@ prefixed_name(path, name, prefix) := concat("", [client, prefix, trim_prefix(nam
 
 # MUSHER_ and the component in upper snake case: api is MUSHER_API.
 expected_prefix := concat("", ["MUSHER_", upper(replace(component, "-", "_"))]) if {
-	component := files.repository_declaration.component
-	is_string(component)
-	component != ""
+	component := repository.component
 }
 
 name_pattern := `^[A-Z][A-Z0-9]*(__?[A-Z0-9]+)*$`

@@ -1,11 +1,15 @@
 # This repository's own conventions declaration: it is held to the rules it
-# publishes (`task conventions:self`), and must report zero findings. It names
-# no profile: the kind in .repo/repository.toml selects it.
+# publishes (`task conventions:self`), and must report zero findings. Its
+# identity is desired state in musher-dev/.github-private (decision 0050);
+# what the checks need of it is here: the profile for its kind and where its
+# product lives.
 #
 # conventions.version tracks this repository's own release. release-please
 # rewrites the marked line on every release (extra-files in
 # .github/release-please/config.json), so never bump it by hand. The marker
 # comment is what its generic updater finds.
+profile = "specification"
+audience = "public"
 waivers = []
 
 [conventions]
@@ -13,6 +17,10 @@ version = "0.9.13" # x-release-please-version
 
 # The fixture repositories and the example consumer are separate
 # repositories that tests check on their own; many are wrong on purpose.
+# Where the product lives (EC-0018).
+[layout]
+product = "engineering-conventions"
+
 [paths]
 fixtures = [
   "engineering-conventions/tests/fixtures/**",

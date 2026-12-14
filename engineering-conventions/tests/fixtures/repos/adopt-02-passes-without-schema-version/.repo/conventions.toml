@@ -2,3 +2,6 @@
 # key is deprecated and a declaration without it is valid.
 [conventions]
 version = "0.1.0"
+
+[layout]
+product = "platform-api"

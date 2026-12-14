@@ -212,17 +212,16 @@ def test_dash_c_checks_that_directory_not_its_work_tree() -> None:
     completed = _launch("check", "--output", "json", "-C", str(case), cwd=PRODUCT)
     assert completed.returncode == 0, completed.stderr
     found = {finding_id for _, finding_id, _, _ in _found(completed.stdout)}
-    # The case holds no .repo/ declarations, Taskfile, commit rules, ruleset,
+    # The case holds no .repo/ declarations, Taskfile, commit rules,
     # CODEOWNERS or Dependabot configuration, so they are reported missing:
     # this repository's own were not read.
     assert found == {
         "GHA-07",
         "ADOPT-09",
-        "REPO-01",
+        "REPO-14",
         "TASK-10",
         "COMMIT-01",
         "COMMIT-04",
-        "BRANCH-01",
         "COMM-08",
         "DEPS-11",
     }
@@ -292,7 +291,7 @@ def test_repository_flag_matches_the_runner(tmp_path: Path) -> None:
     repo = materialize(fixture_repos_dir(PRODUCT) / "clean", tmp_path / "repo")
     completed = _launch("check", "--output", "json", "--repository", "platform-web", cwd=repo)
     assert completed.returncode == 0, completed.stderr
-    assert _ids(completed.stdout) == {"REPO-07"}
+    assert _ids(completed.stdout) == {"REPO-16"}
     report = check(PRODUCT, repo, utc_now(), repository="platform-web")
     assert completed.stdout == render_json(report)
     env = {"CONVENTIONS_REPOSITORY": "platform-web"}
@@ -302,7 +301,10 @@ def test_repository_flag_matches_the_runner(tmp_path: Path) -> None:
 def test_github_repository_names_only_the_workspace(tmp_path: Path) -> None:
     repo = materialize(fixture_repos_dir(PRODUCT) / "clean", tmp_path / "repo")
     named = {"GITHUB_REPOSITORY": "musher-dev/platform-web", "GITHUB_WORKSPACE": str(repo)}
-    assert _ids(_launch("check", "--output", "json", cwd=repo, env=named).stdout) == {"REPO-07"}
+    completed = _launch("check", "--output", "json", cwd=repo, env=named)
+    assert _ids(completed.stdout) == {"REPO-16"}
+    report = check(PRODUCT, repo, utc_now(), repository="musher-dev/platform-web")
+    assert completed.stdout == render_json(report)
     # A directory other than the workspace, such as a fixture checked with -C
     # in CI, must not borrow the workspace's name.
     elsewhere = named | {"GITHUB_WORKSPACE": str(tmp_path)}
@@ -325,11 +327,11 @@ def test_origin_remote_names_a_work_tree_root(url: str, tmp_path: Path) -> None:
     subprocess.run([git, "-C", str(repo), "remote", "add", "origin", url], check=True)
     completed = _launch("check", "--output", "json", cwd=repo)
     assert completed.returncode == 0, completed.stderr
-    assert _ids(completed.stdout) == {"REPO-07"}
-    assert repository_name(repo) == "platform-web"
+    assert _ids(completed.stdout) == {"REPO-16"}
+    assert repository_name(repo) == "musher-dev/platform-web"
     # Checked as a subdirectory of the work tree, the origin is not its name.
     subdirectory = _launch("check", "--output", "json", "-C", ".github", cwd=repo)
-    assert "REPO-07" not in _ids(subdirectory.stdout)
+    assert "REPO-16" not in _ids(subdirectory.stdout)
 
 
 def test_an_unusable_name_is_unknown(tmp_path: Path) -> None:
@@ -350,7 +352,10 @@ def _stage(repo: Path, families: list[str]) -> None:
         "[adoption]\n"
         f"enforce = [{enforce}]\n"
         'tracking = "https://github.com/example/repo/issues/1"\n'
-        f'expires = "{expires}"\n',
+        f'expires = "{expires}"\n'
+        "\n"
+        "[layout]\n"
+        'product = "platform-api"\n',
         encoding="utf-8",
     )
 

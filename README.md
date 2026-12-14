@@ -70,7 +70,7 @@ flowchart LR
   release[["Release vX.Y.Z<br/>bundle, checksums, attestation"]]
   subgraph yours["Your repository"]
     pin[".config/mise/config.toml pin"]
-    declarations[".repo/conventions.toml<br/>.repo/outputs.toml<br/>.repo/repository.toml"]
+    declarations[".repo/conventions.toml<br/>.repo/outputs.toml"]
     check["conventions check"]
   end
   upstream["Defined elsewhere<br/>platform, pelorus, specifications,<br/>observability-schema-registry"]
@@ -97,9 +97,9 @@ Start from the part of your repository you are working on:
 
 | Topic | Governs in your repository | Conventions | Requirements |
 | --- | --- | --- | --- |
-| [Adoption](engineering-conventions/definitions/conventions/adoption/README.md) | The release pin in `.config/mise/config.toml`, `.repo/conventions.toml` | EC-0001 | ADOPT-01 – ADOPT-11 |
+| [Adoption](engineering-conventions/definitions/conventions/adoption/README.md) | The release pin in `.config/mise/config.toml`, `.repo/conventions.toml` | EC-0001 | ADOPT-01 – ADOPT-12 |
 | [Agents](engineering-conventions/definitions/conventions/agents/README.md) | `AGENTS.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/` | EC-0013, EC-0034 | AGENT-01 – AGENT-19 |
-| [Branch protection](engineering-conventions/definitions/conventions/branch-protection/README.md) | `.github/rulesets/`: the ruleset that protects the default branch | EC-0041 | BRANCH-01 – BRANCH-04 |
+| [Branch protection](engineering-conventions/definitions/conventions/branch-protection/README.md) | Retired: organization rulesets protect the default branch | EC-0041 | BRANCH-01 – BRANCH-04 |
 | [Commits](engineering-conventions/definitions/conventions/commits/README.md) | `.config/commits/committed.toml`, the commit-msg hook, the pull request title | EC-0035 | COMMIT-01 – COMMIT-07 |
 | [Community files](engineering-conventions/definitions/conventions/community-files/README.md) | `.github/ISSUE_TEMPLATE/`, `.github/DISCUSSION_TEMPLATE/`, `CODEOWNERS`, `SECURITY.md` | EC-0036 | COMM-01 – COMM-11 |
 | [Configuration](engineering-conventions/definitions/conventions/configuration/README.md) | `.config/`, tool configuration at the root, scanner ignore files, how strict each tool's configuration is | EC-0011, EC-0012, EC-0044 | CONF-01 – CONF-23 |
@@ -115,8 +115,8 @@ Start from the part of your repository you are working on:
 | [OpenAPI](engineering-conventions/definitions/conventions/openapi/README.md) | OpenAPI interface documents, `.config/openapi/spectral.yaml` | EC-0037 | OAS-01 – OAS-03 |
 | [OpenTofu](engineering-conventions/definitions/conventions/opentofu/README.md) | Each OpenTofu root's state key or prefix, stated in its Taskfile | EC-0029 | TOFU-01 |
 | [Outputs](engineering-conventions/definitions/conventions/outputs/README.md) | `.repo/outputs.toml`, publish workflows | EC-0007, EC-0008 | OUT-01 – OUT-14 |
-| [Releases](engineering-conventions/definitions/conventions/releases/README.md) | `.github/release-please/`, the release tag ruleset, `release.yml` | EC-0024 – EC-0026 | REL-01 – REL-20 |
-| [Repository](engineering-conventions/definitions/conventions/repository/README.md) | `.repo/repository.toml`, the repository's name, where the product lives, the hosts its files mention | EC-0009, EC-0010, EC-0018, EC-0049 | REPO-01 – REPO-24 |
+| [Releases](engineering-conventions/definitions/conventions/releases/README.md) | `.github/release-please/`, immutable releases, `release.yml` | EC-0024 – EC-0026 | REL-01 – REL-20 |
+| [Repository](engineering-conventions/definitions/conventions/repository/README.md) | Where the product lives, the hosts its files mention; the retired identity declaration and name rules | EC-0009, EC-0010, EC-0018, EC-0049 | REPO-01 – REPO-24 |
 | [Sites](engineering-conventions/definitions/conventions/sites/README.md) | Whether each site in `.repo/outputs.toml` may be indexed, its `robots.txt`, sitemap, canonical links and `X-Robots-Tag` | EC-0048 | SITE-01 – SITE-07 |
 | [Source code](engineering-conventions/definitions/conventions/source-code/README.md) | Code that reports a resource's health, readiness or status, retries, waits, overrides a hold or receives untrusted input; pyright's `reportMatchNotExhaustive` | EC-0045 – EC-0047 | RETRY-01 – RETRY-05, STATUS-01 – STATUS-08, TRUST-01 |
 | [Tasks](engineering-conventions/definitions/conventions/tasks/README.md) | `Taskfile.yml`, `taskfiles/` | EC-0015, EC-0016 | TASK-01 – TASK-28 |
@@ -140,7 +140,7 @@ or format another repository defines gets a pointer, not a copy.
 | --- | --- |
 | That a workflow that publishes is named `publish[-<scope>].yml` (GHA-02) | Your publish workflow, what it builds, when it runs |
 | The format of `.repo/outputs.toml` and what each output states (EC-0007) | The image, its registry, or a catalog that collects declarations |
-| The repository-name grammar `<system>-<component>`, the registered systems, and `.repo/repository.toml` (EC-0009, EC-0010) | Which teams exist and who is in them; applying names and properties to the organization |
+| The registered systems and kinds as words, and the profile each kind names in `.repo/conventions.toml` (EC-0001) | A repository's name and identity, which teams exist and who is in them, and the rulesets that protect branches and tags |
 | `validate` as a workflow token, and its banned synonyms `ci` and `checks` | Platform domain nouns, telemetry names, the customer glossary |
 | The checks, and the release that ships them | Running them: your CI runs `conventions check` |
 | What a waiver must state and how long it may last | Whether your repository needs one |
@@ -155,7 +155,7 @@ Where the rest lives:
 | Positioning, product vocabulary, the customer glossary, platform domain nouns | `musher-dev/platform` and `musher-dev/pelorus` |
 | The development-container scaffold: the container, its toolchain setup, its stacks | `musher-dev/development-container` |
 | The roster: who is in the organization | `musher-dev/foundation-bootstrap` |
-| Teams and their membership; applying repository names, custom properties and rulesets to the organization | `musher-dev/infra-github` |
+| Repository names and identity, teams and their membership, custom properties and rulesets: the organization's desired state | `musher-dev/.github-private` |
 | Rules local to one repository | That repository |
 
 A repository's own rule may be stricter than a convention here, never contradictory. The

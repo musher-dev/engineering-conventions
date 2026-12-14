@@ -192,7 +192,7 @@ generated = true
 | `definitions` | yes | The files that define it: a file, a directory ending in `/`, or a glob in which `*` stays within one path segment and `**` crosses them (IFACE-04, IFACE-05, IFACE-08). |
 | `delivered_by` | yes | The ID of the `bundle`, `site` or `library` output that delivers its files (IFACE-06). |
 | `compatibility` | yes | What the producer promises about a change, from the table below (IFACE-02, IFACE-07). |
-| `audience` | no | `public` or `internal`, as in the identity declaration (IFACE-02). |
+| `audience` | no | `public` or `internal`, as a repository's audience is (IFACE-02). |
 | `generated` | no | `true` when the product's code writes its definitions, so a drift check applies ([EC-0031](publishing-interfaces.md)). |
 | `docs` | no | The document, with an optional `#anchor`, that says how to build against it. |
 | `standards` | no | The external standards it follows, each a `title`, an `https` `url` and, when the standard has one, the `version` followed ([Standards](#standards)). |

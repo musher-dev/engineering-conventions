@@ -175,6 +175,7 @@ test_adopt_04_unknown_retired_and_alias if {
 		waiver("GHA-99", "2026-12-01"),
 		waiver("CI-15", "2026-12-01"),
 		waiver("platform:CI-14", "2026-12-01"),
+		waiver("GHA-98", "2026-12-01"),
 	])
 	found := declaration.findings with input as docs
 		with data.conventions.index as td.index
@@ -184,7 +185,10 @@ test_adopt_04_unknown_retired_and_alias if {
 			"waiver 1 (GHA-00) names a requirement that does not exist;",
 			"use a requirement ID from the conventions catalog, such as GHA-07",
 		]),
-		"waiver 2 (GHA-99) names GHA-99, which is retired and never reported; delete the waiver",
+		concat(" ", [
+			"waiver 2 (GHA-99) names GHA-99, which is retired and never reported; move the waiver to GHA-07",
+			"if it still applies, or delete it",
+		]),
 		"waiver 3 (CI-15) names a requirement that does not exist; it is an alias of GHA-07; name that instead",
 		concat(" ", [
 			"waiver 4 (platform:CI-14) names a requirement that does not exist; it is an alias of GHA-01,",
@@ -224,8 +228,8 @@ test_adopt_06_stale_waivers if {
 }
 
 test_adopt_06_sees_repository_findings if {
-	# No identity declaration, so REPO-01 fires and its waiver is in use.
-	docs := with_waivers([waiver("REPO-01", "2026-12-01")])
+	# No layout is declared, so REPO-14 fires and its waiver is in use.
+	docs := with_waivers([waiver("REPO-14", "2026-12-01")])
 	found := declaration.findings with input as docs
 		with data.conventions.index as td.index
 		with data.conventions.runtime.now as td.now
@@ -264,4 +268,17 @@ test_adopt_08_version_mismatch if {
 	count(declaration.findings) == 0 with input as docs
 		with data.conventions.index as td.index
 		with data.conventions.runtime.now as td.now
+}
+
+test_adopt_12_obsolete_identity_declaration if {
+	docs := [td.pin, td.repository(td.identity)]
+	found := declaration.findings with input as docs
+		with data.conventions.index as td.index
+		with data.conventions.runtime.now as td.now
+	without := declaration.findings with input as [td.pin]
+		with data.conventions.index as td.index
+		with data.conventions.runtime.now as td.now
+	not "ADOPT-12" in td.ids(without)
+	some message in messages(found, "ADOPT-12")
+	startswith(message, "the identity declaration is obsolete")
 }

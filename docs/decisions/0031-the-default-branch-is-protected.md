@@ -4,9 +4,14 @@ date: 2026-10-03
 status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
+amended_by: ["0050"]
 ---
 
 # 0031 — The default branch is protected by a committed ruleset with a review gate, and every repository has a CODEOWNERS
+
+> Amended by [decision 0050](0050-identity-and-protection-are-governed-where-created.md): organization rulesets applied
+> by `musher-dev/.github-private` protect the default branch and release tags, so BRANCH-01 to BRANCH-04, REL-12 and
+> REL-13 are retired. Every repository still keeps a CODEOWNERS (COMM-08).
 
 ## Context
 

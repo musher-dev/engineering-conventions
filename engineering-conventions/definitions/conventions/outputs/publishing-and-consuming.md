@@ -235,8 +235,8 @@ The GitHub Container Registry connects a package to a repository when the packag
 image's `org.opencontainers.image.source` label. Without the label the package is connected to no repository: it is
 missing from the repository's page, does not inherit its access, and a reader holding the image cannot find where it
 came from. With another repository's URL, the package is connected there instead. So an image a workflow pushes to
-`ghcr.io` carries the label, and it names `https://github.com/<organization>/<name>`: the organization of the team in
-`owner` and the `name` of [`.repo/repository.toml`](../repository/identity-declaration.md). This is the static half:
+`ghcr.io` carries the label, and it names `https://github.com/<organization>/<name>`: the repository's owner and name,
+as the runner learns them from `--repository`, `GITHUB_REPOSITORY` or the origin remote. This is the static half:
 whether the package GHCR shows is in fact connected, and to the repository the publisher means, is not checked here.
 
 The check reads each job of a workflow, and each composite action, for a step that publishes to GHCR:

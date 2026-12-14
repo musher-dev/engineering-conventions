@@ -374,6 +374,16 @@ unrequired_aggregate_allowed(path, workflow, name) if {
 	offender.workflow == path
 }
 
+# Nor, without a committed ruleset, the job of a single-job workflow, which is
+# its own required check: the organization's rulesets may require it by this
+# name (decision 0050), and nothing here can tell.
+unrequired_aggregate_allowed(_, workflow, name) if {
+	not contexts.has_rulesets
+	count(files.jobs(workflow)) == 1
+	some job in files.jobs(workflow)
+	job.name == name
+}
+
 replaced_by_aggregate(path, context) if {
 	some offender in unaggregated
 	offender.workflow == path

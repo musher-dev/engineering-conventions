@@ -1,31 +1,24 @@
 # Branch protection
 
-These conventions govern the rulesets a repository commits under `.github/rulesets/` to protect its default branch.
+These conventions governed the rulesets a repository committed under `.github/rulesets/` to protect its default
+branch. They are retired: the organization rulesets that `musher-dev/.github-private` applies protect every default
+branch ([decision 0050](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0050-identity-and-protection-are-governed-where-created.md)).
 
 The governing rule, in one sentence:
 
-> **Commit an active ruleset that keeps the default branch from being deleted or rewritten and lets a change in only
-> through a reviewed pull request whose validation passed.**
+> **Commit no ruleset: the organization's rulesets protect the default branch, and a repository keeps only its own
+> required checks and CODEOWNERS.**
 
 ## Status
 
-The convention is a **draft**, owned by this repository, and every requirement is `proposed` at severity `warning`.
+The convention is **retired**, and every requirement is a tombstone that nothing checks.
 
 ## Who is checked
 
-`base-repo` selects the family, so every repository is checked.
+Nobody: no profile selects a retired requirement.
 
 ## Reading order
 
 | Convention | Requirements | Covers |
 | --- | --- | --- |
-| [EC-0041 Default-branch protection](default-branch-protection.md) | BRANCH-01 – BRANCH-04 | The ruleset, its rules, the review it requires and the check it requires |
-
-## Quick reference
-
-| Rule in the ruleset | Requirement |
-| --- | --- |
-| `target: branch`, `enforcement: active`, `ref_name.include: ["~DEFAULT_BRANCH"]` | BRANCH-01 |
-| `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks` | BRANCH-02 |
-| `required_approving_review_count` ≥ 1, or `require_code_owner_review` with a CODEOWNERS | BRANCH-03 |
-| `required_status_checks` names the validate workflow's aggregate | BRANCH-04 |
+| [EC-0041 Default-branch protection](default-branch-protection.md) | BRANCH-01 – BRANCH-04 | Retired: the ruleset a repository once committed, and where its rules went |

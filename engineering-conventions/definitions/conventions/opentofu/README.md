@@ -16,8 +16,8 @@ each repository's own migration runbook.
 
 ## Who is checked
 
-The `infrastructure` profile selects the family, so a repository whose identity declaration says
-`kind = "infrastructure"`, or whose conventions declaration names that profile, is checked. Only a repository whose
+The `infrastructure` profile selects the family, so a repository whose conventions declaration names
+it, `profile = "infrastructure"`, is checked. Only a repository whose
 Taskfiles state a state key or prefix has anything to find.
 
 ## Reading order

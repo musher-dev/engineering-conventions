@@ -62,6 +62,9 @@ includes:
   bundle:
     taskfile: taskfiles/bundle.Taskfile.yml
     flatten: true
+  contracts:
+    taskfile: taskfiles/contracts.Taskfile.yml
+    flatten: true
   tool-actionlint:
     taskfile: taskfiles/tools/actionlint.Taskfile.yml
     flatten: true
@@ -165,7 +168,9 @@ vars:
   # is excluded because consumers run the rules with bin/conventions, which
   # needs conftest and jq (and Vale, Spectral or hadolint for those commands).
   # So are the Rego unit tests: conftest would load them as policy.
-  BUNDLE_ENTRIES: README.md bin checks definitions examples
+  # release.json is the release record of the interfaces the bundle delivers
+  # (EC-0031), written by bundle:build.
+  BUNDLE_ENTRIES: README.md bin checks definitions examples release.json
 
 tasks:
   check:
@@ -182,6 +187,7 @@ tasks:
       - task: checks:openapi
       - task: cli:test
       - task: cli:invariants
+      - task: contracts:breaking
       - task: conventions:self
       - task: conventions:codeowners
       - task: bundle:build

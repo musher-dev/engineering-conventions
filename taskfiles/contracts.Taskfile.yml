@@ -1,0 +1,55 @@
+version: '3'
+
+# Contracts: the interface tasks every producer offers under the same names
+# (IFACE-11, EC-0031), for the one interface this repository declares, the
+# requirement index (decision 0049). Each runs a task this repository already
+# had, which keeps its own name.
+#
+#   contracts:generate  `generate`, which writes checks/data/index.json
+#   contracts:check     `generate:check`, which fails on a stale index
+#   contracts:breaking  `cli:classify` against the last release, with the
+#                       breaking mark of the commits since it
+#   contracts:bundle    `bundle:build`, which writes the bundle and its
+#                       release.json
+#
+# contracts:breaking compares against a release tag, which no file
+# fingerprint covers, so it is never skipped.
+
+set: [errexit, nounset, pipefail]
+
+tasks:
+  contracts:generate:
+    desc: Regenerate the requirement index, with every other generated file.
+    cmds:
+      - task: generate
+
+  contracts:check:
+    desc: Fail if the committed requirement index, or another generated file, is stale.
+    cmds:
+      - task: generate:check
+
+  contracts:breaking:
+    desc: Fail a break in the requirement index since the last release that no commit since then marks breaking.
+    vars:
+      # The newest release tag reachable from HEAD. A clone without tags
+      # fails here rather than passing by comparing nothing.
+      LAST_RELEASE:
+        sh: git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD
+      # `!` when a commit since that release is marked breaking, as
+      # release-please reads the mark (decision 0027).
+      MARK:
+        sh: |
+          if git log --format=%B '{{.LAST_RELEASE}}..HEAD' \
+            | grep -Eq '^[a-z]+(\([^()]*\))?!: |^BREAKING[ -]CHANGE: '; then
+            echo '!'
+          fi
+    cmds:
+      - task: cli:classify
+        vars:
+          BASELINE: '{{.LAST_RELEASE}}'
+          TITLE: 'feat{{.MARK}}: the changes since {{.LAST_RELEASE}}'
+
+  contracts:bundle:
+    desc: Build the release bundle, with the release record of the requirement index, into dist/.
+    cmds:
+      - task: bundle:build

@@ -8,6 +8,8 @@ version: '3'
 # dist/ holds:
 #   engineering-conventions-<V>.tar.gz  the product dir minus the authoring
 #                                       CLI, plus checks/data/release.json
+#                                       and release.json, the release record
+#                                       of the requirement index (EC-0031)
 #   MusherConventions.zip               the terminology Vale style alone
 #   MusherProse.zip                     the Vale config package: its .vale.ini
 #                                       (the adopted packages, pinned, and
@@ -55,6 +57,30 @@ tasks:
         # point at the immutable v<V> tag; without it (a checkout), at main.
         jq -n --arg version "{{.VERSION}}" '{conventions: {release: {version: $version}}}' \
           > "${stage}/engineering-conventions/checks/data/release.json"
+
+        # The release record (EC-0031): the interfaces .repo/outputs.toml
+        # says this bundle delivers, each file by its path from the bundle's
+        # root, engineering-conventions/, with its SHA-256. A consumer that
+        # vendors the index keeps it unchanged (EC-0032).
+        index="checks/data/index.json"
+        jq -n \
+          --arg version "{{.VERSION}}" --arg commit "{{.COMMIT}}" \
+          --arg path "${index}" \
+          --arg sha "$(sha256sum "${stage}/engineering-conventions/${index}" | cut -d' ' -f1)" \
+          '{
+            schema_version: 1,
+            repository: "engineering-conventions",
+            output: "engineering-conventions",
+            version: $version,
+            tag: ("v" + $version),
+            commit: $commit,
+            interfaces: [{
+              id: "requirements-index",
+              format: "data",
+              compatibility: "gated",
+              files: [{path: $path, sha256: $sha}]
+            }]
+          }' > "${stage}/engineering-conventions/release.json"
 
         find "${stage}" -exec touch -h -d "@{{.EPOCH}}" {} +
         chmod -R u=rwX,go=rX "${stage}"
@@ -161,6 +187,17 @@ tasks:
         tar -xzOf "{{.TARBALL}}" engineering-conventions/checks/data/release.json \
           | jq -e --arg v "{{.VERSION}}" '.conventions.release.version == $v' > /dev/null \
           || fail "checks/data/release.json does not carry version {{.VERSION}}"
+
+        record="$(tar -xzOf "{{.TARBALL}}" engineering-conventions/release.json)" \
+          || fail "release.json, the release record, is missing"
+        index_sha="$(tar -xzOf "{{.TARBALL}}" engineering-conventions/checks/data/index.json \
+          | sha256sum | cut -d' ' -f1)"
+        jq -e --arg v "{{.VERSION}}" --arg sha "${index_sha}" '
+          .version == $v and .tag == ("v" + $v)
+          and ([.interfaces[] | select(.id == "requirements-index") | .files[]
+                | select(.path == "checks/data/index.json" and .sha256 == $sha)] | length == 1)
+        ' <<< "${record}" > /dev/null \
+          || fail "release.json does not record version {{.VERSION}} and the index's SHA-256"
 
         zip_roots="$(unzip -Z1 "{{.VALE_PACKAGE}}" | cut -d/ -f1 | sort -u)"
         [[ "${zip_roots}" == "MusherConventions" ]] \

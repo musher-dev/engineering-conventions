@@ -5062,6 +5062,12 @@
           }
         ],
         "definitions": {
+          "common_httpsUrl": {
+            "description": "An absolute https URL.",
+            "format": "uri",
+            "pattern": "^https://[^\\s]+$",
+            "type": "string"
+          },
           "common_nonEmptyString": {
             "minLength": 1,
             "pattern": "\\S",
@@ -5121,6 +5127,33 @@
               "id": {
                 "$ref": "#/definitions/common_slug",
                 "description": "The interface's name within this repository, unique, e.g. public-http. Other repositories address it as <repository>#<id>."
+              },
+              "standards": {
+                "description": "The external standards the interface follows, such as its format's specification, an RFC or a protocol specification, each with the version followed when the standard has one.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "$ref": "#/definitions/common_nonEmptyString",
+                      "description": "The standard's name as its publisher gives it, e.g. RFC 8707: Resource Indicators for OAuth 2.0."
+                    },
+                    "url": {
+                      "$ref": "#/definitions/common_httpsUrl",
+                      "description": "The standard's canonical https URL, of the version followed when it has one."
+                    },
+                    "version": {
+                      "$ref": "#/definitions/common_nonEmptyString",
+                      "description": "The version followed, as the standard writes it, e.g. 2025-06-18 or 2020-12. Omitted for a standard that has none, such as an RFC."
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
               }
             },
             "required": [

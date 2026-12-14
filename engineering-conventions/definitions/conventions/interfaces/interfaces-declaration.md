@@ -128,7 +128,9 @@ This convention is a **draft** owned by this repository (`authority: self`), and
 severity `warning`
 ([decision 0022](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0022-interfaces-and-dependencies.md)),
 with the `data` and `systemd-unit` formats added by
-[decision 0027](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0027-data-units-and-fetched-dependencies.md).
+[decision 0027](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0027-data-units-and-fetched-dependencies.md),
+and `standards` by
+[decision 0049](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0049-an-interface-names-the-standards-it-follows.md).
 It replaces the `contract` output kind and OUT-07 ([EC-0007](../outputs/outputs-declaration.md)). IFACE-08 applies to
 repositories whose kind is `service`, `website`, `library` or `tool`: a `specification` repository's product is its
 interfaces, laid out as its own published paths require.
@@ -158,6 +160,10 @@ delivered_by = "contracts"
 compatibility = "gated"
 audience = "public"
 generated = true
+standards = [
+  { title = "OpenAPI Specification", url = "https://spec.openapis.org/oas/v3.1.1.html", version = "3.1.1" },
+  { title = "RFC 9457: Problem Details for HTTP APIs", url = "https://www.rfc-editor.org/rfc/rfc9457" },
+]
 
 [[interfaces]]
 id = "control-plane-http"
@@ -189,6 +195,7 @@ generated = true
 | `audience` | no | `public` or `internal`, as in the identity declaration (IFACE-02). |
 | `generated` | no | `true` when the product's code writes its definitions, so a drift check applies ([EC-0031](publishing-interfaces.md)). |
 | `docs` | no | The document, with an optional `#anchor`, that says how to build against it. |
+| `standards` | no | The external standards it follows, each a `title`, an `https` `url` and, when the standard has one, the `version` followed ([Standards](#standards)). |
 
 An interface's version is the version of the release that delivers it. A `versioned` interface also carries the
 major version of each file in the file's name.
@@ -224,6 +231,22 @@ terminology change.
 A release marked breaking is a major release from 1.0.0, and a minor release in the 0.x series, as Semantic Versioning
 §4 allows. Either is cut by a commit marked `!` or carrying `BREAKING CHANGE`; `contracts:breaking` checks the mark,
 not the number.
+
+### Standards
+
+An interface keeps to standards its format does not name: the revision of the format's own specification, an RFC its
+errors or tokens follow, a protocol specification at a dated revision. `standards` names them, so a reader or a tool
+can see which standards an interface follows, and at which version, without reading its tests. Each entry is the
+standard's `title`, its canonical `url` and, for a standard that is versioned, the `version` followed. A standard is
+not a requirement here: the conventions do not check that the interface keeps to it, which is the producer's tests'
+work. OUT-02 checks each entry's shape.
+
+```toml
+standards = [
+  { title = "Model Context Protocol", url = "https://modelcontextprotocol.io/specification/2025-06-18", version = "2025-06-18" },
+  { title = "RFC 8707: Resource Indicators for OAuth 2.0", url = "https://www.rfc-editor.org/rfc/rfc8707" },
+]
+```
 
 ### The contracts directory
 
@@ -465,4 +488,5 @@ Checked by: conftest · Severity: warning · Since: 0.7.0
 - [EC-0032 Dependencies declaration](../dependencies/dependencies-declaration.md)
 - [EC-0007 Outputs declaration](../outputs/outputs-declaration.md)
 - [Decision 0022: Interfaces and dependencies](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0022-interfaces-and-dependencies.md)
+- [Decision 0049: An interface names the standards it follows](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0049-an-interface-names-the-standards-it-follows.md)
 - `checks/schemas/outputs.schema.json`

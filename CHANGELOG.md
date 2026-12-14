@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/musher-dev/engineering-conventions/compare/v0.9.13...v0.10.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **conventions:** requirements are retired, the identity declaration's schema is removed and REPO-14 now reads [layout] from .repo/conventions.toml. Set profile and [layout] there, then delete .repo/repository.toml and .github/rulesets/*.json (docs/consuming.md, "Upgrading to 0.10.0").
+
+### Features
+
+* **conventions:** govern GitHub identity and protection where they are created ([#198](https://github.com/musher-dev/engineering-conventions/issues/198)) ([c070851](https://github.com/musher-dev/engineering-conventions/commit/c07085117158fa1f055da02b815433ca9770a4d2))
+
 ## [0.9.13](https://github.com/musher-dev/engineering-conventions/compare/v0.9.12...v0.9.13) (2026-12-14)
 
 

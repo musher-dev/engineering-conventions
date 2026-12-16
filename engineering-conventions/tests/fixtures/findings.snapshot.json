@@ -579,6 +579,7 @@
     ["platform-api/env.schema.yaml", "ENVS-17", "warning", "binding DATABASE_URL has target \"database\"; write it as <repository>#<interface>, the repository's name and the interface it serves, such as platform-api#public-http", true]
   ],
   "envs-17-passes-other-repository-target": [],
+  "envs-18-passes-bot-detection-instance": [],
   "envs-18-passes-registered-capability": [
     ["platform-api/env.schema.yaml", "ENVS-22", "warning", "binding DATABASE_URL names capability \"postgresql\" inline; declare the instance under requires, with the versions the code works with, and write requires: <instance> on the binding", true]
   ],

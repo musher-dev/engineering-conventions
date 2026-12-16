@@ -18326,6 +18326,7 @@
         "runtime_capabilities": [
           "access-proxy",
           "block-storage",
+          "bot-detection",
           "cdn",
           "cloud-compute",
           "code-hosting",

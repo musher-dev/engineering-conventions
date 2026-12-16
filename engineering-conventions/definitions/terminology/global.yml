@@ -690,6 +690,14 @@ terms:
       semantics are what the code depends on.
     tags: [runtime.capability]
     stability: provisional
+  - id: runtime.capability.bot-detection
+    display_name: bot detection
+    token: bot-detection
+    definition: >-
+      A challenge service the process asks whether a request came from a person, by verifying the token its
+      challenge issued to the person's browser.
+    tags: [runtime.capability]
+    stability: provisional
 
   # Deployment environments: the tier a running process, a deploy or a
   # record belongs to (decision 0034). The token is the name everywhere a

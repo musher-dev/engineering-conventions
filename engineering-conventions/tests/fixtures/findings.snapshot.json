@@ -579,11 +579,12 @@
     ["platform-api/env.schema.yaml", "ENVS-17", "warning", "binding DATABASE_URL has target \"database\"; write it as <repository>#<interface>, the repository's name and the interface it serves, such as platform-api#public-http", true]
   ],
   "envs-17-passes-other-repository-target": [],
+  "envs-18-passes-bot-detection-instance": [],
   "envs-18-passes-registered-capability": [
     ["platform-api/env.schema.yaml", "ENVS-22", "warning", "binding DATABASE_URL names capability \"postgresql\" inline; declare the instance under requires, with the versions the code works with, and write requires: <instance> on the binding", true]
   ],
   "envs-18-unregistered-capability": [
-    ["platform-api/env.schema.yaml", "ENVS-18", "warning", "binding DATABASE_URL has capability \"postgres\", which is not a registered capability; use one of \"access-proxy\", \"block-storage\", \"cdn\", \"cloud-compute\", \"code-hosting\", \"container-registry\", \"dns\", \"edge-compute\", \"email-delivery\", \"kafka\", \"llm\", \"oauth-identity\", \"object-storage\", \"otlp\", \"payments\", \"postgresql\", \"valkey\", \"vpn-mesh\", \"web-search\", or propose a new one", true],
+    ["platform-api/env.schema.yaml", "ENVS-18", "warning", "binding DATABASE_URL has capability \"postgres\", which is not a registered capability; use one of \"access-proxy\", \"block-storage\", \"bot-detection\", \"cdn\", \"cloud-compute\", \"code-hosting\", \"container-registry\", \"dns\", \"edge-compute\", \"email-delivery\", \"kafka\", \"llm\", \"oauth-identity\", \"object-storage\", \"otlp\", \"payments\", \"postgresql\", \"valkey\", \"vpn-mesh\", \"web-search\", or propose a new one", true],
     ["platform-api/env.schema.yaml", "ENVS-22", "warning", "binding DATABASE_URL names capability \"postgres\" inline; declare the instance under requires, with the versions the code works with, and write requires: <instance> on the binding", true]
   ],
   "envs-20-missing-contract": [

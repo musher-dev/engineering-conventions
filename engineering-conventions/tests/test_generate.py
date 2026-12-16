@@ -190,6 +190,7 @@ def test_vocabulary_projection(content: Content) -> None:
     assert "postgresql" in as_list(projected["runtime_capabilities"])
     assert "valkey" in as_list(projected["runtime_capabilities"])
     assert "kafka" in as_list(projected["runtime_capabilities"])
+    assert "bot-detection" in as_list(projected["runtime_capabilities"])
     assert projected["org_scoped_variables"] == [
         "MUSHER_API_URL",
         "MUSHER_DEVELOPER_SLUG",

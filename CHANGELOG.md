@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/musher-dev/engineering-conventions/compare/v0.10.0...v0.10.1) (2026-12-16)
+
+
+### Features
+
+* **terminology:** register the bot-detection runtime capability ([#204](https://github.com/musher-dev/engineering-conventions/issues/204)) ([1c412fd](https://github.com/musher-dev/engineering-conventions/commit/1c412fd7f165b9ac1d424f3194401377405ebb6d))
+
 ## [0.10.0](https://github.com/musher-dev/engineering-conventions/compare/v0.9.13...v0.10.0) (2026-12-14)
 
 

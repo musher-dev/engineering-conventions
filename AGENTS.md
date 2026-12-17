@@ -75,5 +75,5 @@ scope.
 `gh pr merge --auto --squash`: GitHub merges it once the required checks pass.
 A pull request that touches a path CODEOWNERS owns waits for a code owner's
 review, which an author never gives their own change. Never approve a pull
-request, bypass a required check, or push to `main`; `permissions.deny` in
-`.claude/settings.json` blocks pushing to `main` and force-pushing.
+request, bypass a required check, or push to `main`. The ruleset on `main` and
+your own credential hold that; no deny rule in the session restates it.

@@ -698,6 +698,13 @@ terms:
       challenge issued to the person's browser.
     tags: [runtime.capability]
     stability: provisional
+  - id: runtime.capability.chat-messaging
+    display_name: chat messaging
+    token: chat-messaging
+    definition: >-
+      A chat service the process posts messages to, in a channel or conversation people read there.
+    tags: [runtime.capability]
+    stability: provisional
 
   # Deployment environments: the tier a running process, a deploy or a
   # record belongs to (decision 0034). The token is the name everywhere a

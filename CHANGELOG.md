@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.0](https://github.com/musher-dev/engineering-conventions/compare/v0.10.1...v0.11.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **conventions:** the DEVC requirements, TOOL-08 and ENVS-15 are retired. Rename waivers of DEVC-11, DEVC-12 and DEVC-16 to IMAGE-13, IMAGE-14 and IMAGE-15 (docs/consuming.md, "Upgrading to 0.11.0").
+
+### Features
+
+* **conventions:** retire dev container rules, check compose files ([#209](https://github.com/musher-dev/engineering-conventions/issues/209)) ([f5298dd](https://github.com/musher-dev/engineering-conventions/commit/f5298ddce985d079e9f0d39bbd28994f4d62158d))
+
 ## [0.10.1](https://github.com/musher-dev/engineering-conventions/compare/v0.10.0...v0.10.1) (2026-12-16)
 
 

@@ -118,33 +118,6 @@ test_tag_versions if {
 	not mise.tag_version("python3.13-bookworm")
 }
 
-test_features if {
-	docs := [td.file("/tmp/inventory.json", {"conventions_inventory": {
-		"files": [".devcontainer/devcontainer.json"],
-		"parsed": [{"path": ".devcontainer/devcontainer.json", "contents": {"features": {
-			"ghcr.io/devcontainers/features/node:1": {"version": "24.21.0"},
-			"ghcr.io/devcontainers/features/python@sha256:0a": "3.13.15",
-			"ghcr.io/devcontainers-extra/features/uv:1": {},
-			"ghcr.io/devcontainers/features/git:1": {},
-		}}}],
-	}})]
-	found := mise.features with input as docs
-	found == {
-		{
-			"path": ".devcontainer/devcontainer.json", "reference": "ghcr.io/devcontainers/features/node:1",
-			"tool": "node", "version": "24.21.0",
-		},
-		{
-			"path": ".devcontainer/devcontainer.json", "reference": "ghcr.io/devcontainers/features/python@sha256:0a",
-			"tool": "python", "version": "3.13.15",
-		},
-		{
-			"path": ".devcontainer/devcontainer.json", "reference": "ghcr.io/devcontainers-extra/features/uv:1",
-			"tool": "uv", "version": null,
-		},
-	}
-}
-
 test_package_manager if {
 	mise.package_manager({"packageManager": "bun@1.3.14+sha512.abc"}) == {"tool": "bun", "version": "1.3.14"}
 	mise.package_manager({"packageManager": "pnpm@9.0.0"}) == {"tool": "pnpm", "version": "9.0.0"}

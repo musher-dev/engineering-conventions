@@ -42,7 +42,6 @@ def test_index_top_level_shape(content: Content) -> None:
         "decision_schema",
         "declaration_schema",
         "dependencies_schema",
-        "devcontainer_schema",
         "discussion_forms_schema",
         "env_grammar",
         "env_schema",
@@ -179,6 +178,7 @@ def test_vocabulary_projection(content: Content) -> None:
     assert projected["interface_formats"] == [
         "asyncapi",
         "data",
+        "document",
         "env-schema",
         "json-schema",
         "openapi",

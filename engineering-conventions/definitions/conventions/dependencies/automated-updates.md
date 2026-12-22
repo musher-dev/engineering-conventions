@@ -91,7 +91,7 @@ request at a time. This convention asks that every ecosystem a repository pins h
 
 This convention covers what proposes updates to the packages, actions and images a repository depends on: a Renovate
 configuration, or the updates in `.github/dependabot.yml`. A dev container's Features are
-[DEVC-09](../dev-containers/dev-container-configuration.md#devc-09)'s; another Musher repository's vendored interfaces
+`musher-dev/development-container`'s own; another Musher repository's vendored interfaces
 are [EC-0033](keeping-dependencies-current.md)'s; the tools in `.config/mise/config.toml` have no Dependabot
 ecosystem, and Renovate's mise manager is the one updater for them. How often Dependabot proposes version updates, and
 how it groups them, is DEPS-17's; Renovate's schedule and grouping stay the repository's.
@@ -172,7 +172,7 @@ Checked by: conftest · Severity: warning · Since: 0.8.0
 
 **An updater keeps the base images of every Dockerfile current.**
 
-A base image pinned to a tag or a digest ([DEVC-04](../dev-containers/dev-container-configuration.md#devc-04)) carries
+A base image pinned to a tag or a digest carries
 its operating system's packages as they were that day. The check reports each directory holding a Dockerfile,
 `.devcontainer/` included and test input excepted, that no `docker` update scans.
 

@@ -109,6 +109,10 @@ A `gated` data interface has no format tool to compare it with. Its `contracts:b
 consumer relies on, named by the producer (the keys of a registry, the members of a vocabulary), and treats a released
 member that is gone, or a value that changed, as a break.
 
+A `gated` document interface has no structure to compare. Its `contracts:breaking` checks only that every file the last
+release delivered is still there, and the rest is the reviewer's: a requirement added, removed or changed so that
+something that conformed no longer does is a break (IFACE-10).
+
 ## The release record
 
 A bundle that delivers interfaces carries `release.json` at its root, valid against

@@ -4,7 +4,7 @@
 #   What keeps a repository's dependencies current: the updates in its
 #   Dependabot configuration, each with the directories it scans, whether it
 #   has a Renovate configuration, and the Dependabot ecosystems that read
-#   each kind of product manifest (REPO-20, REPO-22, DEVC-09, DEPS-11 to
+#   each kind of product manifest (REPO-20, REPO-22, DEPS-11 to
 #   DEPS-13), and what each ecosystem reads in a directory it scans (DEPS-18,
 #   DEPS-19).
 package conventions.lib.updates

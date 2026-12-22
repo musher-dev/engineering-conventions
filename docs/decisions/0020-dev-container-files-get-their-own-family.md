@@ -1,7 +1,8 @@
 ---
 title: Dev container files get their own family, and the scaffold is consumed by pinning an image
 date: 2026-09-29
-status: accepted
+status: superseded
+superseded_by: ["0051"]
 deciders: ["@justinmerrell"]
 supersedes: []
 amended_by: ["0037"]

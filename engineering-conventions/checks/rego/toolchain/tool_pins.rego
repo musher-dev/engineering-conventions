@@ -153,29 +153,6 @@ findings contains lib.finding("TOOL-07", image.path, message) if {
 	)
 }
 
-# TOOL-08. "none" is the Features' way to install nothing.
-findings contains lib.finding("TOOL-08", feature.path, message) if {
-	some feature in mise.features
-	mise.pinned(feature.tool)
-	is_string(feature.version)
-	feature.version != "none"
-	not mise.matches_pin(feature.tool, feature.version)
-	message := sprintf(
-		"Feature %s installs %s %s but mise pins %s; set its version to %s",
-		[feature.reference, feature.tool, feature.version, mise.pin_text(feature.tool), mise.pin_text(feature.tool)],
-	)
-}
-
-findings contains lib.finding("TOOL-08", feature.path, message) if {
-	some feature in mise.features
-	mise.pinned(feature.tool)
-	feature.version == null
-	message := sprintf(
-		"Feature %s sets no version, so it installs its default %s while mise pins %s; set its version to %s",
-		[feature.reference, feature.tool, mise.pin_text(feature.tool), mise.pin_text(feature.tool)],
-	)
-}
-
 # TOOL-09
 findings contains lib.finding("TOOL-09", path, message) if {
 	some path, manifest in mise.package_manifests

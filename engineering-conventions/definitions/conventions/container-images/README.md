@@ -1,8 +1,8 @@
 # Container images
 
 These conventions govern the files that build and run a container image: where Dockerfiles, their ignore files and
-compose files live, what they are named, the linter every Dockerfile passes, and the scan and attestation every
-published image gets.
+compose files live and what they are named, what a compose file runs and publishes, the linter every Dockerfile
+passes, and the scan and attestation every published image gets.
 
 The governing rule, in one sentence:
 
@@ -10,12 +10,12 @@ The governing rule, in one sentence:
 > builds, lint every Dockerfile with a pinned hadolint and one configuration in `.config/docker/`, and scan and attest
 > every image before and as it is pushed.**
 
-A dev container keeps its own Dockerfile and `.dockerignore` in `.devcontainer/`, which the
-[dev containers](../dev-containers/README.md) topic governs; its Dockerfile is linted like any other.
+A dev container keeps its own Dockerfile and `.dockerignore` in `.devcontainer/`; its Dockerfile is linted like any
+other.
 
 ## Status
 
-All three conventions are **drafts**, owned by this repository, and every requirement is `proposed` at severity `warning`.
+All four conventions are **drafts**, owned by this repository, and every requirement is `proposed` at severity `warning`.
 
 ## Who is checked
 
@@ -29,6 +29,7 @@ workflow that pushes an image has nothing to report.
 | [EC-0039 Container image layout](image-layout.md) | IMAGE-01 – IMAGE-05 | The `docker/` directory, Dockerfile names, the ignore file beside each Dockerfile, and where compose files live |
 | [EC-0040 Dockerfile linting](dockerfile-linting.md) | IMAGE-06 – IMAGE-10 | hadolint: passing it, its configuration, its pin, and running it on commit and in validation |
 | [EC-0043 Publishing container images](image-publishing.md) | IMAGE-11 – IMAGE-12 | A Trivy scan before the push that fails on HIGH and CRITICAL, and a provenance attestation in the registry |
+| [EC-0050 Compose files](compose-files.md) | IMAGE-13 – IMAGE-15 | Fixed images, ports on the loopback address outside infrastructure, and the version of a capability a service labels |
 
 ## Quick reference
 

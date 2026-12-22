@@ -28,5 +28,5 @@ allowed_scopes = [
   "ci", # .github/workflows/**
   "deps", # Renovate
   "release", # release-please pull requests (REL-06)
-  "repo", # Taskfile, .config/, .devcontainer/
+  "repo", # Taskfile, .config/
 ]

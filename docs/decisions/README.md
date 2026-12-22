@@ -64,6 +64,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0049](0049-an-interface-names-the-standards-it-follows.md) | An interface names the standards it follows, the requirement index is an interface, and an API is named apart from its surface | proposed |
 | [0050](0050-identity-and-protection-are-governed-where-created.md) | GitHub identity and protection are governed where they are created | accepted |
 | [0051](0051-dev-containers-are-governed-in-one-repository.md) | Dev containers are governed in the one repository that keeps one | accepted |
+| [0052](0052-the-developers-schema-may-live-at-the-root.md) | The developer's environment schema may live at the root | accepted |
 
 ## Writing a decision
 

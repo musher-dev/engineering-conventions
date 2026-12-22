@@ -175,8 +175,9 @@ written is [EC-0015](../engineering-conventions/definitions/conventions/tasks/ta
 ## Declare a service's environment
 
 A repository whose kind is `service` declares every variable its product reads in `<product>/env.schema.yaml`, beside
-the build manifest (ENVS-01). The dev environment's variables, if it declares them, go in
-`.devcontainer/env.schema.yaml`; no other location is checked as a schema (ENVS-02).
+the build manifest (ENVS-01). The variables a developer's own tasks and tools read, if the repository
+declares them, go in `env.schema.yaml` at the root, or in `.devcontainer/env.schema.yaml` where the repository keeps a
+dev container. No other location is allowed (ENVS-02).
 
 ```yaml
 service: platform-api

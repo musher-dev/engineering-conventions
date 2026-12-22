@@ -42,7 +42,7 @@ requirements:
       package: conventions.checks.environment.env_contract
     aliases: ["development-container:LAYOUT-10"]
   - id: ENVS-02
-    title: An environment schema lives only at <product>/env.schema.yaml or .devcontainer/env.schema.yaml
+    title: An environment schema lives only at <product>/env.schema.yaml, at the root or in .devcontainer/
     status: proposed
     severity: warning
     since: 0.6.0
@@ -86,7 +86,7 @@ requirements:
       engine: conftest
       package: conventions.checks.environment.env_files
   - id: ENVS-27
-    title: Git ignores the .env beside a product's environment schema
+    title: Git ignores the .env beside an environment schema
     status: proposed
     severity: warning
     since: 0.8.0
@@ -105,12 +105,12 @@ its environment in one file, reviewed and versioned with the code that reads it:
 The file sits in the product directory ([EC-0018](../repository/layout.md)), beside the build manifest, because it
 describes the product rather than acting on it. Its format is [EC-0020](env-schema.md).
 
-There are two environment schemas with one word in common, one per level of the repository:
+There are two environment schemas, one per level of the repository:
 
 | File | Level | Read by |
 | --- | --- | --- |
 | `<product>/env.schema.yaml` | Product | The shipped product, at runtime |
-| `.devcontainer/env.schema.yaml` | Repository | The dev environment: its stacks and its tools |
+| `env.schema.yaml` at the root, or `.devcontainer/env.schema.yaml` where the repository keeps a dev container | Repository | A developer's tasks and tools |
 
 Both use the same format, so one check reads both.
 
@@ -261,9 +261,13 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: developme
 
 ### ENVS-02
 
-**An environment schema lives only at `<product>/env.schema.yaml` or `.devcontainer/env.schema.yaml`.**
+**An environment schema lives only at `<product>/env.schema.yaml`, at the root or in `.devcontainer/`.**
 
-Two locations, one per level, are all a reader or a tool should need to look in. A third copy (in a `config/`
+One schema per level is all a reader or a tool should need to look for: the product's, and the developer's own. The
+developer's is `env.schema.yaml` at the root, so `conventions env-file` writes the root's `.env`, or
+`.devcontainer/env.schema.yaml` in a repository that keeps a dev container
+([decision 0052](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0052-the-developers-schema-may-live-at-the-root.md)).
+A repository that has both is reported. A third copy (in a `config/`
 folder, or a second product-level file) looks authoritative while feeding nothing, and the two drift. The check
 reports any `env.schema.yaml` or `env.schema.yml` elsewhere, and names where it belongs, except in a vendored copy
 under the contracts directory's `vendor/` ([EC-0032](../dependencies/dependencies-declaration.md)): that file is
@@ -276,7 +280,7 @@ schema at the top of each product directory instead: `<product>` is then each di
 
 ```text
 platform-api/env.schema.yaml
-.devcontainer/env.schema.yaml
+env.schema.yaml
 ```
 
 **Incorrect:**
@@ -389,14 +393,14 @@ Checked by: conftest · Severity: warning · Since: 0.8.0
 
 ### ENVS-27
 
-**Git ignores the `.env` beside a product's environment schema.**
+**Git ignores the `.env` beside an environment schema.**
 
 `conventions env-file` writes a developer's values and freshly minted secrets to `.env` beside the schema. If git does
 not ignore that path, the next `git add .` commits them. The check reads the `.gitignore` at the root and in each
 directory above the schema, and takes the last pattern that matches, as git does: `.env`, `/platform-api/.env`,
-`**/.env`, `.env*` and `*.env` all ignore it, and a later `!.env` un-ignores it. The finding sits on the schema. The
-dev environment's schema, `.devcontainer/env.schema.yaml`, describes what a developer's host passes in rather than a
-file the product reads, so it is not checked.
+`**/.env`, `.env*` and `*.env` all ignore it, and a later `!.env` un-ignores it. The finding sits on the schema. A
+schema at the root is checked the same way: git must ignore `/.env`. `.devcontainer/env.schema.yaml` is not checked,
+because it describes what a developer's host passes in.
 
 **Correct:**
 

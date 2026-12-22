@@ -45,7 +45,7 @@ allowed_scopes = [
   "docs", # docs/** other than decisions, READMEs
   "profiles", # engineering-conventions/definitions/profiles/**
   "release", # release-please pull requests
-  "repo", # Taskfile, lefthook, .config/, .claude/, .devcontainer/
+  "repo", # Taskfile, lefthook, .config/, .claude/
   "schemas", # engineering-conventions/checks/schemas/**
   "terminology", # engineering-conventions/definitions/terminology/**
   "vale", # the MusherConventions style and its generation

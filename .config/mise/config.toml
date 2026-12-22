@@ -1,5 +1,5 @@
-# The single anchor for every CLI this repository runs: the dev container,
-# `task setup` and CI all install from this file (docs/repository.md →
+# The single anchor for every CLI this repository runs:
+# `task setup` and CI both install from this file (docs/repository.md →
 # "Toolchain"). mise discovers it natively at .config/mise/config.toml, so no
 # environment variable points at it.
 #
@@ -10,8 +10,8 @@
 #
 # Backends are fully qualified so resolution does not depend on mise's registry.
 
-# Lockstep with ARG MISE_VERSION in .devcontainer/Dockerfile and the version
-# of jdx/mise-action in .github/actions/setup-tools/action.yml.
+# Lockstep with the version of jdx/mise-action in
+# .github/actions/setup-tools/action.yml.
 min_version = "2026.9.12"
 
 [tools]
@@ -55,24 +55,14 @@ python = "3.13.15"
 "aqua:crate-ci/typos" = "1.50.2"
 "aqua:gitleaks/gitleaks" = "8.30.1"
 "aqua:koalaman/shellcheck" = "0.11.0"
-# Dockerfile lint (IMAGE-06, EC-0040): `task lint:docker` and the pre-commit
-# hook run it on .devcontainer/Dockerfile. Lockstep with HADOLINT_VERSION in
-# bin/conventions.
+# Dockerfile lint (IMAGE-06, EC-0040): `task lint:docker` runs it on the
+# example consumer's Dockerfile, the only one here that is not a test fixture.
+# Lockstep with HADOLINT_VERSION in bin/conventions.
 "aqua:hadolint/hadolint" = "2.15.1"
 
 # --- Plumbing --------------------------------------------------------------
 "aqua:mikefarah/yq" = "4.53.6"
 "aqua:jqlang/jq" = "1.8.2"
-
-# --- Coding agents ---------------------------------------------------------
-# Codex, the coding agent the dev container offers beside Claude Code; its
-# login lives on the container's codex-config volume. No gate runs it, and
-# every CI job installs a named subset of this file, so CI downloads it only
-# inside the dev container. The release binary rather than npm's package, so
-# node stays a runtime for markdownlint-cli2 alone. Bump it only to a current
-# release: mise 2026.9.12 can lock an aqua codex release only while it is
-# among openai/codex's 100 newest, alphas included.
-"aqua:openai/codex" = "0.163.0"
 
 [settings]
 # pipx tools install through uv rather than a system pipx.

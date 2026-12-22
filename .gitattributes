@@ -1,6 +1,6 @@
-# Every tracked file checks out with LF, on every platform. The dev container's
-# scripts run as `bash <file>`, and a CRLF checkout on a Windows host fails them
-# with `$'\r': command not found`.
+# Every tracked file checks out with LF, on every platform. The scripts run as
+# `bash <file>`, and a CRLF checkout on a Windows host fails them with
+# `$'\r': command not found`.
 * text=auto eol=lf
 *.sh text eol=lf
 *.toml text eol=lf

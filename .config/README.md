@@ -16,14 +16,14 @@ and basedpyright are configured in `engineering-conventions/pyproject.toml`, bes
 | `actions/actionlint.yaml` | actionlint | Workflow and composite-action lint | `task lint:actions` |
 | `actions/zizmor.yml` | zizmor | Workflow security audit | `task lint:actions:security` |
 | `commits/committed.toml` | committed | Commit message and pull request title rules: the types and scopes | the commit-msg hook, `Validate Pull Request / Title` |
-| `docker/hadolint.yaml` | hadolint | Dockerfile lint: the failure threshold, and any rule turned off with its reason | `task lint:docker`, the pre-commit hook |
-| `markdown/markdownlint.jsonc` | markdownlint-cli2 | Markdown style | `task lint:md`, the pre-commit hook, the editor (`devcontainer.json`) |
-| `mise/config.toml` | mise | The pinned version of every CLI | mise, which discovers it (`task tools:install`, `setup-tools`, post-create) |
+| `docker/hadolint.yaml` | hadolint | Dockerfile lint: the failure threshold, and any rule turned off with its reason | `task lint:docker` |
+| `markdown/markdownlint.jsonc` | markdownlint-cli2 | Markdown style | `task lint:md`, the pre-commit hook |
+| `mise/config.toml` | mise | The pinned version of every CLI | mise, which discovers it (`task tools:install`, `setup-tools`) |
 | `mise/mise.lock` | mise | Each pinned tool's download URL and checksum per platform | `mise install --locked`; written by `task tools:lock` |
 | `mise/locks/` | mise | The npm and pipx tools' dependency locks, referenced from `mise.lock` | `mise install --locked`; written by `task tools:lock` |
-| `prose/vale.ini` | Vale | Prose style and terminology | `task prose:lint`, the pre-commit hook, the editor (`devcontainer.json`) |
+| `prose/vale.ini` | Vale | Prose style and terminology | `task prose:lint`, the pre-commit hook |
 | `rego/regal.yaml` | Regal | Rego lint | `task checks:lint` |
 | `security/gitleaks.toml` | gitleaks | Secret scanning | `task secrets:scan`, the pre-commit hook |
 | `spelling/typos.toml` | typos | Spelling | `task lint:spelling`, the pre-commit hook |
-| `toml/taplo.toml` | Taplo | TOML formatting | `task lint:toml`, the pre-commit hook, the editor (`devcontainer.json`) |
+| `toml/taplo.toml` | Taplo | TOML formatting | `task lint:toml`, the pre-commit hook |
 | `yaml/yamllint.yaml` | yamllint | YAML lint | `task lint:yaml`, the pre-commit hook |

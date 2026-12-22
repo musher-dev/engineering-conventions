@@ -48,12 +48,12 @@ from version 2.1.277; there is no `CLAUDE.md` (AGENT-16).
 - **No inline lint suppressions.** A rule that is wrong here is turned off in
   its `.config/` file with the reason beside it.
 - **No tool installed outside `.config/mise/config.toml`.** CI installs through
-  `.github/actions/setup-tools` from that same file. The two exceptions are
-  listed in [docs/repository.md](docs/repository.md#toolchain); add no third.
+  `.github/actions/setup-tools` from that same file
+  ([docs/repository.md](docs/repository.md#toolchain)).
 
 ## Verification
 
-`task check` runs every gate CI runs except the dev container build.
+`task check` runs every gate CI runs.
 `task --list` enumerates the rest. A gate whose inputs are unchanged since it
 last passed in this checkout is skipped and says "is up to date"; `task --force
 check` reruns every gate. A local up-to-date is a convenience, never proof: CI

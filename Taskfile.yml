@@ -174,7 +174,7 @@ vars:
 
 tasks:
   check:
-    desc: Run every gate CI runs except the dev container build, fast first; --force reruns gates skipped as unchanged.
+    desc: Run every gate CI runs, fast first; --force reruns gates skipped as unchanged.
     cmds:
       - task: lint
       - task: secrets:scan
@@ -211,10 +211,16 @@ tasks:
       - mise lock
 
   tools:doctor:
-    desc: Diagnose mise, and assert every pin (and the baked mise) is what is installed.
+    desc: Diagnose mise, and assert every pin is installed.
     cmds:
       - mise doctor
-      - bash .devcontainer/scripts/verify-toolchain.sh
+      # mise itself refuses to load the config below its min_version.
+      - |
+        missing="$(mise ls --current --missing)"
+        if [ -n "$missing" ]; then
+          printf 'pinned tools not installed (run "task tools:install"):\n%s\n' "$missing" >&2
+          exit 1
+        fi
 
   hooks:install:
     desc: Install the lefthook git hooks from .config/lefthook.yml.

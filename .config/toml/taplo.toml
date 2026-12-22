@@ -2,9 +2,8 @@
 # declarations' shapes are validated against their JSON Schemas by
 # `task schemas:validate`, not here.
 #
-# Callers name this file explicitly (`taplo fmt --config`, and
-# `evenBetterToml.taplo.configFile.path` in devcontainer.json), as every
-# config under .config/ is (docs/repository.md → "Where configuration goes").
+# Callers name this file explicitly (`taplo fmt --config`), as every config
+# under .config/ is (docs/repository.md → "Where configuration goes").
 
 # Fixture repositories are data for the checks under test, and some carry
 # deliberate faults; formatting them could change what a check sees.

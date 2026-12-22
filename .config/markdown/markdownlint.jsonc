@@ -6,8 +6,7 @@
 {
   "default": true,
 
-  // Prose wraps at 120 to match the editor rulers configured in
-  // devcontainer.json (customizations.vscode.settings "editor.rulers": [80, 120]).
+  // Prose wraps at 120.
   // Tables and code blocks are exempt: reflowing a wide reference table or a
   // shell one-liner to fit hurts readability more than the long line does.
   "MD013": {

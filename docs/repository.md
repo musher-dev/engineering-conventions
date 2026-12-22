@@ -5,13 +5,13 @@ Where a file goes, and why. The reasoning behind the layout is
 
 ## Two levels
 
-The repository root holds what *acts on* the product: the dev environment, tool configuration, CI, release
-automation, contributor documentation and the decisions. One directory, `engineering-conventions/`, holds the product
-itself, which is what a consumer pins.
+The repository root holds what *acts on* the product: tool configuration, CI, release automation, contributor
+documentation and the decisions. One directory, `engineering-conventions/`, holds the product itself, which is what a
+consumer pins.
 
 ```text
 engineering-conventions/               repository level: acts on the product
-├── .devcontainer/  .github/           integration homes whose location the tool mandates
+├── .github/                           integration home whose location the tool mandates
 ├── .config/                           tool configuration (linters, hooks, mise), indexed in its README
 ├── .claude/  AGENTS.md                agent contract and path-scoped rules
 ├── .repo/                             this repository's own declarations (conventions, outputs, repository)
@@ -53,7 +53,7 @@ Ask in order and stop at the first "yes":
 | --- | --- | --- |
 | 1 | Does a consumer need it to run the checks, or read it through a diagnostic link? | Product |
 | 2 | Does the authoring CLI's tooling (uv, ruff, basedpyright, pytest) find it by walking up from the product? | Product |
-| 3 | Does it act on the repository: dev environment, CI, release, review policy, contributor docs? | Repository |
+| 3 | Does it act on the repository: tool configuration, CI, release, review policy, contributor docs? | Repository |
 
 When the answer is genuinely both, the file goes up a level and points down. Repository machinery may name product
 paths, but the product never references a path above `engineering-conventions/`, so a consumer can vendor the
@@ -82,7 +82,6 @@ Within the repository level:
 | The git hooks | `.config/lefthook.yml`, the one flat file, where lefthook's search stops |
 | The product's language toolchain: ruff, basedpyright, pytest | The product's `pyproject.toml`, beside the code it checks |
 | A CLI version | `.config/mise/config.toml`, locked by `.config/mise/mise.lock` |
-| The container: Features, mounts, editor settings, environment | `.devcontainer/devcontainer.json` |
 | GitHub's own configuration | `.github/`: workflows, rulesets, Dependabot, release-please |
 | Agent permissions and path-scoped policy | `.claude/` |
 
@@ -109,33 +108,21 @@ the floor each tool's configuration keeps in
 [EC-0044 Tool strictness](../engineering-conventions/definitions/conventions/configuration/tool-strictness.md), and
 `task conventions:self` checks this repository against them.
 
-There is no `.editorconfig`. Editor settings live once, in `devcontainer.json` → `customizations.vscode.settings`.
-`.gitattributes` enforces LF endings, and the lint gates fail on anything an editor gets wrong.
+There is no `.editorconfig`, and no editor settings are committed. `.gitattributes` enforces LF endings, and the lint
+gates fail on anything an editor gets wrong.
 
 ## Toolchain
 
-| Tier | Home | Holds |
-| --- | --- | --- |
-| Baked into the image | `.devcontainer/Dockerfile` → `ARG MISE_VERSION` | mise, and only mise, because mise cannot pin itself |
-| Pinned by mise | `.config/mise/config.toml` | Every CLI the gates run and their runtimes, plus Codex, the coding agent the dev container offers beside Claude Code |
-| Container Features | `devcontainer.json` → `features` | `gh`, git and zsh, which configure the container itself |
-
-The dev container (post-create), `task setup` and CI (through `.github/actions/setup-tools`) all install from
-`.config/mise/config.toml`, so a version lives in one place and a local run and CI cannot disagree. mise finds the
-file itself; nothing points at it. `.config/mise/mise.lock`, with the per-tool locks under `.config/mise/locks/`,
-records each tool's download URL and checksum, and every install runs with `--locked`. The file's `min_version` and
-the few pins mise cannot express move in lockstep; they are listed in
+`.config/mise/config.toml` pins every CLI the gates run and their runtimes. `task setup` and CI (through
+`.github/actions/setup-tools`) both install from it, so a version lives in one place and a local run and CI cannot
+disagree. mise itself is the one tool it cannot pin: the file's `min_version` is the oldest mise it accepts, and the
+version CI installs. mise finds the file itself; nothing points at it. `.config/mise/mise.lock`, with the per-tool
+locks under `.config/mise/locks/`, records each tool's download URL and checksum, and every install runs with
+`--locked`. The pins that move in lockstep are listed in
 [`.claude/rules/toolchain-pins.md`](../.claude/rules/toolchain-pins.md).
 
 To add a tool, add one line under `[tools]` with a fully qualified backend (`aqua:owner/repo`, `pipx:`, `npm:`), then
 run `task tools:lock`, `task tools:install` and `task tools:doctor`.
-
-Two tools are installed outside mise, and only these two:
-
-| Tool | Where | Why not mise |
-| --- | --- | --- |
-| The Dev Containers CLI, `@devcontainers/cli` | `npx -y @devcontainers/cli@<version>` in the `Dev Container` job of `.github/workflows/validate.yml` | It builds the container from outside; pinned in mise, every container and every CI job would install a tool only that job runs. The version is exact, and its three uses move together. |
-| Claude Code | `base_install_claude` in `.devcontainer/scripts/lib/base-setup.sh` | A developer convenience no gate runs, from its own native installer. It is best-effort and skipped in CI. |
 
 ## Generated files and the bundle
 

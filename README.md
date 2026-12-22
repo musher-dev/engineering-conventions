@@ -198,11 +198,20 @@ The details, and the path without mise, are in [Consuming the conventions](docs/
 
 ## Working on this repository
 
-Open the repository in its dev container (or install the pinned tools with `mise`), then:
+You need git and [mise](https://mise.jdx.dev), on Linux or macOS. This repository has no dev container of its own:
+Musher's team works on it in the organization's one, `musher-dev/development-container`, which has both. At the
+repository root, trust the configuration and install the tools it pins:
+
+```sh
+mise trust
+mise install --locked
+```
+
+Then, in a shell where [mise is activated](https://mise.jdx.dev/getting-started.html#activate-mise):
 
 ```sh
 task setup     # install the pinned toolchain, the authoring CLI and the git hooks
-task check     # every gate CI runs, except the dev container build
+task check     # every gate CI runs
 ```
 
 To add or change a requirement, read [Authoring conventions](docs/authoring.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

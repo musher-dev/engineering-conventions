@@ -129,7 +129,7 @@ repository, the proposal carries `authority` pointing there
    ```
 
    `task generate` rewrites `checks/data/index.json`, the Vale styles and `definitions/conventions/README.md`; commit
-   them with the change. `task check` runs every gate CI runs except the dev container build.
+   them with the change. `task check` runs every gate CI runs.
 
 ## Adding a topic or family
 

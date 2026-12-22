@@ -22,9 +22,7 @@ are held to them first. This file routes; it restates none of them.
   (zizmor, config in `.config/actions/zizmor.yml`).
 - **Tools in CI**: installed only through `.github/actions/setup-tools`, the one
   `jdx/mise-action` reference for this repository's own jobs, from
-  `.config/mise/config.toml`. MUST NOT install a tool any other way; the one
-  exception in a workflow, the Dev Containers CLI, is listed in
-  docs/repository.md → "Toolchain". `reusable-maintain-dependency-badges.yml`
+  `.config/mise/config.toml`. MUST NOT install a tool any other way. `reusable-maintain-dependency-badges.yml`
   is published for consumers and runs in their repository, where a local
   action does not resolve, so it calls `jdx/mise-action` itself, with the
   caller's own mise configuration.

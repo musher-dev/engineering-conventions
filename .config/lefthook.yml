@@ -99,15 +99,6 @@ pre-commit:
       run: task lint:shell -- {staged_files}
       fail_text: "ShellCheck failed. Run 'task lint:shell'."
 
-    - name: dockerfile
-      glob: "**/{Dockerfile,*.Dockerfile}"
-      # Same exclusion, and reason, as the PATHSPEC in
-      # taskfiles/tools/hadolint.Taskfile.yml.
-      exclude:
-        - "engineering-conventions/tests/fixtures/**"
-      run: task lint:docker -- {staged_files}
-      fail_text: "hadolint found a problem in a staged Dockerfile. Run 'task lint:docker'."
-
     - name: actions
       # Whole-directory runs: actionlint and zizmor resolve composite actions
       # and reusable workflows across files, so a staged-file subset misses

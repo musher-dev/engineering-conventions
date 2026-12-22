@@ -29,8 +29,8 @@ convention names an `authority`) are changed there first and then here; see
 5. Fill in the pull request template's consumer-impact section: requirement IDs touched, change class, breaking or not.
 
 `Validate / Required` must pass. It fails unless every job in the `Validate` workflow succeeded. The one planned
-exception is the dev container build: on a pull request that touches none of the files the image is built from, it
-skips, and the aggregate accepts that skip.
+exception is a job that already passed on identical inputs, which may skip
+([decision 0040](docs/decisions/0040-a-job-skips-on-proof-of-an-identical-passing-run.md)).
 
 ## Commits and hooks
 
@@ -40,11 +40,9 @@ the self-check run before each push. Pull requests are squash-merged, so the pul
 
 ### Fast local checks
 
-Where the checkout lives decides how long `task check` takes. On a Windows drive bind-mounted into the dev container
-(WSL2 serves it over 9p), every file read is a round trip: the full check takes about 20 minutes, against about 3 on
-a native filesystem. Clone the repository inside the WSL filesystem (for example `~/src`), or open it with **Dev
-Containers: Clone Repository in Named Container Volume**, and reopen it in the container from there. The dev container
-already keeps the CLI's virtualenv on a volume of its own.
+Where the checkout lives decides how long `task check` takes. On a Windows drive (WSL2 serves it over 9p), every
+file read is a round trip: the full check takes about 20 minutes, against about 3 on a native filesystem. Clone the
+repository inside the WSL filesystem, for example in `~/src`.
 
 `task check` skips a gate whose inputs are unchanged since it last passed in this checkout, and prints
 `is up to date` for it, so a second run after a small change reruns only the gates that change touches. Run

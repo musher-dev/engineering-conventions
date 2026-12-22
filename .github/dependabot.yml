@@ -40,49 +40,6 @@ updates:
       prefix: "ci"
       include: "scope"
 
-  # Features in devcontainer.json, and the digests in devcontainer-lock.json.
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    cooldown:
-      default-days: 7
-    groups:
-      devcontainers:
-        patterns: ["*"]
-      devcontainers-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-
-  # The digest of the dev container's base image, in .devcontainer/Dockerfile.
-  # Digest updates only: the Ubuntu LTS tag moves by hand, since the next
-  # version Dependabot sees may be an interim release.
-  - package-ecosystem: "docker"
-    directory: "/.devcontainer"
-    schedule:
-      interval: "monthly"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    cooldown:
-      default-days: 7
-    ignore:
-      - dependency-name: "mcr.microsoft.com/devcontainers/base"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-    groups:
-      docker:
-        patterns: ["*"]
-      docker-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-
   # The authoring CLI's uv.lock. It lives in the product directory, never
   # "/" (docs/repository.md).
   - package-ecosystem: "uv"

@@ -24,9 +24,8 @@ are not obvious.
 | [`.github/workflows/validate-pull-request.yml`](.github/workflows/validate-pull-request.yml) | A single-job workflow that is its own required check, with workflow permissions `{}` widened by the job. It checks the title with committed and requires a scope with `action-semantic-pull-request` (COMMIT-04) |
 | [`.config/commits/committed.toml`](.config/commits/committed.toml) | The one list of commit types and scopes, and the message rules committed applies ([EC-0035](../../definitions/conventions/commits/commit-messages.md)). A repository that runs lefthook also runs committed in its commit-msg hook (COMMIT-03) |
 | [`.config/README.md`](.config/README.md) | The index of `.config/`: each file, its tool and its caller ([EC-0011](../../definitions/conventions/configuration/tool-configuration.md)) |
-| [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) | A dev container ([EC-0027](../../definitions/conventions/dev-containers/dev-container-configuration.md)): an image with a fixed tag, its one Feature locked in [`devcontainer-lock.json`](.devcontainer/devcontainer-lock.json), a user other than root, a volume named for the container, and a post-create script the repository holds. It shows what the requirements accept; it is not a template to copy, and the organization's scaffold is `musher-dev/development-container` |
 | [`.github/workflows/maintain-dependency-badges.yml`](.github/workflows/maintain-dependency-badges.yml) | The currency badge above, for the release pin, rendered by the reusable workflow on a schedule, on a producer's `dependency-released` dispatch and on a push that changes a pin, and kept on the `badges` branch ([EC-0033](../../definitions/conventions/dependencies/keeping-dependencies-current.md), DEPS-15 and DEPS-16). Nothing opens a pull request per release |
-| [`.github/renovate.json`](.github/renovate.json) | Renovate, whose managers raise the actions' SHA pins, the Dockerfile's base image, the Go modules, the dev container's image and Features, and the release pin (DEVC-09, DEPS-11 to DEPS-13) |
+| [`.github/renovate.json`](.github/renovate.json) | Renovate, whose managers raise the actions' SHA pins, the Dockerfile's base image, the Go modules, and the release pin (DEPS-11 to DEPS-13) |
 
 ## What the Validate workflow runs
 
@@ -34,7 +33,6 @@ are not obvious.
 | --- | --- |
 | `Workflows` | actionlint and zizmor at medium severity (GHA-33), at the versions in `.config/mise/config.toml` |
 | `Conventions` | `conventions check --fail-on warning`, the command a developer runs locally, and `conventions hadolint` on every Dockerfile (IMAGE-10) |
-| `Dev Container` | builds the dev container with `--frozen-lockfile` (DEVC-10) |
 | `Validate / Required` | fails unless every job above succeeded |
 
 The first two jobs install their tools with `jdx/mise-action`, so CI and a local run use the same versions. A real repository

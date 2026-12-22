@@ -33,7 +33,6 @@ requirement names the check it replaces in `aliases`.
 | `.config/mise/mise.lock` | Committed | TOOL-05 |
 | A Dockerfile `ARG *_VERSION` default | Exact | TOOL-06 |
 | A `FROM` or `COPY --from` image of a pinned runtime | The mise pin | TOOL-07 |
-| A dev container Feature of a pinned tool | The mise pin | TOOL-08 |
 | `packageManager` in `package.json` | The mise pin | TOOL-09 |
 | A `setup-*` action's version input | The mise pin, or replaced by `jdx/mise-action` | TOOL-10 |
 | `.nvmrc`, `.node-version`, `.python-version` | The mise pin | TOOL-11 |

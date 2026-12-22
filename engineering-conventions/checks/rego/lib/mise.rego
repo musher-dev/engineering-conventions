@@ -218,59 +218,6 @@ tag_version(tag) := match[1] if {
 	match := regex.find_all_string_submatch_n(`(?:^|-)v?([0-9]+(?:\.[0-9]+)*)(?:-|$)`, tag, 1)[0]
 }
 
-# --- Dev container Features -----------------------------------------------
-
-devcontainer_pattern := `^(\.devcontainer(/[^/]+)?/devcontainer\.json|\.devcontainer\.json)$`
-
-devcontainers[doc.path] := doc.contents if {
-	some doc in files.own_documents
-	regex.match(devcontainer_pattern, doc.path)
-	is_object(doc.contents)
-}
-
-# The Features that install a runtime or CLI mise pins, by Feature ID without
-# its version tag.
-feature_tools := {
-	"ghcr.io/devcontainers/features/node": "node",
-	"ghcr.io/devcontainers/features/python": "python",
-	"ghcr.io/devcontainers/features/go": "go",
-	"ghcr.io/devcontainers/features/rust": "rust",
-	"ghcr.io/devcontainers/features/ruby": "ruby",
-	"ghcr.io/devcontainers/features/java": "java",
-	"ghcr.io/devcontainers/features/dotnet": "dotnet",
-	"ghcr.io/devcontainers-extra/features/bun": "bun",
-	"ghcr.io/devcontainers-extra/features/deno": "deno",
-	"ghcr.io/devcontainers-extra/features/uv": "uv",
-	"ghcr.io/devcontainers-extra/features/go-task": "task",
-	"ghcr.io/devcontainers-extra/features/pnpm": "pnpm",
-	"ghcr.io/devcontainers-contrib/features/bun": "bun",
-	"ghcr.io/devcontainers-contrib/features/deno": "deno",
-	"ghcr.io/devcontainers-contrib/features/uv": "uv",
-	"ghcr.io/devcontainers-contrib/features/go-task": "task",
-	"ghcr.io/devcontainers-contrib/features/pnpm": "pnpm",
-}
-
-feature_id(reference) := regex.replace(regex.replace(reference, `@sha256:[0-9a-f]+$`, ""), `:[^/:]*$`, "")
-
-# Each Feature that installs a tool, with the version it asks for (or null
-# when it asks for none, which is the Feature's floating default).
-features contains {"path": path, "reference": reference, "tool": tool, "version": feature_version(options)} if {
-	some path, devcontainer in devcontainers
-	is_object(devcontainer.features)
-	some reference, options in devcontainer.features
-	tool := feature_tools[feature_id(reference)]
-}
-
-# A Feature's options, or a bare string that is its version.
-feature_version(options) := options if is_string(options)
-
-feature_version(options) := options.version if is_string(options.version)
-
-feature_version(options) := null if {
-	not is_string(options)
-	not files.has_string(options, "version")
-}
-
 # --- package.json ---------------------------------------------------------
 
 package_manifests[doc.path] := doc.contents if {

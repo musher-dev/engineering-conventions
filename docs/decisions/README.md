@@ -32,7 +32,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0017](0017-releases-from-drafts.md) | Repositories release with release-please from a draft, and tag vX.Y.Z or \<component\>/vX.Y.Z | accepted |
 | [0018](0018-a-site-is-an-output.md) | A site is an output, and a deploy workflow may publish it | accepted |
 | [0019](0019-staged-adoption.md) | A repository may adopt the conventions one family at a time, for a limited time | accepted |
-| [0020](0020-dev-container-files-get-their-own-family.md) | Dev container files get their own family, and the scaffold is consumed by pinning an image | accepted |
+| [0020](0020-dev-container-files-get-their-own-family.md) | Dev container files get their own family, and the scaffold is consumed by pinning an image | superseded by 0051 |
 | [0021](0021-notify-and-sync-join-the-token-sets.md) | A notification workflow is notify, a syncing action is sync, and action synonyms are terminology | accepted |
 | [0022](0022-interfaces-and-dependencies.md) | A repository declares the interfaces it offers and the dependencies it vendors, and a binding names what it reaches | accepted |
 | [0023](0023-openapi-documents-delegate-to-spectral.md) | OpenAPI documents are linted by Spectral's own OpenAPI and OWASP rulesets, from each repository's ruleset | accepted |
@@ -63,6 +63,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0048](0048-the-runner-finds-hosts-under-a-declared-domain.md) | The runner finds the hosts under a declared domain in every text file | proposed |
 | [0049](0049-an-interface-names-the-standards-it-follows.md) | An interface names the standards it follows, the requirement index is an interface, and an API is named apart from its surface | proposed |
 | [0050](0050-identity-and-protection-are-governed-where-created.md) | GitHub identity and protection are governed where they are created | accepted |
+| [0051](0051-dev-containers-are-governed-in-one-repository.md) | Dev containers are governed in the one repository that keeps one | accepted |
 
 ## Writing a decision
 

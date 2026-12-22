@@ -219,6 +219,10 @@ terminology change.
 | `weaver` | An OpenTelemetry Weaver registry: the telemetry signals a producer emits |
 | `data` | One or more JSON or YAML documents that are the published fact themselves: a registry, a vocabulary, a rate card |
 | `systemd-unit` | systemd unit files (service, timer, socket and the other unit types) that another repository installs on the hosts it configures |
+| `document` | One or more Markdown documents that are the normative text of a specification |
+
+An informative example is part of what it illustrates: list it in the `definitions` of the `document` interface whose
+text it explains. It carries no promise of its own, so changing one never breaks a consumer.
 
 ### Compatibility
 

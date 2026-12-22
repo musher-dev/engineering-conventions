@@ -16,8 +16,8 @@ import data.conventions.lib.findings as lib
 
 dev_schema := ".devcontainer/env.schema.yaml"
 
-# The compose files EC-0028 checks (dev_containers/stacks.rego): any under
-# .devcontainer/, at any depth.
+# The dev environment's compose files: any under .devcontainer/, at any
+# depth.
 compose_pattern := `^\.devcontainer/(.+/)?(docker-)?compose(\.[^/]+)?\.ya?ml$`
 
 # Compose sets the project's name for interpolation itself, so no schema

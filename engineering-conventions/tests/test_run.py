@@ -244,11 +244,8 @@ def test_input_files(tmp_path: Path) -> None:
         ".config/commits/committed.toml",
         ".config/lefthook.yml",
         ".config/security/trivyignore.yaml",
-        ".devcontainer-lock.json",
-        ".devcontainer/devcontainer-lock.json",
         ".devcontainer/docker-compose.override.yml",
         ".devcontainer/mise.toml",
-        ".devcontainer/python/devcontainer-lock.json",
         ".devcontainer/stacks/postgres/compose.yaml",
         ".github/actions/nested/deeper/action.yaml",
         ".github/actions/setup-tools/action.yml",
@@ -267,6 +264,7 @@ def test_input_files(tmp_path: Path) -> None:
         "mise.toml",
         "ops/terraform/dns/Taskfile.yml",
         "package.json",
+        "platform-api/compose.yaml",
         "services/api/Taskfile.yml",
         "services/api/taskfiles/lint.Taskfile.yml",
         "terraform/stacks/network/Taskfile.yml",
@@ -373,8 +371,7 @@ def test_conftest_reason_is_one_line() -> None:
 
 
 def test_inventory_document_embeds_text_sizes_and_parses(product: Path, tmp_path: Path) -> None:
-    (tmp_path / ".devcontainer").mkdir()
-    (tmp_path / ".devcontainer" / "devcontainer.json").write_text('// c\n{"name": "x",}\n')
+    (tmp_path / "tsconfig.json").write_text('// c\n{"name": "x",}\n')
     (tmp_path / "Dockerfile").write_text("ARG X=1\nFROM scratch\n")
     (tmp_path / "broken.Dockerfile").write_text("")
     (tmp_path / "CLAUDE.md").write_text("@README.md\n")
@@ -399,7 +396,7 @@ def test_inventory_document_embeds_text_sizes_and_parses(product: Path, tmp_path
         get_str(entry, "path"): entry.get("contents")
         for entry in map(as_map, as_list(listing["parsed"]))
     }
-    assert parsed[".devcontainer/devcontainer.json"] == {"name": "x"}
+    assert parsed["tsconfig.json"] == {"name": "x"}
     assert as_map(as_list(parsed["Dockerfile"])[1])["Cmd"] == "from"
 
 

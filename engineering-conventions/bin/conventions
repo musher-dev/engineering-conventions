@@ -147,8 +147,8 @@ repository_name() {
 # and release-please manifest, committed's configuration (COMMIT-01), the
 # TOML declarations under .repo/ (conventions, outputs, the obsolete identity
 # and dependencies), the release record of each vendored copy (DEPS-05), the
-# mise configuration ADOPT-09 looks for a pin in (lib/files.rego), a dev
-# container's lockfile and the compose stacks beside it (DEVC), and a
+# mise configuration ADOPT-09 looks for a pin in (lib/files.rego), every
+# compose file (EC-0050), and a
 # Taskfile at any depth under an OpenTofu directory, where a root keeps the
 # Taskfile that names its state key (TOFU-01), the issue forms, template
 # chooser and discussion forms GitHub reads (COMM), and the environment
@@ -174,8 +174,7 @@ INPUTS="${INPUTS}|"'^([^/]+/){0,2}env\.schema\.ya?ml$'
 INPUTS="${INPUTS}|"'^([^/]+/)?contracts/env/[^/]+\.env\.schema\.json$'
 INPUTS="${INPUTS}|"'^([^/]+/){0,2}package\.json$'
 INPUTS="${INPUTS}|"'^\.config/security/trivyignore\.ya?ml$'
-INPUTS="${INPUTS}|"'^\.devcontainer(/[^/]+)?/devcontainer-lock\.json$|^\.devcontainer-lock\.json$'
-INPUTS="${INPUTS}|"'^\.devcontainer/(.+/)?(docker-)?compose(\.[^/]+)?\.ya?ml$'
+INPUTS="${INPUTS}|"'(^|/)(docker-)?compose(\.[^/]+)?\.ya?ml$'
 INPUTS="${INPUTS}|"'^\.github/(ISSUE|DISCUSSION)_TEMPLATE/[^/]+\.yml$'
 INPUTS="${INPUTS}|"'^(\.config/(.+/)?)?\.?yamllint\.ya?ml$'
 INPUTS="${INPUTS}|"'^(\.config/(.+/)?)?\.?markdownlint(-cli2)?\.ya?ml$'
@@ -184,11 +183,12 @@ INPUTS="${INPUTS}|"'^([^/]+/){0,2}pyproject\.toml$'
 
 # Files conftest cannot choose a parser for by name, parsed before the check
 # with the parser named and added to the inventory (decision 0015):
-# devcontainer.json is JSON with comments, and a Dockerfile's name is often
-# build.Dockerfile, which conftest reads as an unknown extension. The tool
-# configurations whose strictness the checks read (EC-0044) are JSON with
-# comments too, whatever their extension: markdownlint's, tsconfig.json,
-# Biome's and pyrightconfig.json.
+# a Dockerfile's name is often build.Dockerfile, which conftest reads as an
+# unknown extension, and the tool configurations whose strictness the checks
+# read (EC-0044) are JSON with comments, whatever their extension:
+# markdownlint's, tsconfig.json, Biome's and pyrightconfig.json. So is
+# devcontainer.json, whose settings name configurations in .config/ (CONF-04,
+# CONF-09).
 JSONNET='^\.devcontainer(/[^/]+)?/devcontainer\.json$'
 JSONNET="${JSONNET}|"'^\.devcontainer\.json$'
 JSONNET="${JSONNET}|"'^(\.config/(.+/)?)?\.?markdownlint(-cli2)?\.jsonc?$'

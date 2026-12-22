@@ -114,9 +114,10 @@ requirements:
     aliases: ["platform:TC-01", "platform:TC-02", "platform:TC-03"]
   - id: TOOL-08
     title: A dev container Feature that installs a tool mise pins installs the pinned version
-    status: proposed
+    status: retired
     severity: warning
     since: 0.6.0
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.toolchain.tool_pins
@@ -179,7 +180,7 @@ check it replaces in `aliases`.
 | Difference | Upstream today | Here |
 | --- | --- | --- |
 | The anchor | platform: a different file per tool (`packageManager` for bun, the setup-uv action's default for uv, `.nvmrc` for node, an image's `ARG TASK_VERSION` for task) | The mise configuration, for every tool |
-| Node | platform TC-03 compares the major version only | The whole version (TOOL-07, TOOL-08, TOOL-11) |
+| Node | platform TC-03 compares the major version only | The whole version (TOOL-07, TOOL-11) |
 | A setup action's version | platform TC-02 forbids overriding the shared setup-uv action's pin | Any setup action's version input equals the mise pin (TOOL-10); the better fix is `jdx/mise-action` |
 | Baked tools | development-container TC-01 keeps bun, uv and task out of Features by baking them into the Dockerfile, and TC-02 requires their `ARG`s | **Superseded, not ported.** mise installs them from the configuration, and the Dockerfile bakes only mise. TOOL-06 keeps the exactness half of TC-02 |
 | Not adopted | platform TC-04 (the Python Feature against `requires-python`), TC-05 (a pinned-versions table), TC-07 (dev container wiring), TC-09 (one CLI's install) | These are specific to the platform and stay there |
@@ -418,31 +419,10 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: platform 
 
 **A dev container Feature that installs a tool mise pins installs the pinned version.**
 
-A Feature is installed when the container is built, before mise runs, so a Feature and mise can put two versions of
-the same tool on PATH, and which one a command finds depends on PATH order. The better fix is to drop the Feature and
-let mise install the tool. Where a Feature stays, its `version` option equals the pin, and a Feature with no
-`version` installs its own default, which floats. `"none"` installs nothing and is not reported. The Features read
-are the `devcontainers` ones for node, python, go, rust, ruby, java and dotnet, and the `devcontainers-extra` (or
-`devcontainers-contrib`) ones for bun, deno, uv, go-task and pnpm.
+Retired in 0.11.0 with nothing to replace it here: `musher-dev/development-container` holds the organization's one dev
+container, and checks it.
 
-**Correct:**
-
-```jsonc
-"features": {
-  "ghcr.io/devcontainers/features/node:1": { "version": "24.21.0" }
-}
-```
-
-**Incorrect:**
-
-```jsonc
-"features": {
-  "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-  "ghcr.io/devcontainers-extra/features/uv:1": {}
-}
-```
-
-Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: platform TC-03
+Checked by: nothing (retired) · Severity: warning · Since: 0.6.0 · Formerly: platform TC-03
 
 ### TOOL-09
 

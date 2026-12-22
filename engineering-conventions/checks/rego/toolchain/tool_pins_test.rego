@@ -218,27 +218,6 @@ test_tool_07_copy_from if {
 	td.pairs(found) == {["TOOL-07", ".devcontainer/Dockerfile"]}
 }
 
-# TOOL-08
-devcontainer(features) := {"path": ".devcontainer/devcontainer.json", "contents": {"features": features}}
-
-test_tool_08_features if {
-	features := {
-		"ghcr.io/devcontainers/features/node:1": {"version": "24"},
-		"ghcr.io/devcontainers/features/python:1": "3.13.15",
-		"ghcr.io/devcontainers-extra/features/uv:1": {},
-		"ghcr.io/devcontainers-extra/features/go-task:1": {"version": "none"},
-		"ghcr.io/devcontainers/features/go:1": {"version": "1.25"},
-	}
-	found := tool_pins.findings with input as repo([], [], [devcontainer(features)], {})
-	messages(found, "TOOL-08") == {
-		"Feature ghcr.io/devcontainers/features/node:1 installs node 24 but mise pins 24.21.0; set its version to 24.21.0",
-		concat(" ", [
-			"Feature ghcr.io/devcontainers-extra/features/uv:1 sets no version, so it installs its default uv",
-			"while mise pins 0.12.18; set its version to 0.12.18",
-		]),
-	}
-}
-
 # TOOL-09
 test_tool_09_package_manager if {
 	docs := array.concat(repo([], [], [], {}), [

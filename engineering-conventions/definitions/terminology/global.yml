@@ -476,6 +476,17 @@ terms:
     tags: [interfaces.format]
     stability: provisional
 
+  - id: interfaces.format.document
+    display_name: specification document
+    token: document
+    definition: >-
+      One or more Markdown documents that are the normative text of a
+      specification, written for people and implemented by them. Schemas,
+      registries and test cases that ship beside the text are interfaces
+      of their own.
+    tags: [interfaces.format]
+    stability: provisional
+
   # Interface compatibility: what a producer promises about a change to an
   # interface, the compatibility field of an [[interfaces]] entry.
   - id: interfaces.compatibility.gated

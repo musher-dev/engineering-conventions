@@ -36,8 +36,8 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0024](releases/release-configuration.md) | Release configuration | releases | draft |
 | [EC-0025](releases/release-tags.md) | Release tags | releases | draft |
 | [EC-0026](releases/release-workflows.md) | Release workflows | releases | draft |
-| [EC-0027](dev-containers/dev-container-configuration.md) | Dev container configuration | dev-containers | draft |
-| [EC-0028](dev-containers/dev-container-stacks.md) | Dev container stacks | dev-containers | draft |
+| [EC-0027](dev-containers/dev-container-configuration.md) | Dev container configuration | dev-containers | retired |
+| [EC-0028](dev-containers/dev-container-stacks.md) | Dev container stacks | dev-containers | retired |
 | [EC-0029](opentofu/state-keys.md) | OpenTofu state keys | opentofu | draft |
 | [EC-0030](interfaces/interfaces-declaration.md) | Interfaces declaration | interfaces | draft |
 | [EC-0031](interfaces/publishing-interfaces.md) | Publishing interfaces | interfaces | draft |
@@ -59,6 +59,7 @@ ID is permanent: it is never renumbered or reused.
 | [EC-0047](source-code/trust-boundaries.md) | Trust boundaries | source-code | draft |
 | [EC-0048](sites/search-indexing.md) | Search indexing | sites | draft |
 | [EC-0049](repository/hostnames.md) | Hostnames | repository | draft |
+| [EC-0050](container-images/compose-files.md) | Compose files | container-images | draft |
 
 ## Requirements
 
@@ -170,29 +171,29 @@ ID is permanent: it is never renumbered or reused.
 | [DEPS-17](dependencies/automated-updates.md#deps-17) | Every Dependabot version update runs monthly or less often and groups every dependency | EC-0042 | proposed | warning | conftest |
 | [DEPS-18](dependencies/automated-updates.md#deps-18) | Every directory a Dependabot update scans holds a manifest its ecosystem reads | EC-0042 | proposed | warning | conftest |
 | [DEPS-19](dependencies/automated-updates.md#deps-19) | A directory whose dependencies bun.lock records is updated as bun, not npm | EC-0042 | proposed | warning | conftest |
-| [DEVC-01](dev-containers/dev-container-configuration.md#devc-01) | A dev container's configuration lives at .devcontainer/devcontainer.json or .devcontainer/\<name\>/devcontainer.json | EC-0027 | proposed | warning | conftest |
-| [DEVC-02](dev-containers/dev-container-configuration.md#devc-02) | A dev container that uses Features commits its lockfile beside its configuration | EC-0027 | proposed | warning | conftest |
-| [DEVC-03](dev-containers/dev-container-configuration.md#devc-03) | The lockfile records exactly the Features the configuration uses | EC-0027 | proposed | warning | conftest |
-| [DEVC-04](dev-containers/dev-container-configuration.md#devc-04) | A dev container's base image names a fixed tag or a digest | EC-0027 | proposed | warning | conftest |
-| [DEVC-05](dev-containers/dev-container-configuration.md#devc-05) | A dev container sets remoteUser, and neither remoteUser nor containerUser is root | EC-0027 | proposed | warning | conftest |
-| [DEVC-06](dev-containers/dev-container-configuration.md#devc-06) | Every script a lifecycle command runs is a file the repository holds | EC-0027 | proposed | warning | conftest |
-| [DEVC-07](dev-containers/dev-container-configuration.md#devc-07) | A dev container commits no value for a variable an environment schema marks secret | EC-0027 | proposed | warning | conftest |
-| [DEVC-08](dev-containers/dev-container-configuration.md#devc-08) | A named volume a dev container mounts is musher-${devcontainerId}-\<purpose\> | EC-0027 | proposed | warning | conftest |
-| [DEVC-09](dev-containers/dev-container-configuration.md#devc-09) | Dependabot's devcontainers ecosystem or Renovate keeps a dev container's image and Features current | EC-0027 | proposed | warning | conftest |
-| [DEVC-10](dev-containers/dev-container-configuration.md#devc-10) | A workflow builds the dev container, with --frozen-lockfile when it has a lockfile | EC-0027 | proposed | warning | conftest |
-| [DEVC-11](dev-containers/dev-container-stacks.md#devc-11) | A dev container stack's service runs an image with a fixed tag or a digest | EC-0028 | proposed | warning | conftest |
-| [DEVC-12](dev-containers/dev-container-stacks.md#devc-12) | A dev container stack publishes its ports on the loopback address only | EC-0028 | proposed | warning | conftest |
-| [DEVC-13](dev-containers/dev-container-stacks.md#devc-13) | A dev container stack publishes its host ports from the reserved range 15432-15460 | EC-0028 | proposed | warning | conftest |
-| [DEVC-14](dev-containers/dev-container-configuration.md#devc-14) | A dev container does not give its container a fixed name | EC-0027 | proposed | warning | conftest |
-| [DEVC-15](dev-containers/dev-container-configuration.md#devc-15) | A volume mounted under /home belongs to remoteUser | EC-0027 | proposed | warning | conftest |
-| [DEVC-16](dev-containers/dev-container-stacks.md#devc-16) | A dev container stack that labels the capability it provides runs a version every environment schema accepts | EC-0028 | proposed | warning | conftest |
-| [DEVC-17](dev-containers/dev-container-configuration.md#devc-17) | devcontainer.json is valid against the Dev Container specification's schema | EC-0027 | proposed | warning | conftest |
-| [DEVC-18](dev-containers/dev-container-configuration.md#devc-18) | Every variable in devcontainer.json is one the specification defines, used where it resolves | EC-0027 | proposed | warning | conftest |
-| [DEVC-19](dev-containers/dev-container-stacks.md#devc-19) | A dev container configuration's forwardPorts and portsAttributes name the same ports | EC-0028 | proposed | warning | conftest |
-| [DEVC-20](dev-containers/dev-container-stacks.md#devc-20) | A dev container forwards every host port its stacks publish | EC-0028 | proposed | warning | conftest |
-| [DEVC-21](dev-containers/dev-container-stacks.md#devc-21) | A dev container forwards a stack's ports from the reserved range 15432-15460 only | EC-0028 | proposed | warning | conftest |
-| [DEVC-22](dev-containers/dev-container-configuration.md#devc-22) | A mount into the workspace lands inside a declared product directory | EC-0027 | proposed | warning | conftest |
-| [DEVC-23](dev-containers/dev-container-configuration.md#devc-23) | rust-analyzer.linkedProjects lists the Cargo.toml of each product directory that has one | EC-0027 | proposed | warning | conftest |
+| [DEVC-01](dev-containers/dev-container-configuration.md#devc-01) | A dev container's configuration lives at .devcontainer/devcontainer.json or .devcontainer/\<name\>/devcontainer.json | EC-0027 | retired | warning | conftest |
+| [DEVC-02](dev-containers/dev-container-configuration.md#devc-02) | A dev container that uses Features commits its lockfile beside its configuration | EC-0027 | retired | warning | conftest |
+| [DEVC-03](dev-containers/dev-container-configuration.md#devc-03) | The lockfile records exactly the Features the configuration uses | EC-0027 | retired | warning | conftest |
+| [DEVC-04](dev-containers/dev-container-configuration.md#devc-04) | A dev container's base image names a fixed tag or a digest | EC-0027 | retired | warning | conftest |
+| [DEVC-05](dev-containers/dev-container-configuration.md#devc-05) | A dev container sets remoteUser, and neither remoteUser nor containerUser is root | EC-0027 | retired | warning | conftest |
+| [DEVC-06](dev-containers/dev-container-configuration.md#devc-06) | Every script a lifecycle command runs is a file the repository holds | EC-0027 | retired | warning | conftest |
+| [DEVC-07](dev-containers/dev-container-configuration.md#devc-07) | A dev container commits no value for a variable an environment schema marks secret | EC-0027 | retired | warning | conftest |
+| [DEVC-08](dev-containers/dev-container-configuration.md#devc-08) | A named volume a dev container mounts is musher-${devcontainerId}-\<purpose\> | EC-0027 | retired | warning | conftest |
+| [DEVC-09](dev-containers/dev-container-configuration.md#devc-09) | Dependabot's devcontainers ecosystem or Renovate keeps a dev container's image and Features current | EC-0027 | retired | warning | conftest |
+| [DEVC-10](dev-containers/dev-container-configuration.md#devc-10) | A workflow builds the dev container, with --frozen-lockfile when it has a lockfile | EC-0027 | retired | warning | conftest |
+| [DEVC-11](dev-containers/dev-container-stacks.md#devc-11) | A dev container stack's service runs an image with a fixed tag or a digest | EC-0028 | retired | warning | conftest |
+| [DEVC-12](dev-containers/dev-container-stacks.md#devc-12) | A dev container stack publishes its ports on the loopback address only | EC-0028 | retired | warning | conftest |
+| [DEVC-13](dev-containers/dev-container-stacks.md#devc-13) | A dev container stack publishes its host ports from the reserved range 15432-15460 | EC-0028 | retired | warning | conftest |
+| [DEVC-14](dev-containers/dev-container-configuration.md#devc-14) | A dev container does not give its container a fixed name | EC-0027 | retired | warning | conftest |
+| [DEVC-15](dev-containers/dev-container-configuration.md#devc-15) | A volume mounted under /home belongs to remoteUser | EC-0027 | retired | warning | conftest |
+| [DEVC-16](dev-containers/dev-container-stacks.md#devc-16) | A dev container stack that labels the capability it provides runs a version every environment schema accepts | EC-0028 | retired | warning | conftest |
+| [DEVC-17](dev-containers/dev-container-configuration.md#devc-17) | devcontainer.json is valid against the Dev Container specification's schema | EC-0027 | retired | warning | conftest |
+| [DEVC-18](dev-containers/dev-container-configuration.md#devc-18) | Every variable in devcontainer.json is one the specification defines, used where it resolves | EC-0027 | retired | warning | conftest |
+| [DEVC-19](dev-containers/dev-container-stacks.md#devc-19) | A dev container configuration's forwardPorts and portsAttributes name the same ports | EC-0028 | retired | warning | conftest |
+| [DEVC-20](dev-containers/dev-container-stacks.md#devc-20) | A dev container forwards every host port its stacks publish | EC-0028 | retired | warning | conftest |
+| [DEVC-21](dev-containers/dev-container-stacks.md#devc-21) | A dev container forwards a stack's ports from the reserved range 15432-15460 only | EC-0028 | retired | warning | conftest |
+| [DEVC-22](dev-containers/dev-container-configuration.md#devc-22) | A mount into the workspace lands inside a declared product directory | EC-0027 | retired | warning | conftest |
+| [DEVC-23](dev-containers/dev-container-configuration.md#devc-23) | rust-analyzer.linkedProjects lists the Cargo.toml of each product directory that has one | EC-0027 | retired | warning | conftest |
 | [ENVS-01](environment/env-contract.md#envs-01) | A service declares its runtime environment at \<product\>/env.schema.yaml | EC-0019 | proposed | warning | conftest |
 | [ENVS-02](environment/env-contract.md#envs-02) | An environment schema lives only at \<product\>/env.schema.yaml or .devcontainer/env.schema.yaml | EC-0019 | proposed | warning | conftest |
 | [ENVS-03](environment/env-schema.md#envs-03) | An environment schema is valid against the published format | EC-0020 | proposed | warning | conftest |
@@ -207,7 +208,7 @@ ID is permanent: it is never renumbered or reused.
 | [ENVS-12](environment/env-schema.md#envs-12) | A URL binding's name ends in _URL | EC-0020 | proposed | warning | conftest |
 | [ENVS-13](environment/env-schema.md#envs-13) | A nested binding's name separates its parts with __ | EC-0020 | proposed | warning | conftest |
 | [ENVS-14](environment/env-schema.md#envs-14) | A binding the browser reads starts with a client prefix | EC-0020 | proposed | warning | conftest |
-| [ENVS-15](environment/env-contract.md#envs-15) | A dev container's secrets name exactly the variables its environment schema takes from the host | EC-0019 | proposed | warning | conftest |
+| [ENVS-15](environment/env-contract.md#envs-15) | A dev container's secrets name exactly the variables its environment schema takes from the host | EC-0019 | retired | warning | conftest |
 | [ENVS-16](environment/env-schema.md#envs-16) | A binding names at most one of target and capability, and a provider only with a capability | EC-0020 | proposed | warning | conftest |
 | [ENVS-17](environment/env-schema.md#envs-17) | A binding's target is another repository's interface, written \<repository\>#\<interface\> | EC-0020 | proposed | warning | conftest |
 | [ENVS-18](environment/env-schema.md#envs-18) | A binding's capability is a registered runtime capability | EC-0020 | proposed | warning | conftest |
@@ -325,6 +326,9 @@ ID is permanent: it is never renumbered or reused.
 | [IMAGE-10](container-images/dockerfile-linting.md#image-10) | A validate workflow runs hadolint with the repository's configuration | EC-0040 | proposed | warning | conftest |
 | [IMAGE-11](container-images/image-publishing.md#image-11) | A job that pushes an image scans it first and fails on HIGH and CRITICAL vulnerabilities | EC-0043 | proposed | warning | conftest |
 | [IMAGE-12](container-images/image-publishing.md#image-12) | A job that pushes an image attests its build provenance in the registry, unless the repository is private | EC-0043 | proposed | warning | conftest |
+| [IMAGE-13](container-images/compose-files.md#image-13) | A compose service runs an image with a fixed tag or a digest | EC-0050 | proposed | warning | conftest |
+| [IMAGE-14](container-images/compose-files.md#image-14) | A compose file publishes its ports on the loopback address only | EC-0050 | proposed | warning | conftest |
+| [IMAGE-15](container-images/compose-files.md#image-15) | A compose service that labels the capability it provides runs a version every environment schema accepts | EC-0050 | proposed | warning | conftest |
 | [OAS-01](openapi/openapi-documents.md#oas-01) | Every OpenAPI interface document passes the repository's Spectral ruleset | EC-0037 | proposed | warning | delegated |
 | [OAS-02](openapi/openapi-documents.md#oas-02) | The Spectral ruleset extends spectral:oas and the OWASP API security ruleset at an exact release | EC-0037 | proposed | warning | conftest |
 | [OAS-03](openapi/openapi-documents.md#oas-03) | A validate workflow lints the OpenAPI interfaces with the repository's ruleset | EC-0037 | proposed | warning | conftest |
@@ -442,7 +446,7 @@ ID is permanent: it is never renumbered or reused.
 | [TOOL-05](toolchain/tool-pins.md#tool-05) | The mise lockfile is committed beside the configuration | EC-0017 | proposed | warning | conftest |
 | [TOOL-06](toolchain/tool-pins.md#tool-06) | A Dockerfile's version argument defaults to one exact version | EC-0017 | proposed | warning | conftest |
 | [TOOL-07](toolchain/tool-pins.md#tool-07) | A Dockerfile's image of a tool mise pins uses the pinned version | EC-0017 | proposed | warning | conftest |
-| [TOOL-08](toolchain/tool-pins.md#tool-08) | A dev container Feature that installs a tool mise pins installs the pinned version | EC-0017 | proposed | warning | conftest |
+| [TOOL-08](toolchain/tool-pins.md#tool-08) | A dev container Feature that installs a tool mise pins installs the pinned version | EC-0017 | retired | warning | conftest |
 | [TOOL-09](toolchain/tool-pins.md#tool-09) | package.json's packageManager is the version mise pins | EC-0017 | proposed | warning | conftest |
 | [TOOL-10](toolchain/tool-pins.md#tool-10) | A setup action installs the version mise pins | EC-0017 | proposed | warning | conftest |
 | [TOOL-11](toolchain/tool-pins.md#tool-11) | A runtime version file says what mise pins, and there is no .tool-versions | EC-0017 | proposed | warning | conftest |

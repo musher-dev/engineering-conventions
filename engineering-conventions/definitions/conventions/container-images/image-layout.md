@@ -84,7 +84,7 @@ so the files that make an image are found, reviewed and moved together.
 ## Scope
 
 This convention covers every Dockerfile, Docker ignore file and compose file a repository holds, except those of a dev
-container under `.devcontainer/` ([EC-0027](../dev-containers/dev-container-configuration.md)) and those under a
+container under `.devcontainer/` and those under a
 `tests/` or `fixtures/` directory, which are test input. What an image contains, which base it starts from and how it
 is published are the product's own business and [EC-0008](../outputs/publishing-and-consuming.md)'s; how a Dockerfile
 is written is hadolint's ([EC-0040](dockerfile-linting.md)).
@@ -239,8 +239,8 @@ Checked by: conftest · Severity: warning · Since: 0.8.0
 **A compose file lives in a `docker/` directory or in `.devcontainer/`.**
 
 A compose file runs the image the `docker/` directory builds, with the ports, volumes and variables it needs, so it
-sits beside the Dockerfile. A compose file for the dev environment's stacks stays under `.devcontainer/`, where
-[EC-0028](../dev-containers/dev-container-stacks.md) checks it. The check reports `compose.yaml`, `compose.yml`,
+sits beside the Dockerfile. A compose file for the dev environment's stacks may stay under `.devcontainer/` instead.
+What it runs and publishes is [EC-0050](compose-files.md)'s wherever it lives. The check reports `compose.yaml`, `compose.yml`,
 `docker-compose.yaml`, `docker-compose.yml` and their `compose.<variant>.yaml` forms anywhere else.
 
 **Correct:**

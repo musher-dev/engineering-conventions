@@ -301,7 +301,7 @@ either repository defines is part of it, and a schema from either validates unch
 A vendored copy under `contracts/vendor/` is another repository's schema; ENVS-03 to ENVS-19 do not read it.
 
 ENVS-32 and ENVS-33 read the dev container's schema, `.devcontainer/env.schema.yaml`, beside the compose files under
-`.devcontainer/` that [EC-0028](../dev-containers/dev-container-stacks.md#scope) checks. ENVS-34 reads every schema
+`.devcontainer/`, at any depth. A stack is named for the directory that holds its compose file. ENVS-34 reads every schema
 and the files its bindings are `mirrored_in`.
 
 Checks that need the code are out of scope: that the code reads only declared variables, that every binding has a
@@ -398,7 +398,7 @@ against it.
 | `source` | no | `code-default`, `env-file`, `infisical`, `ci-secret`, `vendor` or `host` |
 | `path` | no | The secret-store path, when not the schema's `infisical.path` |
 | `consumer` | no | The part of the product that reads it: `api`, `workers`, `client` (the browser) or `server` |
-| `consumers` | no | The dev-environment stacks that read it, each by its [name](../dev-containers/dev-container-stacks.md#scope) (ENVS-33) |
+| `consumers` | no | The dev-environment stacks that read it, each by its name (ENVS-33) |
 | `roles` | no | The host roles whose rendered environment file carries it |
 | `group` | no | A heading the rendered environment file groups it under |
 | `mirrored_in` | no | Files, relative to the schema's directory, that repeat its `local_default` and must agree with it (ENVS-34) |
@@ -504,8 +504,8 @@ or `==`, and a version is integers separated by dots, a missing component counti
 A range is not a pin. The exact version a vendored release is pinned to belongs in `.repo/dependencies.toml`
 ([EC-0032](../dependencies/dependencies-declaration.md)); a runtime the code runs against never goes there. The
 derived contract carries `requires` ([EC-0019](env-contract.md#the-contract)), so a deploy preflight can compare it
-with what infrastructure reports, and a dev container's compose stack is compared with it when it labels its services
-([DEVC-16](../dev-containers/dev-container-stacks.md#devc-16)).
+with what infrastructure reports, and a compose stack is compared with it when it labels its services
+([IMAGE-15](../container-images/compose-files.md#image-15)).
 
 ### Sensitivity
 
@@ -1351,7 +1351,7 @@ Checked by: conftest · Severity: warning · Since: 0.9.1 · Formerly: developme
 `consumers` says which stacks a variable configures, so a tool can tell a developer which values matter for the
 stacks they run. An entry that names no stack, or a stack that stopped reading the variable, points them at a value
 that changes nothing. Each entry in a binding's `consumers` in `.devcontainer/env.schema.yaml` is a stack's
-[name](../dev-containers/dev-container-stacks.md#scope), the directory that holds its compose file, and a compose file
+name, the directory that holds its compose file, and a compose file
 in that directory reads the variable as ENVS-32 finds it.
 
 **Correct:**

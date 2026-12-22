@@ -1,0 +1,7 @@
+# An image built here: its tag names the result, and nothing is pulled.
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: platform-api:latest

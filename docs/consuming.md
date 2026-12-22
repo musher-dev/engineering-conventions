@@ -248,8 +248,8 @@ bindings:
 ```
 
 The range is not a pin: whoever provisions the runtime picks the exact version inside it, and
-`.repo/dependencies.toml` keeps exact pins for vendored releases only. A dev container stack opts in to being
-compared with the range by labelling its service `dev.musher.capability` and `dev.musher.capability-version` (DEVC-16).
+`.repo/dependencies.toml` keeps exact pins for vendored releases only. A compose service opts in to being
+compared with the range by labelling itself `dev.musher.capability` and `dev.musher.capability-version` (IMAGE-15).
 
 To name every variable after the program that reads it, set `naming.consumer_prefix` to `MUSHER_` and your
 repository's component (`MUSHER_API` for `platform-api`, ENVS-24); every binding then starts with it (ENVS-25), and
@@ -685,6 +685,19 @@ adds is not enforced until you list it. The rules are in
 When the `engineering-conventions` badge says a release is out, change the version in `.config/mise/config.toml` and
 run `mise lock`, or accept Renovate's pull request that does. Read
 the release notes first: what each kind of release can change is in [versioning](versioning.md).
+
+### Upgrading to 0.11.0
+
+0.11.0 retires the dev container requirements and reads every compose file
+([decision 0051](decisions/0051-dev-containers-are-governed-in-one-repository.md)). In one pull request:
+
+1. Bind each port a compose file publishes to `127.0.0.1` (IMAGE-14), or waive it for a file that runs on a server. The
+   `infrastructure` profile does not check it.
+2. Give each compose service's image a fixed tag or a digest (IMAGE-13).
+3. Rename a waiver of DEVC-11, DEVC-12 or DEVC-16 to IMAGE-13, IMAGE-14 or IMAGE-15. Delete a waiver of any other DEVC
+   requirement, TOOL-08 or ENVS-15; it suppresses nothing.
+
+A specification can now declare its text as an interface with `format = "document"`.
 
 ### Upgrading to 0.10.0
 

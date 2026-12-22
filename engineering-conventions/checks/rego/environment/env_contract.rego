@@ -2,9 +2,9 @@
 # title: Environment contract
 # description: >-
 #   A service declares its runtime environment at <product>/env.schema.yaml
-#   (ENVS-01), and environment schemas live only there and in
-#   .devcontainer/ (or in each product a multi-product repository lists),
-#   apart from vendored copies (ENVS-02).
+#   (ENVS-01), and environment schemas live only there (or in each product a
+#   multi-product repository lists), at the root and in .devcontainer/, apart
+#   from vendored copies (ENVS-02).
 # scope: package
 # custom:
 #   convention: EC-0019
@@ -15,7 +15,11 @@ import data.conventions.lib.files
 import data.conventions.lib.findings as lib
 import data.conventions.lib.layout
 
-dev_schema := ".devcontainer/env.schema.yaml"
+# The developer's own schema: at the root, or beside the dev container in a
+# repository that keeps one (decision 0052).
+root_schema := "env.schema.yaml"
+
+container_schema := ".devcontainer/env.schema.yaml"
 
 # ENVS-01. The service profile selects it; without a product directory
 # there is nowhere to put the contract, and REPO-14 or REPO-15 says so.
@@ -35,14 +39,27 @@ findings contains lib.finding("ENVS-02", path, message) if {
 	not path in allowed
 	not env.vendored(path)
 	message := sprintf(
-		"an environment schema lives at %s or %s, nowhere else; move this one to %s",
-		[home, dev_schema, destination(path)],
+		"an environment schema lives at %s, %s at the root or %s, nowhere else; move this one to %s",
+		[home, root_schema, container_schema, destination(path)],
+	)
+}
+
+# ENVS-02. A repository has one developer's schema, not one in each place.
+findings contains lib.finding("ENVS-02", container_schema, message) if {
+	layout.declared
+	root_schema in files.repository_files
+	container_schema in files.repository_files
+	message := sprintf(
+		"the root's %s already declares the developer's environment; merge this one into it",
+		[root_schema],
 	)
 }
 
 product_schema := sprintf("%s/env.schema.yaml", [layout.product_dir])
 
-allowed contains dev_schema
+allowed contains root_schema
+
+allowed contains container_schema
 
 allowed contains product_schema
 
@@ -53,7 +70,7 @@ default home := "<product>/env.schema.yaml"
 
 home := sprintf("%s/env.schema.yaml", [layout.product_dir])
 
-destination(path) := dev_schema if startswith(path, ".devcontainer/")
+destination(path) := container_schema if startswith(path, ".devcontainer/")
 
 destination(path) := home if {
 	not startswith(path, ".devcontainer/")

@@ -33,8 +33,8 @@ test_envs_02_misplaced_schema if {
 	found := env_contract.findings with input as repo("platform-api", paths)
 	td.pairs(found) == {["ENVS-02", "platform-api/config/env.schema.yaml"], ["ENVS-02", "env.schema.yml"]}
 	concat(" ", [
-		"an environment schema lives at platform-api/env.schema.yaml or .devcontainer/env.schema.yaml,",
-		"nowhere else; move this one to platform-api/env.schema.yaml",
+		"an environment schema lives at platform-api/env.schema.yaml, env.schema.yaml at the root or",
+		".devcontainer/env.schema.yaml, nowhere else; move this one to platform-api/env.schema.yaml",
 	]) in {f.message | some f in found}
 }
 
@@ -43,6 +43,18 @@ test_envs_02_devcontainer_copy if {
 	found := env_contract.findings with input as repo("", paths)
 	td.pairs(found) == {["ENVS-02", ".devcontainer/config/env.schema.yaml"]}
 	endswith(concat("", {f.message | some f in found}), "move this one to .devcontainer/env.schema.yaml")
+}
+
+test_envs_02_root_schema if {
+	paths := [".repo/repository.toml", "env.schema.yaml", "platform-api/env.schema.yaml"]
+	count(env_contract.findings) == 0 with input as repo("platform-api", paths)
+}
+
+test_envs_02_two_developer_schemas if {
+	paths := [".repo/repository.toml", "env.schema.yaml", ".devcontainer/env.schema.yaml"]
+	found := env_contract.findings with input as repo("", paths)
+	td.pairs(found) == {["ENVS-02", ".devcontainer/env.schema.yaml"]}
+	endswith(concat("", {f.message | some f in found}), "merge this one into it")
 }
 
 test_envs_02_without_a_product if {
@@ -82,7 +94,8 @@ test_envs_02_listed_products if {
 	found := env_contract.findings with input as docs
 	td.pairs(found) == {["ENVS-02", "apps/console/config/env.schema.yaml"], ["ENVS-02", "tools/env.schema.yaml"]}
 	concat(" ", [
-		"an environment schema lives at <product>/env.schema.yaml or .devcontainer/env.schema.yaml,",
-		"nowhere else; move this one to the directory of the product it belongs to, listed in [layout] products",
+		"an environment schema lives at <product>/env.schema.yaml, env.schema.yaml at the root or",
+		".devcontainer/env.schema.yaml, nowhere else; move this one to",
+		"the directory of the product it belongs to, listed in [layout] products",
 	]) in {f.message | some f in found}
 }

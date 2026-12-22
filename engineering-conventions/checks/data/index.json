@@ -13097,7 +13097,7 @@
           "severity": "warning",
           "since": "0.6.0",
           "status": "proposed",
-          "title": "An environment schema lives only at <product>/env.schema.yaml or .devcontainer/env.schema.yaml",
+          "title": "An environment schema lives only at <product>/env.schema.yaml, at the root or in .devcontainer/",
           "waivable": true
         },
         "ENVS-03": {
@@ -13446,7 +13446,7 @@
           "severity": "warning",
           "since": "0.8.0",
           "status": "proposed",
-          "title": "Git ignores the .env beside a product's environment schema",
+          "title": "Git ignores the .env beside an environment schema",
           "waivable": true
         },
         "ENVS-28": {

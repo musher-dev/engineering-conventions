@@ -195,7 +195,7 @@ ID is permanent: it is never renumbered or reused.
 | [DEVC-22](dev-containers/dev-container-configuration.md#devc-22) | A mount into the workspace lands inside a declared product directory | EC-0027 | retired | warning | conftest |
 | [DEVC-23](dev-containers/dev-container-configuration.md#devc-23) | rust-analyzer.linkedProjects lists the Cargo.toml of each product directory that has one | EC-0027 | retired | warning | conftest |
 | [ENVS-01](environment/env-contract.md#envs-01) | A service declares its runtime environment at \<product\>/env.schema.yaml | EC-0019 | proposed | warning | conftest |
-| [ENVS-02](environment/env-contract.md#envs-02) | An environment schema lives only at \<product\>/env.schema.yaml or .devcontainer/env.schema.yaml | EC-0019 | proposed | warning | conftest |
+| [ENVS-02](environment/env-contract.md#envs-02) | An environment schema lives only at \<product\>/env.schema.yaml, at the root or in .devcontainer/ | EC-0019 | proposed | warning | conftest |
 | [ENVS-03](environment/env-schema.md#envs-03) | An environment schema is valid against the published format | EC-0020 | proposed | warning | conftest |
 | [ENVS-04](environment/env-schema.md#envs-04) | A binding name is UPPER_SNAKE_CASE and starts with a declared component | EC-0020 | proposed | warning | conftest |
 | [ENVS-05](environment/env-schema.md#envs-05) | A retired name is never declared again | EC-0020 | proposed | warning | conftest |
@@ -220,7 +220,7 @@ ID is permanent: it is never renumbered or reused.
 | [ENVS-24](environment/env-schema.md#envs-24) | A consumer prefix is MUSHER_ and the repository's component | EC-0020 | proposed | warning | conftest |
 | [ENVS-25](environment/env-schema.md#envs-25) | Under a consumer prefix, every binding name starts with it, or is reserved, a vendor's or legacy | EC-0020 | proposed | warning | conftest |
 | [ENVS-26](environment/env-contract.md#envs-26) | No environment file is committed beside an environment schema or at the root | EC-0019 | proposed | warning | conftest |
-| [ENVS-27](environment/env-contract.md#envs-27) | Git ignores the .env beside a product's environment schema | EC-0019 | proposed | warning | conftest |
+| [ENVS-27](environment/env-contract.md#envs-27) | Git ignores the .env beside an environment schema | EC-0019 | proposed | warning | conftest |
 | [ENVS-28](environment/env-schema.md#envs-28) | The deployment environment reaches a process only as MUSHER_ENVIRONMENT | EC-0020 | proposed | warning | conftest |
 | [ENVS-29](environment/env-schema.md#envs-29) | A name under a reserved vendor prefix is one that vendor defines | EC-0020 | proposed | warning | conftest |
 | [ENVS-30](environment/env-schema.md#envs-30) | No deployment environment appears in a variable's name | EC-0020 | proposed | warning | conftest |

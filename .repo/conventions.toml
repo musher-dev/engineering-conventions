@@ -13,7 +13,7 @@ audience = "public"
 waivers = []
 
 [conventions]
-version = "0.11.0" # x-release-please-version
+version = "0.11.1" # x-release-please-version
 
 # The fixture repositories and the example consumer are separate
 # repositories that tests check on their own; many are wrong on purpose.

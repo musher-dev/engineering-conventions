@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/musher-dev/engineering-conventions/compare/v0.11.0...v0.11.1) (2026-12-22)
+
+
+### Features
+
+* **conventions:** allow the developer's environment schema at the root ([#213](https://github.com/musher-dev/engineering-conventions/issues/213)) ([295e6f2](https://github.com/musher-dev/engineering-conventions/commit/295e6f233f3f46812cb18eb6a972f9d850d0a88a))
+
 ## [0.11.0](https://github.com/musher-dev/engineering-conventions/compare/v0.10.1...v0.11.0) (2026-12-22)
 
 

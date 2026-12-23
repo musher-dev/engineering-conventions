@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/musher-dev/engineering-conventions/compare/v0.11.1...v0.11.2) (2026-12-23)
+
+
+### Features
+
+* **terminology:** register the chat-messaging runtime capability ([#208](https://github.com/musher-dev/engineering-conventions/issues/208)) ([5d2895a](https://github.com/musher-dev/engineering-conventions/commit/5d2895ac0f8c3937e997b4c71a627f781814648b)), closes [#207](https://github.com/musher-dev/engineering-conventions/issues/207)
+
 ## [0.11.1](https://github.com/musher-dev/engineering-conventions/compare/v0.11.0...v0.11.1) (2026-12-22)
 
 

@@ -471,6 +471,7 @@ engine. `cdn` covers content delivery only; an edge platform's key-value store o
 | `valkey` | A Valkey key-value server the process reads from and writes to over its Redis-compatible protocol: a cache, counters, short-lived state |
 | `kafka` | A Kafka cluster the process produces records to or consumes from over the Kafka protocol |
 | `bot-detection` | A challenge service the process asks whether a request came from a person |
+| `chat-messaging` | A chat service the process posts messages to, in a channel or conversation people read there |
 
 ### Runtime requirements
 

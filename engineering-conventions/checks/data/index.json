@@ -17101,6 +17101,7 @@
           "block-storage",
           "bot-detection",
           "cdn",
+          "chat-messaging",
           "cloud-compute",
           "code-hosting",
           "container-registry",

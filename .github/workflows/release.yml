@@ -2,12 +2,13 @@ name: Release
 
 # Owns the release pull request, the release tag and the release itself
 # (decision 0017). release-please keeps one open pull request on main that
-# bumps version.txt and CHANGELOG.md; a human merges it, and the next run here
-# creates the `vX.Y.Z` tag and a draft GitHub Release. The Bundle job builds
+# bumps version.txt and CHANGELOG.md; it merges itself once its required checks
+# pass, unless someone holds it (decision 0054), and the next run here creates
+# the `vX.Y.Z` tag and a draft GitHub Release. The Bundle job builds
 # the conventions bundle from that tag with read-only permissions; the Attest
 # job, which runs no repository code, verifies, attests and attaches it to the
 # draft; Finalize then publishes the draft, which from that moment is
-# immutable. Nothing here merges anything. A maintainer reads a failure here:
+# immutable. A maintainer reads a failure here:
 # until it is fixed, no release pull request is opened or updated, or a draft
 # release waits for its assets.
 #
@@ -78,6 +79,21 @@ jobs:
           token: ${{ steps.app_token.outputs.token }}
           config-file: .github/release-please/config.json
           manifest-file: .github/release-please/manifest.json
+
+  # Turns auto-merge on for the release pull request the job above just opened
+  # or updated. When that job cut a release instead, there is usually none.
+  auto_merge:
+    name: Auto Merge
+    needs: release_please
+    if: ${{ !cancelled() && needs.release_please.result == 'success' }}
+    permissions:
+      contents: write  # declared by the called workflow
+      pull-requests: write  # declared by the called workflow
+    uses: ./.github/workflows/reusable-release-auto-merge.yml
+    with:
+      environment: release
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   # Runs the repository's code at the tag, so it gets no write access: it
   # hands the built assets to the Attest job as a workflow artifact.

@@ -109,7 +109,7 @@ and a pull-request-title workflow.
 review.
 
 Let Renovate, or a Dependabot update per ecosystem, propose every update: the actions in the workflows and each
-composite action, the base image of every Dockerfile, and the product's manifest in the product directory (DEPS-11 to
+composite action, and the product's manifest in the product directory (DEPS-11 and
 DEPS-13, [EC-0042](../engineering-conventions/definitions/conventions/dependencies/automated-updates.md)). Keep
 Dependabot quiet: each version update monthly, with one group whose `patterns` are `["*"]`, so it opens at most one
 pull request per ecosystem a month (DEPS-17). Security updates ignore the schedule; enable them in the repository's

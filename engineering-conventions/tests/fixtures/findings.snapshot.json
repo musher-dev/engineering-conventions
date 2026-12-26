@@ -372,10 +372,6 @@
     [".github/dependabot.yml", "DEPS-11", "warning", "nothing updates the actions used by the composite action in .github/actions/setup-tools; add \"/.github/actions/setup-tools\" to the directories of a github-actions update in the Dependabot configuration, or configure Renovate", true]
   ],
   "deps-11-passes-action-glob": [],
-  "deps-12-image-not-updated": [
-    [".github/dependabot.yml", "DEPS-12", "warning", "nothing updates the base images of the Dockerfiles in \"/platform-api/docker\"; add a docker update for that directory to the Dependabot configuration, or configure Renovate", true]
-  ],
-  "deps-12-passes-docker-update": [],
   "deps-13-passes-renovate": [],
   "deps-13-product-not-updated": [
     [".github/dependabot.yml", "DEPS-13", "warning", "nothing updates the go dependencies platform-api/go.mod declares; add an update with package-ecosystem gomod and directory \"/platform-api\" to the Dependabot configuration, or configure Renovate", true]

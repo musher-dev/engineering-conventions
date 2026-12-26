@@ -65,6 +65,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0050](0050-identity-and-protection-are-governed-where-created.md) | GitHub identity and protection are governed where they are created | accepted |
 | [0051](0051-dev-containers-are-governed-in-one-repository.md) | Dev containers are governed in the one repository that keeps one | accepted |
 | [0052](0052-the-developers-schema-may-live-at-the-root.md) | The developer's environment schema may live at the root | accepted |
+| [0053](0053-a-dockerfile-needs-no-updater.md) | A Dockerfile needs no automatic updater | accepted |
 
 ## Writing a decision
 

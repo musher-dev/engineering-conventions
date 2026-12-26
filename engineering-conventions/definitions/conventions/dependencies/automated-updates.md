@@ -4,8 +4,8 @@ title: Automated dependency updates
 summary: >-
   Something proposes every dependency update as a pull request: Renovate,
   or a Dependabot update for the actions in the workflows and each
-  composite action, for every directory that holds a Dockerfile, and for
-  the product's manifest in the product directory. A Dependabot version
+  composite action, and for the product's manifest in the product
+  directory. A Dependabot version
   update is quiet: monthly, with every dependency in one group, and reads
   what its directories hold: a manifest of its ecosystem, and Bun's
   lockfile only as bun.
@@ -40,9 +40,10 @@ requirements:
       package: conventions.checks.dependencies.updates
   - id: DEPS-12
     title: An updater keeps the base images of every Dockerfile current
-    status: proposed
+    status: retired
     severity: warning
     since: 0.8.0
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.dependencies.updates
@@ -120,7 +121,7 @@ updates:
     groups:
       github-actions: { patterns: ["*"] }       # DEPS-17: one pull request a month
       github-actions-security: { applies-to: security-updates, patterns: ["*"] }
-  - package-ecosystem: "docker"                 # DEPS-12
+  - package-ecosystem: "docker"                 # optional
     directories: ["/.devcontainer", "/platform-api/docker"]
     schedule: { interval: "monthly" }
     cooldown: { default-days: 7 }
@@ -172,25 +173,11 @@ Checked by: conftest · Severity: warning · Since: 0.8.0
 
 **An updater keeps the base images of every Dockerfile current.**
 
-A base image pinned to a tag or a digest carries
-its operating system's packages as they were that day. The check reports each directory holding a Dockerfile,
-`.devcontainer/` included and test input excepted, that no `docker` update scans.
+Retired in 0.11.3 with nothing to replace it
+([decision 0053](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0053-a-dockerfile-needs-no-updater.md)).
+A repository may still have a `docker` update, and DEPS-17 and DEPS-18 still hold it.
 
-**Correct:**
-
-```yaml
-  - package-ecosystem: "docker"
-    directories: ["/.devcontainer", "/platform-api/docker"]
-```
-
-**Incorrect:**
-
-```yaml
-  - package-ecosystem: "docker"
-    directory: "/"                       # no Dockerfile at the root
-```
-
-Checked by: conftest · Severity: warning · Since: 0.8.0
+Checked by: nothing (retired) · Severity: warning · Since: 0.8.0
 
 ### DEPS-13
 

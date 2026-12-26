@@ -68,15 +68,10 @@ test_deps_11_no_workflows if {
 	count(updates.findings) == 0 with input as repo([full[2]], paths)
 }
 
-test_deps_12_docker_directory_missing if {
-	entries := [full[0], update("docker", ["/.devcontainer"]), full[2]]
-	found := updates.findings with input as repo(entries, listed)
-	td.pairs(found) == {["DEPS-12", ".github/dependabot.yml"]}
-}
-
-test_deps_12_test_input_is_not_updated if {
-	paths := array.concat(listed, ["platform-api/tests/molecule/Dockerfile"])
-	count(updates.findings) == 0 with input as repo(full, paths)
+# DEPS-12 is retired: a Dockerfile no docker update scans is not a finding.
+test_dockerfile_without_updater if {
+	entries := [full[0], full[2]]
+	count(updates.findings) == 0 with input as repo(entries, listed)
 }
 
 test_deps_13_product_missing if {

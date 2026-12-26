@@ -2,9 +2,8 @@
 # title: Container image files
 # description: >-
 #   The Dockerfiles a repository holds, by any name Docker reads, less the
-#   test input under a tests/ or fixtures/ directory (EC-0039, EC-0040,
-#   DEPS-12), and the jobs that publish an image (OUT-14, IMAGE-11,
-#   IMAGE-12).
+#   test input under a tests/ or fixtures/ directory (EC-0039, EC-0040),
+#   and the jobs that publish an image (OUT-14, IMAGE-11, IMAGE-12).
 package conventions.lib.images
 
 import data.conventions.lib.filenames

@@ -163,7 +163,7 @@ ID is permanent: it is never renumbered or reused.
 | [DEPS-09](dependencies/keeping-dependencies-current.md#deps-09) | A validate workflow runs deps:check | EC-0033 | proposed | warning | conftest |
 | [DEPS-10](dependencies/keeping-dependencies-current.md#deps-10) | A scheduled maintain-dependencies workflow runs deps:sync | EC-0033 | retired | warning | conftest |
 | [DEPS-11](dependencies/automated-updates.md#deps-11) | An updater keeps the actions of every workflow and composite action current | EC-0042 | proposed | warning | conftest |
-| [DEPS-12](dependencies/automated-updates.md#deps-12) | An updater keeps the base images of every Dockerfile current | EC-0042 | proposed | warning | conftest |
+| [DEPS-12](dependencies/automated-updates.md#deps-12) | An updater keeps the base images of every Dockerfile current | EC-0042 | retired | warning | conftest |
 | [DEPS-13](dependencies/automated-updates.md#deps-13) | An updater keeps the product's dependencies current from the product directory | EC-0042 | proposed | warning | conftest |
 | [DEPS-14](dependencies/dependencies-declaration.md#deps-14) | Repositories depend on each other without a cycle | EC-0032 | proposed | warning | review |
 | [DEPS-15](dependencies/keeping-dependencies-current.md#deps-15) | The README shows a currency badge for each pin of another Musher release | EC-0033 | proposed | warning | conftest |

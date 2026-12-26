@@ -3,9 +3,8 @@
 # description: >-
 #   Something proposes every dependency update: Renovate, or a Dependabot
 #   update for the GitHub Actions in the workflows and each composite action
-#   (DEPS-11), for every directory that holds a Dockerfile (DEPS-12), and for
-#   the product's manifest in the product directory (DEPS-13); and each
-#   Dependabot version update is quiet: monthly or rarer, every dependency in
+#   (DEPS-11), and for the product's manifest in the product directory
+#   (DEPS-13); and each Dependabot version update is quiet: monthly or rarer, every dependency in
 #   one group (DEPS-17); every directory an update scans holds a manifest its
 #   ecosystem reads (DEPS-18); and Bun's lockfile is updated as bun (DEPS-19).
 # scope: package
@@ -15,7 +14,6 @@ package conventions.checks.dependencies.updates
 
 import data.conventions.lib.files
 import data.conventions.lib.findings as lib
-import data.conventions.lib.images
 import data.conventions.lib.layout
 import data.conventions.lib.paths
 import data.conventions.lib.updates
@@ -31,20 +29,6 @@ findings contains lib.finding("DEPS-11", updates.dependabot_path, message) if {
 			"update in the Dependabot configuration, or configure Renovate",
 		]),
 		[action_owner(directory), slashed(directory)],
-	)
-}
-
-# DEPS-12
-findings contains lib.finding("DEPS-12", updates.dependabot_path, message) if {
-	not updates.renovate
-	some directory in docker_directories
-	not updates.covers({"docker"}, directory)
-	message := sprintf(
-		concat(" ", [
-			"nothing updates the base images of the Dockerfiles in %q; add a docker update for that",
-			"directory to the Dependabot configuration, or configure Renovate",
-		]),
-		[slashed(directory)],
 	)
 }
 
@@ -171,8 +155,6 @@ action_directories contains trim_suffix(paths.directory(path), "/") if {
 	some path in files.repository_files
 	regex.match(`^\.github/actions/[^/]+/action\.ya?ml$`, path)
 }
-
-docker_directories contains trim_suffix(paths.directory(path), "/") if some path in images.dockerfiles
 
 slashed(directory) := concat("", ["/", directory])
 

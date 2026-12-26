@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.3](https://github.com/musher-dev/engineering-conventions/compare/v0.11.2...v0.11.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **conventions:** retire the Dockerfile updater rule, DEPS-12 ([#216](https://github.com/musher-dev/engineering-conventions/issues/216)) ([ca783b1](https://github.com/musher-dev/engineering-conventions/commit/ca783b154e5eb5d49921c07c9c06221ac880016f))
+
 ## [0.11.2](https://github.com/musher-dev/engineering-conventions/compare/v0.11.1...v0.11.2) (2026-12-23)
 
 

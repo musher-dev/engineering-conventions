@@ -888,9 +888,10 @@ terms:
     display_name: catalog
     token: catalog
     definition: >-
-      The curated content users install through the platform: catalog items
-      and example applications. The format of a catalog item is defined by
-      its specification, not here.
+      The curated content the platform offers its users: catalog items,
+      example applications, and the templates behind hosted agents, model
+      engines and computers. The format of a catalog item is defined by its
+      specification, not here.
     tags: [repository.system]
     stability: provisional
 

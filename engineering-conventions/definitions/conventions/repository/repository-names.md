@@ -122,7 +122,7 @@ and the renames still to come, are organization data in `musher-dev/.github-priv
 | `observability` | How the estate is observed: the registry of telemetry names and the stack that collects and shows the telemetry |
 | `engineering` | How Musher builds software: the conventions, contributor documentation, the development container and engineering tools |
 | `brand` | Musher's public presence and visual identity: the website and the design system |
-| `catalog` | The curated content users install through the platform: catalog items and example applications |
+| `catalog` | The curated content the platform offers its users: catalog items, example applications, and the templates behind hosted agents, model engines and computers |
 
 ## Requirements
 

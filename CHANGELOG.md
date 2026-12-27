@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.5](https://github.com/musher-dev/engineering-conventions/compare/v0.11.4...v0.11.5) (2026-12-27)
+
+
+### Features
+
+* **ci:** move pins in one pull request that merges itself ([#220](https://github.com/musher-dev/engineering-conventions/issues/220)) ([02278b2](https://github.com/musher-dev/engineering-conventions/commit/02278b295d6987a7abe68625781ffad59392ac6a))
+
 ## [0.11.4](https://github.com/musher-dev/engineering-conventions/compare/v0.11.3...v0.11.4) (2026-12-27)
 
 

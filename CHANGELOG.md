@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.4](https://github.com/musher-dev/engineering-conventions/compare/v0.11.3...v0.11.4) (2026-12-27)
+
+
+### Features
+
+* **ci:** let a release pull request merge itself ([#219](https://github.com/musher-dev/engineering-conventions/issues/219)) ([6ad0b44](https://github.com/musher-dev/engineering-conventions/commit/6ad0b44eb95f897872ea5d898a7b65e991179668))
+
 ## [0.11.3](https://github.com/musher-dev/engineering-conventions/compare/v0.11.2...v0.11.3) (2026-12-26)
 
 

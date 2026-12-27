@@ -194,7 +194,8 @@ jobs:
               key = (pin["repository"], pin["output"])
               before, others = vendored(*key), {k: e["version"] for k, e in entries().items() if k != key}
               env = {**os.environ, "REPOSITORY": key[0], "OUTPUT": key[1], "VERSION": version}
-              for label, command in (("the sync", os.environ["SYNC_COMMAND"]), ("deps:check", "task deps:check")):
+              commands = {"the sync": os.environ["SYNC_COMMAND"], "deps:check": "task deps:check"}
+              for label, command in commands.items():
                   try:
                       code = subprocess.run(["bash", "-euo", "pipefail", "-c", command], env=env, timeout=600).returncode
                   except subprocess.TimeoutExpired:
@@ -243,9 +244,12 @@ jobs:
                       failed.append(f"{name} {version}: {problem}")
 
           sections = (("Moved", moved), ("Waiting for a person", waiting), ("Failed and put back", failed))
-          body = "\n\n".join(f"## {title}\n\n" + "\n".join(f"- {x}" for x in items) for title, items in sections if items)
+          body = "\n\n".join(
+              f"## {title}\n\n" + "\n".join(f"- {x}" for x in items) for title, items in sections if items
+          )
           (OUT / "body.md").write_text((body or "Every pin is current.") + "\n")
-          patch = subprocess.run(["git", "diff", "--binary", "--full-index", base, "HEAD"], check=True, capture_output=True)
+          diff = ["git", "diff", "--binary", "--full-index", base, "HEAD"]
+          patch = subprocess.run(diff, check=True, capture_output=True)
           (OUT / "pins.patch").write_bytes(patch.stdout)
           (OUT / "base").write_text(base)
           (OUT / "failed").write_text("\n".join(failed))

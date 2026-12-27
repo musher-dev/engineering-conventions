@@ -197,7 +197,8 @@ jobs:
               commands = {"the sync": os.environ["SYNC_COMMAND"], "deps:check": "task deps:check"}
               for label, command in commands.items():
                   try:
-                      code = subprocess.run(["bash", "-euo", "pipefail", "-c", command], env=env, timeout=600).returncode
+                      shell = ["bash", "-euo", "pipefail", "-c", command]
+                      code = subprocess.run(shell, env=env, timeout=600).returncode
                   except subprocess.TimeoutExpired:
                       code = "a timeout"
                   if code:

@@ -1,0 +1,393 @@
+name: Reusable Maintain Dependencies
+
+# Moves a repository's pins of other Musher releases in one pull request that
+# merges itself once the required checks pass (decision 0055). A consumer
+# calls it from its own maintain-dependencies.yml, on a schedule, on a
+# producer's dependency-released dispatch and by hand:
+#
+#   jobs:
+#     dependencies:
+#       name: Dependencies
+#       permissions:
+#         contents: read  # declared by the called workflow
+#       # vX.Y.Z, the release whose commit <sha> is
+#       uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependencies.yml@<sha>
+#       with:
+#         environment: release
+#         sync-command: task deps:sync -- "$REPOSITORY@$VERSION"
+#       secrets:
+#         release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+#
+# Each [[dependencies]] entry in .repo/dependencies.toml moves to its
+# producer's newest release. A new major moves only when every file this
+# repository vendors from it is unchanged; otherwise the pin moves within its
+# major and the pull request says a person has to take the new one. An entry
+# with `held`, the reason, does not move. A pin whose sync or `deps:check`
+# fails is put back, the others still move, and the run ends red.
+#
+# Two jobs, because the sync runs the repository's own code: `sync` has only
+# read access and hands over a patch, and `propose` has the write token and
+# runs nothing from the repository.
+#
+# `environment` and the two keys are as in
+# reusable-maintain-dependency-badges.yml.
+
+on:
+  workflow_call:
+    inputs:
+      sync-command:
+        description: >-
+          The command that moves one pin to one release, run by bash with
+          REPOSITORY, OUTPUT and VERSION set.
+        type: string
+        required: true
+      setup-command:
+        description: What the sync needs installed beyond the mise tools. Empty for nothing.
+        type: string
+        required: false
+        default: ""
+      title:
+        description: >-
+          The pull request's title. Its commit type decides whether moving the
+          pins releases this repository.
+        type: string
+        required: false
+        default: "build(deps): move the pins of other Musher releases"
+      environment:
+        description: >-
+          The caller's GitHub environment that holds RELEASE_APP_PRIVATE_KEY,
+          such as `release`. Empty: no environment.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      release-app-private-key:
+        description: >-
+          The musher-release App's private key; its client ID is the caller's
+          RELEASE_APP_CLIENT_ID variable.
+        required: false
+      automation-app-private-key:
+        description: >-
+          The musher-automation App's private key, for a repository that holds
+          that App's pair rather than the release App's; its client ID is the
+          caller's AUTOMATION_APP_CLIENT_ID variable. The release App's key is
+          used when both are passed.
+        required: false
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Sync
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read  # check out the repository
+    outputs:
+      moved: ${{ steps.fetch.outputs.moved }}
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.release-app-private-key != '' }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Read the caller's mise version
+        id: mise_version
+        run: |
+          set -euo pipefail
+          pattern='s/^[[:space:]]*min_version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p'
+          version="$(sed -n "${pattern}" .config/mise/config.toml | head -n 1)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
+
+      - name: Install the repository's pinned tools
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd  # v5.6.1
+        with:
+          version: ${{ steps.mise_version.outputs.version }}
+          install: true
+          cache: false
+
+      - name: Install what the sync needs
+        if: inputs.setup-command != ''
+        env:
+          SETUP_COMMAND: ${{ inputs.setup-command }}
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: bash -euo pipefail -c "$SETUP_COMMAND"
+
+      - name: List the producers
+        id: producers
+        run: |
+          set -euo pipefail
+          python3 - >> "$GITHUB_OUTPUT" << 'EOF_PY'
+          import pathlib, tomllib
+          entries = tomllib.loads(pathlib.Path(".repo/dependencies.toml").read_text())["dependencies"]
+          print("repositories=" + ",".join(sorted({e["repository"] for e in entries} | {"engineering-conventions"})))
+          EOF_PY
+
+      - name: Mint a release App token that reads the producers
+        id: release_token
+        if: env.HAS_RELEASE_KEY == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.release-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.producers.outputs.repositories }}
+          permission-contents: read
+
+      - name: Mint an automation App token that reads the producers
+        id: automation_token
+        if: env.HAS_RELEASE_KEY != 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.automation-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.producers.outputs.repositories }}
+          permission-contents: read
+
+      # A commit per pin that moved, so a pin that fails is put back alone.
+      - name: Fetch the newer releases
+        id: fetch
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+          SYNC_COMMAND: ${{ inputs.sync-command }}
+          OUT: ${{ runner.temp }}/pins
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          conventions dependencies status --json > "$OUT/status.json"
+          cat > "$RUNNER_TEMP/fetch.py" << 'EOF_PY'
+          import json, os, pathlib, re, subprocess, tomllib
+
+          OUT = pathlib.Path(os.environ["OUT"])
+          DECLARATION = pathlib.Path(".repo/dependencies.toml")
+
+          def git(*args):
+              return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+
+          def entries():
+              return {(e["repository"], e["output"]): e for e in tomllib.loads(DECLARATION.read_text())["dependencies"]}
+
+          def vendored(repository, output):
+              """The vendored files as {path: blob}, without the release record; empty when nothing is vendored."""
+              tail = f"contracts/vendor/{repository}/{output}/"
+              found = {}
+              for line in git("ls-files", "-s").splitlines():
+                  blob, path = line.split()[1], line.split("\t", 1)[1]
+                  if path.startswith(tail) or f"/{tail}" in path:
+                      if not path.endswith(tail + "release.json"):
+                          found[path] = blob
+              return found
+
+          def put_back():
+              git("reset", "-q", "--hard")
+              git("clean", "-fdq")
+
+          def move(pin, version):
+              """Move one pin and commit it, or put everything back and say why not."""
+              key = (pin["repository"], pin["output"])
+              before, others = vendored(*key), {k: e["version"] for k, e in entries().items() if k != key}
+              env = {**os.environ, "REPOSITORY": key[0], "OUTPUT": key[1], "VERSION": version}
+              for label, command in (("the sync", os.environ["SYNC_COMMAND"]), ("deps:check", "task deps:check")):
+                  try:
+                      code = subprocess.run(["bash", "-euo", "pipefail", "-c", command], env=env, timeout=600).returncode
+                  except subprocess.TimeoutExpired:
+                      code = "a timeout"
+                  if code:
+                      put_back()
+                      return f"{label} failed ({code})"
+              now = entries()
+              if now[key]["version"] != version or {k: e["version"] for k, e in now.items() if k != key} != others:
+                  put_back()
+                  return "the sync did not move this pin, and only this pin, to that release"
+              git("add", "-A")
+              if version != pin["latestInMajor"] and (not before or vendored(*key) != before):
+                  put_back()
+                  return "major"
+              git("-c", "user.name=sync", "-c", "user.email=sync@localhost", "commit", "-q", "-m", "move")
+              return None
+
+          base = git("rev-parse", "HEAD").strip()
+          declared, moved, waiting, failed = entries(), [], [], []
+          for pin in json.loads((OUT / "status.json").read_text()):
+              key = (pin["repository"], pin["output"])
+              name = " ".join(filter(None, key))
+              if key not in declared:
+                  continue
+              if pin["state"] == "unknown":
+                  failed.append(f"{name}: its releases could not be read, or its pin is not one of them")
+                  continue
+              if held := declared[key].get("held"):
+                  if pin["state"] != "current":
+                      waiting.append(f"{name} stays at {pin['pinned']}, held: {held}")
+                  continue
+              for version in dict.fromkeys([pin["latest"], pin["latestInMajor"]]):
+                  if version in (None, pin["pinned"]):
+                      continue
+                  if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                      failed.append(f"{name}: a release has an unexpected version")
+                      continue
+                  problem = move(pin, version)
+                  if problem is None:
+                      moved.append(f"{name}: {pin['pinned']} to {version}")
+                      break
+                  if problem == "major":
+                      waiting.append(f"{name} {version} is a new major that changes a vendored file, or vendors none")
+                  else:
+                      failed.append(f"{name} {version}: {problem}")
+
+          sections = (("Moved", moved), ("Waiting for a person", waiting), ("Failed and put back", failed))
+          body = "\n\n".join(f"## {title}\n\n" + "\n".join(f"- {x}" for x in items) for title, items in sections if items)
+          (OUT / "body.md").write_text((body or "Every pin is current.") + "\n")
+          patch = subprocess.run(["git", "diff", "--binary", "--full-index", base, "HEAD"], check=True, capture_output=True)
+          (OUT / "pins.patch").write_bytes(patch.stdout)
+          (OUT / "base").write_text(base)
+          (OUT / "failed").write_text("\n".join(failed))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"moved={'true' if moved else 'false'}\n")
+          EOF_PY
+          python3 "$RUNNER_TEMP/fetch.py"
+          cat "$OUT/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the patch
+        if: steps.fetch.outputs.moved == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dependency-pins
+          path: ${{ runner.temp }}/pins
+          retention-days: 7
+
+      - name: Fail when a pin could not move
+        env:
+          OUT: ${{ runner.temp }}/pins
+        run: |
+          set -euo pipefail
+          if [[ -s "$OUT/failed" ]]; then
+            echo "::error title=A pin could not move::The run's summary names it. The others moved."
+            exit 1
+          fi
+
+  propose:
+    name: Pull Request
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.outputs.moved == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read  # check out the repository
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.release-app-private-key != '' }}
+      BASE_BRANCH: ${{ github.event.repository.default_branch }}
+      BRANCH: maintain-dependencies
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dependency-pins
+          path: ${{ runner.temp }}/pins
+
+      - name: Mint the release App token
+        id: release_token
+        if: env.HAS_RELEASE_KEY == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.release-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Mint the automation App token
+        id: automation_token
+        if: env.HAS_RELEASE_KEY != 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.automation-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # The lease names the commit read here (GHA-46). A branch that already
+      # holds these files is left alone, so its checks are not run again.
+      - name: Push the branch
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          TITLE: ${{ inputs.title }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w0)"
+          echo "::add-mask::${auth#AUTHORIZATION: basic }"
+          git switch -q --detach "$(cat "$RUNNER_TEMP/pins/base")"
+          git apply --index --binary "$RUNNER_TEMP/pins/pins.patch"
+          expected="$(git -c "http.extraheader=${auth}" ls-remote "$REMOTE" "refs/heads/${BRANCH}" | cut -f1)"
+          if [[ -n "$expected" ]]; then
+            git -c "http.extraheader=${auth}" fetch -q "$REMOTE" "$expected"
+            if [[ "$(git rev-parse "${expected}^{tree}")" == "$(git write-tree)" ]]; then
+              echo "The branch already moves these pins."
+              exit 0
+            fi
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "$TITLE"
+          git -c "http.extraheader=${auth}" push -q --force-with-lease="${BRANCH}:${expected}" \
+            "$REMOTE" "HEAD:refs/heads/${BRANCH}"
+
+      - name: Open or update the pull request
+        id: pull_request
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base "$BASE_BRANCH" --state open \
+            --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh pr edit "$number" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/pins/body.md"
+          else
+            url="$(gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base "$BASE_BRANCH" \
+              --title "$TITLE" --body-file "$RUNNER_TEMP/pins/body.md")"
+            number="${url##*/}"
+          fi
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+
+      # A draft is a person's hold. A branch that requires no check is refused,
+      # as in reusable-release-auto-merge.yml.
+      - name: Start auto-merge
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          PR: ${{ steps.pull_request.outputs.number }}
+        run: |
+          set -euo pipefail
+          required="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/rules/branches/${BASE_BRANCH}" --jq \
+            '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context')"
+          if [[ -z "$required" ]]; then
+            echo "::error title=No required check::${BASE_BRANCH} requires no check, so nothing would stop a bad pin."
+            exit 1
+          fi
+          for try in 1 2 3; do
+            state="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state,isDraft,autoMergeRequest --jq \
+              'if .state != "OPEN" or .isDraft or .autoMergeRequest != null then "leave" else "start" end')"
+            if [[ "$state" == "leave" ]]; then exit 0; fi
+            if gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash; then exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error title=Auto-merge was not turned on::GitHub refused three times; its answers are above."
+          exit 1

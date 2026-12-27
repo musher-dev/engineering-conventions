@@ -1,0 +1,135 @@
+"""Which pins reusable-maintain-dependencies.yml moves, leaves or puts back (decision 0055)."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+from conventions_tools.paths import product_dir
+
+WORKFLOW = product_dir().parent / ".github" / "workflows" / "reusable-maintain-dependencies.yml"
+
+# Vendors the release: a.json follows the major for `changes`, never for `same`.
+SYNC = """
+[ "$REPOSITORY" != broken ] || { echo partial > stray; exit 3; }
+[ "$REPOSITORY" != stuck ] || exit 0
+python3 - << 'PY'
+import os, pathlib, re
+r, v = os.environ["REPOSITORY"], os.environ["VERSION"]
+p = pathlib.Path(".repo/dependencies.toml")
+old = rf'(repository = "{r}"\\noutput = "contracts"\\nversion = )"[^"]+"'
+p.write_text(re.sub(old, rf'\\1"{v}"', p.read_text()))
+d = pathlib.Path(f"app/contracts/vendor/{r}/contracts")
+if d.is_dir():
+    (d / "release.json").write_text(v)
+    if r == "changes": (d / "a.json").write_text(v.split(".")[0])
+PY
+"""
+
+
+def _run(
+    tmp_path: Path, pins: list[tuple[str, str, str, str]], extra: str = ""
+) -> tuple[str, str, str]:
+    """Run the step over (repository, pinned, latest in major, latest) pins."""
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["sync"]["steps"]
+    script = next(s["run"] for s in steps if s["name"] == "Fetch the newer releases")
+    repo, bin_dir, out = tmp_path / "repo", tmp_path / "bin", tmp_path / "out"
+    for directory in (repo / ".repo", bin_dir):
+        directory.mkdir(parents=True)
+    declaration = ""
+    status: list[dict[str, str]] = []
+    for name, pinned, in_major, latest in pins:
+        declaration += f'[[dependencies]]\nrepository = "{name}"\noutput = "contracts"\n'
+        declaration += f'version = "{pinned}"\n{extra}\n'
+        state = "current" if latest == pinned else "behind-major"
+        status.append(
+            {
+                "repository": name,
+                "output": "contracts",
+                "pinned": pinned,
+                "latest": latest,
+                "latestInMajor": in_major,
+                "state": state,
+            }
+        )
+        if name != "fetched":
+            vendor = repo / f"app/contracts/vendor/{name}/contracts"
+            vendor.mkdir(parents=True)
+            (vendor / "a.json").write_text(pinned.split(".", maxsplit=1)[0])
+            (vendor / "release.json").write_text(pinned)
+    (repo / ".repo/dependencies.toml").write_text(declaration)
+    (tmp_path / "status.json").write_text(json.dumps(status))
+    for tool, body in (("conventions", f"cat {tmp_path}/status.json"), ("task", "exit 0")):
+        (bin_dir / tool).write_text(f"#!/bin/sh\n{body}\n")
+        (bin_dir / tool).chmod(0o755)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for args in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "base"]):
+        subprocess.run(["git", *args], cwd=repo, check=True)
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "OUT": str(out),
+        "RUNNER_TEMP": str(tmp_path),
+        "SYNC_COMMAND": SYNC,
+        "GITHUB_OUTPUT": str(tmp_path / "output"),
+        "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
+    }
+    subprocess.run(["bash", "-c", script], cwd=repo, env=env, check=True)
+    clean = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=repo, check=True, capture_output=True, text=True
+    )
+    assert clean.stdout == ""
+    body, patch = (out / "body.md").read_text(), (out / "pins.patch").read_text()
+    assert (tmp_path / "output").read_text() == f"moved={'true' if patch else 'false'}\n"
+    return body, patch, (out / "failed").read_text()
+
+
+@pytest.mark.parametrize(
+    ("pin", "says"),
+    [
+        (("same", "1.0.0", "1.2.0", "1.2.0"), "same contracts: 1.0.0 to 1.2.0"),
+        (("same", "1.0.0", "1.2.0", "3.0.0"), "same contracts: 1.0.0 to 3.0.0"),
+        (("changes", "1.0.0", "1.2.0", "3.0.0"), "changes contracts: 1.0.0 to 1.2.0"),
+        (("fetched", "1.0.0", "1.2.0", "3.0.0"), "fetched contracts: 1.0.0 to 1.2.0"),
+    ],
+)
+def test_a_pin_moves_as_far_as_it_may(
+    tmp_path: Path, pin: tuple[str, str, str, str], says: str
+) -> None:
+    body, patch, failed = _run(tmp_path, [pin])
+    assert says in body
+    assert patch
+    assert not failed
+
+
+def test_a_changed_major_waits_for_a_person(tmp_path: Path) -> None:
+    body, patch, failed = _run(tmp_path, [("changes", "1.2.0", "1.2.0", "2.0.0")])
+    assert "## Waiting for a person\n\n- changes contracts 2.0.0 is a new major" in body
+    assert (patch, failed) == ("", "")
+
+
+def test_a_failing_pin_is_put_back_and_the_others_move(tmp_path: Path) -> None:
+    pins = [(name, "1.0.0", "1.1.0", "1.1.0") for name in ("broken", "stuck", "same")]
+    body, patch, failed = _run(tmp_path, pins)
+    assert "- same contracts: 1.0.0 to 1.1.0" in body
+    assert "stray" not in patch
+    assert [line.split(" ", 1)[0] for line in failed.splitlines()] == ["broken", "stuck"]
+
+
+def test_a_held_pin_stays_and_says_why(tmp_path: Path) -> None:
+    body, patch, failed = _run(
+        tmp_path, [("same", "1.0.0", "1.1.0", "1.1.0")], 'held = "breaks sign-in"'
+    )
+    assert "same contracts stays at 1.0.0, held: breaks sign-in" in body
+    assert (patch, failed) == ("", "")
+
+
+def test_nothing_to_move(tmp_path: Path) -> None:
+    assert _run(tmp_path, [("same", "1.0.0", "1.0.0", "1.0.0")]) == (
+        "Every pin is current.\n",
+        "",
+        "",
+    )

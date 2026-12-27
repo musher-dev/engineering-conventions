@@ -5,8 +5,8 @@ summary: >-
   A repository that vendors dependencies defines deps:check and deps:sync and
   verifies every vendored copy in validation. A repository that pins another
   Musher release shows each pin's currency as a README badge, kept fresh by a
-  maintain-dependency-badges workflow; a person runs deps:sync and opens the
-  pull request when a badge says the pin is behind.
+  maintain-dependency-badges workflow. A pin moves in one pull request, which
+  a maintain-dependencies workflow keeps up to date or a person opens.
 status: draft
 topic: dependencies
 applies_to:
@@ -110,8 +110,8 @@ sequenceDiagram
 
 The schedule is the guarantee and a notification only makes it sooner, so a producer never has to list its
 consumers. `maintain` is the workflow's responsibility: it keeps something of the repository's own current
-([EC-0002](../github-actions/workflow-files.md)). Nothing opens a pull request by itself: the person who moves a pin
-reads the release first.
+([EC-0002](../github-actions/workflow-files.md)). A repository that adds [a maintain-dependencies
+workflow](#moving-the-pins) needs no person here: it runs the sync and opens the pull request.
 
 | Task | Does |
 | --- | --- |
@@ -196,6 +196,52 @@ pin change merges. Then add a badge per pin to the README:
 that shows every badge in a table. A badge served from a private repository renders only for a viewer with read access
 to that repository, which every reader of its README has.
 
+## Moving the pins
+
+A person can run `deps:sync` and open the pull request, or
+`musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependencies.yml` does both
+([decision 0055](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0055-pins-move-in-one-pull-request-that-merges-itself.md)).
+It keeps one pull request, on the branch `maintain-dependencies`, that moves every pin it can and merges itself once
+the required checks pass:
+
+- Each pin moves to its producer's newest release. A new major moves only when every file the repository vendors from
+  it is unchanged. Otherwise the pin moves within its major, and the pull request says a person has to take the major.
+- `held = "<why>"` on an entry in `.repo/dependencies.toml` keeps that pin where it is. Use it when one bad release
+  blocks the others, or make the pull request a draft to stop all of them.
+- A pin whose sync or `deps:check` fails is put back and the others still move. The run ends red.
+- The conventions pin in `.config/mise/config.toml` is not moved.
+
+```yaml
+# .github/workflows/maintain-dependencies.yml
+name: Maintain Dependencies
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  repository_dispatch:
+    types: [dependency-released]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  dependencies:
+    name: Dependencies
+    permissions:
+      contents: read  # declared by the called workflow
+    uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependencies.yml@<sha>  # vX.Y.Z
+    with:
+      environment: release
+      sync-command: task deps:sync -- "$REPOSITORY@$VERSION"
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+```
+
+`sync-command` is how this repository's `deps:sync` moves one pin to one release; it runs with `REPOSITORY`, `OUTPUT`
+and `VERSION` set. The default title, `build(deps)`, cuts no release. Pass a `fix(deps)` title only where the
+repository must release to deliver a new pin, and never in two repositories that pin each other: each release would
+start the other's.
+
 ## Requirements
 
 ### DEPS-08
@@ -253,7 +299,8 @@ Retired in 0.9.4 and replaced by [DEPS-16](#deps-16), with [DEPS-15](#deps-15) b
 release went unmerged and drowned the updates that mattered; each pin's currency is now a README badge, and a person
 runs `deps:sync` when the badge says to ([decision
 0042](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0042-dependency-currency-is-shown-not-proposed.md)).
-A `maintain-dependencies.yml` may stay, but nothing asks for it.
+A `maintain-dependencies.yml` that keeps one pull request, as [Moving the pins](#moving-the-pins) describes, is welcome,
+but nothing asks for it.
 
 Checked by: nothing (retired) · Severity: warning · Since: 0.7.0
 
@@ -307,13 +354,9 @@ jobs:
 **Incorrect:**
 
 ```yaml
-# .github/workflows/maintain-dependencies.yml   # a pull request per release, which nobody merges
+# .github/workflows/maintain-dependency-badges.yml
 on:
-  schedule: [{ cron: "17 6 * * 1-5" }]
-jobs:
-  sync:
-    steps:
-      - run: task deps:sync
+  push: { branches: [main] }            # a badge turns only when this repository changes
 ```
 
 Checked by: conftest · Severity: warning · Since: 0.9.4

@@ -1,0 +1,177 @@
+name: Reusable Release Auto Merge
+
+# Lets a repository's release pull request merge itself once its required
+# checks pass (decision 0054). A consumer calls it twice.
+#
+# From release.yml, after the job that runs release-please, it turns
+# auto-merge on for every open release pull request:
+#
+#   auto_merge:
+#     name: Auto Merge
+#     needs: release_please
+#     if: ${{ !cancelled() && needs.release_please.result == 'success' }}
+#     permissions:
+#       contents: write  # declared by the called workflow
+#       pull-requests: write  # declared by the called workflow
+#     # vX.Y.Z, the release whose commit <sha> is
+#     uses: musher-dev/engineering-conventions/.github/workflows/reusable-release-auto-merge.yml@<sha>
+#     with:
+#       environment: release
+#     secrets:
+#       release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+#
+# From release-auto-merge.yml, on `pull_request: types: [labeled]`, with the
+# same permissions and neither input nor secret, it turns auto-merge off when
+# someone adds the `release-hold` label. A held release waits for a person: the
+# next run of Release leaves it alone while it has the label, and turns
+# auto-merge on again once it does not. A draft is held too.
+#
+# `environment`, and why the caller passes the key as well, are as in
+# reusable-maintain-dependency-badges.yml. A repository whose release pull
+# requests are opened by the musher-automation App passes
+# automation-app-private-key instead.
+#
+# An App turns auto-merge on, never the default token: a merge the default
+# token makes starts no workflow, so Release would never tag it. The App
+# bypasses nothing, so the rulesets still decide the merge. A branch that
+# requires no check is refused: the merge would wait for nothing.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: >-
+          The caller's GitHub environment that holds RELEASE_APP_PRIVATE_KEY,
+          such as `release`. Empty: no environment.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      release-app-private-key:
+        description: >-
+          The musher-release App's private key; its client ID is the caller's
+          RELEASE_APP_CLIENT_ID variable.
+        required: false
+      automation-app-private-key:
+        description: >-
+          The musher-automation App's private key, for a repository that holds
+          that App's pair rather than the release App's; its client ID is the
+          caller's AUTOMATION_APP_CLIENT_ID variable. The release App's key is
+          used when both are passed.
+        required: false
+
+permissions: {}
+
+jobs:
+  hold:
+    name: Hold
+    if: >-
+      github.event_name == 'pull_request' && github.event.label.name == 'release-hold'
+      && startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write  # turn auto-merge off
+      pull-requests: write  # turn auto-merge off
+    steps:
+      - name: Cancel auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          queued="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest \
+            --jq '.autoMergeRequest != null')"
+          if [[ "$queued" == "true" ]]; then
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto
+          fi
+          echo "#${PR} is held: a person merges it."
+
+  release:
+    name: Release Pull Request
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.release-app-private-key != '' }}
+    steps:
+      - name: Mint the release App token
+        id: release_token
+        if: env.HAS_RELEASE_KEY == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.release-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Mint the automation App token
+        id: automation_token
+        if: env.HAS_RELEASE_KEY != 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.automation-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check that the default branch requires a check
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          required="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/rules/branches/${BRANCH}" --jq \
+            '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context')"
+          if [[ -z "$required" ]]; then
+            echo "::error title=No required check::${BRANCH} requires no check, so nothing would stop a broken release."
+            exit 1
+          fi
+
+      # GitHub refuses a pull request whose head or checks changed since it was
+      # read, so a refusal reads it again. The last pass only checks: it finds
+      # nothing to do unless someone held the release while this ran.
+      - name: Start auto-merge on the release pull request
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+
+          settle() {
+            local prs number head queued held
+            prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$BRANCH" --state open --limit 200 \
+              --json number,headRefName,headRefOid,isCrossRepository,isDraft,labels,autoMergeRequest --jq \
+              '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--")))
+              | [.number, .headRefOid, .autoMergeRequest != null, (.isDraft or any(.labels[]; .name == "release-hold"))]
+              | @tsv')" || return 1
+            while IFS=$'\t' read -r number head queued held; do
+              if [[ -z "$number" ]]; then
+                echo "No release pull request is open."
+              elif [[ "$held" == "true" ]]; then
+                if [[ "$queued" == "true" ]]; then
+                  gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --disable-auto < /dev/null || return 1
+                fi
+                echo "::notice title=The release waits for a person::#${number} is a draft, or labelled release-hold."
+              elif [[ "$queued" == "true" ]]; then
+                echo "#${number} merges once its required checks pass."
+              else
+                gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$head" \
+                  < /dev/null || return 1
+              fi
+            done <<< "$prs"
+          }
+
+          for try in 1 2 3; do
+            if settle && settle; then exit 0; fi
+            echo "GitHub refused try ${try}; reading the pull requests again."
+            sleep $((try * 5))
+          done
+          echo "::error title=Auto-merge was not updated::GitHub refused three times; its answers are above."
+          exit 1

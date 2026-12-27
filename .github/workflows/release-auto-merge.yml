@@ -1,0 +1,25 @@
+name: Release Auto Merge
+
+# Stops the release pull request from merging itself when someone adds the
+# `release-hold` label (decision 0054). Release turns auto-merge on, with the
+# same reusable workflow, which says what happens when the label is removed.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled]
+
+permissions: {}
+
+# Queued, never cancelled: another label must not cancel a hold.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auto_merge:
+    name: Auto Merge
+    permissions:
+      contents: write  # turn auto-merge off
+      pull-requests: write  # turn auto-merge off
+    uses: ./.github/workflows/reusable-release-auto-merge.yml

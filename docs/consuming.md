@@ -122,6 +122,21 @@ release: when a badge turns yellow or orange, run `task deps:sync`, or change th
 caller and the README snippet are in
 [EC-0033](../engineering-conventions/definitions/conventions/dependencies/keeping-dependencies-current.md#currency-badges).
 
+## Let the release pull request merge itself
+
+A release pull request holds nothing a reviewer has not already seen: the version, the changelog, and copies of the
+version. `reusable-release-auto-merge.yml` turns auto-merge on for it, so it merges once its required checks pass
+([decision 0054](decisions/0054-a-release-pull-request-merges-itself.md)). The two callers are in the workflow's
+header. Before adding them:
+
+- Make at least one check required on the default branch. The workflow fails without one.
+- Turn on "Allow auto-merge" in the repository's settings.
+- Leave the release-please manifest, `version.txt` and `CHANGELOG.md` without an owner in `CODEOWNERS`. A path with an
+  owner still waits for that owner's review.
+- Create the `release-hold` label. Adding it to a release pull request stops the merge.
+
+Do not add it where merging the release changes a live system and nothing has checked what it will change.
+
 ## Name the profile and the product
 
 `musher-dev/.github-private` creates every repository and holds its identity, its name, system, component, kind,

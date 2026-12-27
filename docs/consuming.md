@@ -117,10 +117,15 @@ settings.
 
 Show the conventions pin's currency, and each vendored dependency's, as a README badge (DEPS-15), rendered by a
 `maintain-dependency-badges.yml` that calls the reusable `reusable-maintain-dependency-badges.yml` on a schedule, on a
-`dependency-released` dispatch (DEPS-16), and on a push to `main` that changes a pin. Nothing opens a pull request per
-release: when a badge turns yellow or orange, run `task deps:sync`, or change the pin, and open one yourself. The
-caller and the README snippet are in
+`dependency-released` dispatch (DEPS-16), and on a push to `main` that changes a pin. The caller and the README
+snippet are in
 [EC-0033](../engineering-conventions/definitions/conventions/dependencies/keeping-dependencies-current.md#currency-badges).
+
+To have the pins move by themselves, call `reusable-maintain-dependencies.yml` from a `maintain-dependencies.yml`. It
+keeps one pull request that merges itself
+([EC-0033](../engineering-conventions/definitions/conventions/dependencies/keeping-dependencies-current.md#moving-the-pins)).
+Otherwise, when a badge turns yellow or orange, run `task deps:sync` and open the pull request yourself. Move the
+conventions pin by hand either way.
 
 ## Let the release pull request merge itself
 

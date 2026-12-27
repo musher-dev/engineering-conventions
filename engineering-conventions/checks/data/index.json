@@ -861,6 +861,10 @@
                 "description": "True when the repository fetches the release's assets at test or build time and verifies them against the release's SHA256SUMS, instead of vendoring them. A fetched dependency has no vendored copy, so DEPS-05 and DEPS-06 skip it.",
                 "type": "boolean"
               },
+              "held": {
+                "$ref": "#/definitions/common_nonEmptyString",
+                "description": "Why this pin must not move. While it is set, maintain-dependencies leaves the pin alone and moves the others."
+              },
               "interfaces": {
                 "description": "The ids of the producer's interfaces this repository vendors; all of the output's interfaces when omitted.",
                 "items": {

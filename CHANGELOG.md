@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.6](https://github.com/musher-dev/engineering-conventions/compare/v0.11.5...v0.11.6) (2026-12-28)
+
+
+### Features
+
+* **conventions:** check decision records kept in docs/adr ([#226](https://github.com/musher-dev/engineering-conventions/issues/226)) ([977fa4e](https://github.com/musher-dev/engineering-conventions/commit/977fa4e0aace1a112532678730b090c45c4f5d42))
+
+
+### Bug Fixes
+
+* **conventions:** accept packages that release as one set, REL-06 ([#224](https://github.com/musher-dev/engineering-conventions/issues/224)) ([9459d12](https://github.com/musher-dev/engineering-conventions/commit/9459d120eb2fbe9c69ad8986f0f16b3866314ac4))
+* **conventions:** accept the required title job by name, GHA-12 ([#225](https://github.com/musher-dev/engineering-conventions/issues/225)) ([727d507](https://github.com/musher-dev/engineering-conventions/commit/727d5074101f666d2177a5b4f3225027098ad868))
+* **conventions:** retire the stack rules, ENVS-32 to ENVS-34 ([#227](https://github.com/musher-dev/engineering-conventions/issues/227)) ([0f9850b](https://github.com/musher-dev/engineering-conventions/commit/0f9850b51a39a9961ae3a79f4df4fb02010c6bb4))
+
 ## [0.11.5](https://github.com/musher-dev/engineering-conventions/compare/v0.11.4...v0.11.5) (2026-12-27)
 
 

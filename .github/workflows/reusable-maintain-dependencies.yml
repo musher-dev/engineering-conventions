@@ -27,9 +27,9 @@ name: Reusable Maintain Dependencies
 # fails is put back, the others still move, and the run ends red. Pins that
 # the declaration cannot hold yet move with `other-pins-command`.
 #
-# Two jobs, because the sync runs the repository's own code: `sync` has only
-# read access and hands over a patch, and `propose` has the write token and
-# runs nothing from the repository.
+# The sync runs the repository's own code, so it is a job of its own: `sync` has
+# only read access and hands over a patch. `propose` and `close` have the write
+# token and run nothing from the repository.
 #
 # `environment` and the two keys are as in
 # reusable-maintain-dependency-badges.yml.
@@ -449,3 +449,56 @@ jobs:
           done
           echo "::error title=Auto-merge was not turned on::GitHub refused three times; its answers are above."
           exit 1
+
+  # Every pin is current, waits for a person or is held, so a pull request an
+  # earlier run left open has nothing left to move: a person moved the pins, or
+  # held the one that failed. A draft is a person's hold and stays.
+  close:
+    name: Close Finished Pull Request
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.result == 'success' && needs.sync.outputs.moved == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: ${{ inputs.environment }}
+    permissions: {}
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.release-app-private-key != '' }}
+    steps:
+      - name: Mint the release App token
+        id: release_token
+        if: env.HAS_RELEASE_KEY == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.release-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Mint the automation App token
+        id: automation_token
+        if: env.HAS_RELEASE_KEY != 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.automation-app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Cancel the pull request
+        env:
+          GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: maintain-dependencies
+          COMMENT: Every pin this would move is current, held or waiting for a person, so there is nothing left to move.
+        run: |
+          set -euo pipefail
+          number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base "$BASE_BRANCH" --state open \
+            --json number,isCrossRepository,isDraft \
+            --jq '[.[] | select((.isCrossRepository or .isDraft) | not)][0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh pr close "$number" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "$COMMENT"
+          fi

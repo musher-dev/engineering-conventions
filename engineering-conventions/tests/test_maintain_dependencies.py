@@ -173,3 +173,42 @@ def test_the_token_reads_the_producers_and_the_other_pins_repositories(tmp_path:
         env = {**os.environ, "OTHER_PINS_REPOSITORIES": others, "GITHUB_OUTPUT": str(output)}
         subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, check=True)
         assert output.read_text() == f"repositories={expected}\n"
+
+
+@pytest.mark.parametrize(
+    ("pulls", "closed"),
+    [
+        ([], None),
+        ([{"number": 7, "isCrossRepository": False, "isDraft": False}], "7"),
+        ([{"number": 7, "isCrossRepository": False, "isDraft": True}], None),
+        ([{"number": 7, "isCrossRepository": True, "isDraft": False}], None),
+    ],
+)
+def test_a_pull_request_with_nothing_left_to_move_is_closed(
+    tmp_path: Path, pulls: list[dict[str, object]], closed: str | None
+) -> None:
+    job = yaml.safe_load(WORKFLOW.read_text())["jobs"]["close"]
+    # A failed sync says nothing about the pins, so it closes nothing.
+    assert "needs.sync.result == 'success'" in job["if"]
+    assert "needs.sync.outputs.moved == 'false'" in job["if"]
+    (tmp_path / "pulls.json").write_text(json.dumps(pulls))
+    gh = tmp_path / "gh"
+    gh.write_text(
+        """#!/usr/bin/env bash
+if [[ "$2" == list ]]; then jq -r "${@: -1}" "$PULLS"; else echo "$2 $3" >> "$CALLS"; fi
+"""
+    )
+    gh.chmod(0o755)
+    env = {
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "PULLS": str(tmp_path / "pulls.json"),
+        "CALLS": str(tmp_path / "calls"),
+        "GITHUB_REPOSITORY": "musher-dev/example",
+        "BASE_BRANCH": "main",
+        "BRANCH": "maintain-dependencies",
+        "COMMENT": "done",
+    }
+    subprocess.run(["bash", "-c", job["steps"][-1]["run"]], env=env, check=True)
+    calls = tmp_path / "calls"
+    made = calls.read_text().split() if calls.exists() else []
+    assert made == (["close", closed] if closed else [])

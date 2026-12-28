@@ -125,7 +125,7 @@ jobs:
 
       # The job token reads the packages this repository was given access to. bun
       # looks for .npmrc in XDG_CONFIG_HOME, which GitHub's runners set, before HOME.
-      - name: Let bun download @musher-dev packages
+      - name: Log in to GitHub Packages for bun
         if: inputs.setup-command != ''
         env:
           REGISTRY_TOKEN: ${{ github.token }}

@@ -365,7 +365,7 @@ empty_segment(name) if regex.match(`(^|/)\s*(/|$)`, trim_space(name))
 # the job that will be; nor is it renamed while GHA-16 says to require it.
 unrequired_aggregate_allowed(path, workflow, name) if {
 	not contexts.has_rulesets
-	name in contexts.aggregate_names(path, workflow)
+	name in (contexts.aggregate_names(path, workflow) | contexts.organization_required)
 }
 
 unrequired_aggregate_allowed(path, workflow, name) if {

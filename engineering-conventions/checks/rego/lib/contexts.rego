@@ -141,6 +141,11 @@ emitted_names contains entry.context if some entry in emitted
 
 required_names contains requirement.context if some requirement in required
 
+# The contexts the organization's `required-checks` ruleset requires of every
+# repository. The ruleset is desired state in musher-dev/.github-private
+# (decision 0050), so nothing in the checked repository shows it.
+organization_required := {"Validate / Required", "Validate Pull Request / Title"}
+
 # Whether the repository commits any ruleset, parsed or not: without one
 # nothing says which contexts are required.
 has_rulesets if {

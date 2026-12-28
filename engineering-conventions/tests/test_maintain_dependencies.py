@@ -194,9 +194,9 @@ def test_a_pull_request_with_nothing_left_to_move_is_closed(
     (tmp_path / "pulls.json").write_text(json.dumps(pulls))
     gh = tmp_path / "gh"
     gh.write_text(
-        '''#!/usr/bin/env bash
+        """#!/usr/bin/env bash
 if [[ "$2" == list ]]; then jq -r "${@: -1}" "$PULLS"; else echo "$2 $3" >> "$CALLS"; fi
-'''
+"""
     )
     gh.chmod(0o755)
     env = {
@@ -210,4 +210,5 @@ if [[ "$2" == list ]]; then jq -r "${@: -1}" "$PULLS"; else echo "$2 $3" >> "$CA
     }
     subprocess.run(["bash", "-c", job["steps"][-1]["run"]], env=env, check=True)
     calls = tmp_path / "calls"
-    assert (calls.read_text() if calls.exists() else None) == (f"close {closed}\n" if closed else None)
+    made = calls.read_text().split() if calls.exists() else []
+    assert made == (["close", closed] if closed else [])

@@ -155,3 +155,21 @@ def test_nothing_to_move(tmp_path: Path) -> None:
         "",
         "",
     )
+
+
+def test_the_token_reads_the_producers_and_the_other_pins_repositories(tmp_path: Path) -> None:
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["sync"]["steps"]
+    script = next(s["run"] for s in steps if s.get("id") == "producers")
+    (tmp_path / ".repo").mkdir()
+    (tmp_path / ".repo/dependencies.toml").write_text(
+        '[[dependencies]]\nrepository = "platform-api"\noutput = "contracts"\nversion = "1.0.0"\n'
+    )
+    for others, expected in (
+        ("", "engineering-conventions,platform-api"),
+        ("host-config, host-agent", "engineering-conventions,host-agent,host-config,platform-api"),
+    ):
+        output = tmp_path / "output"
+        output.unlink(missing_ok=True)
+        env = {**os.environ, "OTHER_PINS_REPOSITORIES": others, "GITHUB_OUTPUT": str(output)}
+        subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, check=True)
+        assert output.read_text() == f"repositories={expected}\n"

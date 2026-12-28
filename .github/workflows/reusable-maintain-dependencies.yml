@@ -57,6 +57,13 @@ on:
         type: string
         required: false
         default: ""
+      other-pins-repositories:
+        description: >-
+          The repositories other-pins-command reads releases from, separated
+          by commas. The token reads them and the declared producers alone.
+        type: string
+        required: false
+        default: ""
       title:
         description: >-
           The pull request's title. Its commit type decides whether moving the
@@ -144,12 +151,16 @@ jobs:
 
       - name: List the producers
         id: producers
+        env:
+          OTHER_PINS_REPOSITORIES: ${{ inputs.other-pins-repositories }}
         run: |
           set -euo pipefail
           python3 - >> "$GITHUB_OUTPUT" << 'EOF_PY'
-          import pathlib, tomllib
+          import os, pathlib, tomllib
+          others = {name.strip() for name in os.environ["OTHER_PINS_REPOSITORIES"].split(",")} - {""}
           entries = tomllib.loads(pathlib.Path(".repo/dependencies.toml").read_text())["dependencies"]
-          print("repositories=" + ",".join(sorted({e["repository"] for e in entries} | {"engineering-conventions"})))
+          names = {e["repository"] for e in entries} | others | {"engineering-conventions"}
+          print("repositories=" + ",".join(sorted(names)))
           EOF_PY
 
       - name: Mint a release App token that reads the producers

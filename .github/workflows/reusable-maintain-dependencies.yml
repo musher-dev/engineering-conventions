@@ -23,7 +23,8 @@ name: Reusable Maintain Dependencies
 # repository vendors from it is unchanged; otherwise the pin moves within its
 # major and the pull request says a person has to take the new one. An entry
 # with `held`, the reason, does not move. A pin whose sync or `deps:check`
-# fails is put back, the others still move, and the run ends red.
+# fails is put back, the others still move, and the run ends red. Pins that
+# the declaration cannot hold yet move with `other-pins-command`.
 #
 # Two jobs, because the sync runs the repository's own code: `sync` has only
 # read access and hands over a patch, and `propose` has the write token and
@@ -43,6 +44,13 @@ on:
         required: true
       setup-command:
         description: What the sync needs installed beyond the mise tools. Empty for nothing.
+        type: string
+        required: false
+        default: ""
+      other-pins-command:
+        description: >-
+          The command that moves the pins .repo/dependencies.toml does not
+          declare, all of them and within their majors. Empty for none.
         type: string
         required: false
         default: ""
@@ -157,6 +165,7 @@ jobs:
           GH_TOKEN: ${{ steps.release_token.outputs.token || steps.automation_token.outputs.token }}
           MISE_GITHUB_TOKEN: ${{ github.token }}
           SYNC_COMMAND: ${{ inputs.sync-command }}
+          OTHER_PINS_COMMAND: ${{ inputs.other-pins-command }}
           OUT: ${{ runner.temp }}/pins
         run: |
           set -euo pipefail
@@ -176,7 +185,7 @@ jobs:
 
           def vendored(repository, output):
               """The vendored files as {path: blob}, without the release record; empty when nothing is vendored."""
-              tail = f"contracts/vendor/{repository}/{output}/"
+              tail = f"contracts/vendor/{repository.removeprefix('.')}/{output}/"
               found = {}
               for line in git("ls-files", "-s").splitlines():
                   blob, path = line.split()[1], line.split("\t", 1)[1]
@@ -189,21 +198,28 @@ jobs:
               git("reset", "-q", "--hard")
               git("clean", "-fdq")
 
-          def move(pin, version):
-              """Move one pin and commit it, or put everything back and say why not."""
-              key = (pin["repository"], pin["output"])
-              before, others = vendored(*key), {k: e["version"] for k, e in entries().items() if k != key}
-              env = {**os.environ, "REPOSITORY": key[0], "OUTPUT": key[1], "VERSION": version}
-              commands = {"the sync": os.environ["SYNC_COMMAND"], "deps:check": "task deps:check"}
-              for label, command in commands.items():
+          def commit():
+              git("-c", "user.name=sync", "-c", "user.email=sync@localhost", "commit", "-q", "-m", "move")
+
+          def run(sync, **pin):
+              """Run a sync, then deps:check, or put everything back and say which failed."""
+              for label, command in {"the sync": sync, "deps:check": "task deps:check"}.items():
                   try:
                       shell = ["bash", "-euo", "pipefail", "-c", command]
-                      code = subprocess.run(shell, env=env, timeout=600).returncode
+                      code = subprocess.run(shell, env={**os.environ, **pin}, timeout=600).returncode
                   except subprocess.TimeoutExpired:
                       code = "a timeout"
                   if code:
                       put_back()
                       return f"{label} failed ({code})"
+              return None
+
+          def move(pin, version):
+              """Move one pin and commit it, or put everything back and say why not."""
+              key = (pin["repository"], pin["output"])
+              before, others = vendored(*key), {k: e["version"] for k, e in entries().items() if k != key}
+              if problem := run(os.environ["SYNC_COMMAND"], REPOSITORY=key[0], OUTPUT=key[1], VERSION=version):
+                  return problem
               now = entries()
               if now[key]["version"] != version or {k: e["version"] for k, e in now.items() if k != key} != others:
                   put_back()
@@ -212,7 +228,7 @@ jobs:
               if version != pin["latestInMajor"] and (not before or vendored(*key) != before):
                   put_back()
                   return "major"
-              git("-c", "user.name=sync", "-c", "user.email=sync@localhost", "commit", "-q", "-m", "move")
+              commit()
               return None
 
           base = git("rev-parse", "HEAD").strip()
@@ -243,6 +259,15 @@ jobs:
                       waiting.append(f"{name} {version} is a new major that changes a vendored file, or vendors none")
                   else:
                       failed.append(f"{name} {version}: {problem}")
+
+          if others := os.environ["OTHER_PINS_COMMAND"]:
+              if problem := run(others):
+                  failed.append(f"the undeclared pins: {problem}")
+              else:
+                  git("add", "-A")
+                  if files := git("diff", "--cached", "--name-only").splitlines():
+                      moved.append("the undeclared pins, in " + ", ".join(f"`{file}`" for file in files))
+                      commit()
 
           sections = (("Moved", moved), ("Waiting for a person", waiting), ("Failed and put back", failed))
           body = "\n\n".join(

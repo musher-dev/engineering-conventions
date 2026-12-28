@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.10](https://github.com/musher-dev/engineering-conventions/compare/v0.11.9...v0.11.10) (2026-12-28)
+
+
+### Features
+
+* **ci:** close a pin pull request that has nothing left to move ([#236](https://github.com/musher-dev/engineering-conventions/issues/236)) ([e1c8a11](https://github.com/musher-dev/engineering-conventions/commit/e1c8a116679297e6721f27c7d7269da97b2830ae))
+
 ## [0.11.9](https://github.com/musher-dev/engineering-conventions/compare/v0.11.8...v0.11.9) (2026-12-28)
 
 

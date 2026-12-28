@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.8](https://github.com/musher-dev/engineering-conventions/compare/v0.11.7...v0.11.8) (2026-12-28)
+
+
+### Features
+
+* **ci:** let a pin's sync install [@musher-dev](https://github.com/musher-dev) packages ([#232](https://github.com/musher-dev/engineering-conventions/issues/232)) ([ad27dde](https://github.com/musher-dev/engineering-conventions/commit/ad27dde8a40269dddb6917bee92c1ff65ab07485))
+
 ## [0.11.7](https://github.com/musher-dev/engineering-conventions/compare/v0.11.6...v0.11.7) (2026-12-28)
 
 

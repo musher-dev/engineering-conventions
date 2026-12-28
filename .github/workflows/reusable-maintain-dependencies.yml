@@ -10,6 +10,7 @@ name: Reusable Maintain Dependencies
 #       name: Dependencies
 #       permissions:
 #         contents: read  # declared by the called workflow
+#         packages: read  # declared by the called workflow
 #       # vX.Y.Z, the release whose commit <sha> is
 #       uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependencies.yml@<sha>
 #       with:
@@ -43,7 +44,9 @@ on:
         type: string
         required: true
       setup-command:
-        description: What the sync needs installed beyond the mise tools. Empty for nothing.
+        description: >-
+          What the sync needs installed beyond the mise tools. bun can
+          install @musher-dev packages with it. Empty for nothing.
         type: string
         required: false
         default: ""
@@ -92,6 +95,7 @@ jobs:
     environment: ${{ inputs.environment }}
     permissions:
       contents: read  # check out the repository
+      packages: read  # let a setup command install @musher-dev packages
     outputs:
       moved: ${{ steps.fetch.outputs.moved }}
     env:
@@ -118,6 +122,18 @@ jobs:
           version: ${{ steps.mise_version.outputs.version }}
           install: true
           cache: false
+
+      # The job token reads the packages this repository was given access to. bun
+      # looks for .npmrc in XDG_CONFIG_HOME, which GitHub's runners set, before HOME.
+      - name: Let bun download @musher-dev packages
+        if: inputs.setup-command != ''
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npmrc="${XDG_CONFIG_HOME:-$HOME}/.npmrc"
+          mkdir -p "$(dirname "$npmrc")"
+          printf '//npm.pkg.github.com/:_authToken=%s\n' "$REGISTRY_TOKEN" >> "$npmrc"
 
       - name: Install what the sync needs
         if: inputs.setup-command != ''

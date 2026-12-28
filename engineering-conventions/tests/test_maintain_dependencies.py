@@ -61,6 +61,8 @@ def _run(
             (vendor / "a.json").write_text(pinned.split(".", maxsplit=1)[0])
             (vendor / "release.json").write_text(pinned)
     (repo / ".repo/dependencies.toml").write_text(declaration)
+    lock = repo / "mise.lock"
+    lock.write_text("as committed")
     (tmp_path / "status.json").write_text(json.dumps(status))
     for tool, body in (("conventions", f"cat {tmp_path}/status.json"), ("task", "exit 0")):
         (bin_dir / tool).write_text(f"#!/bin/sh\n{body}\n")
@@ -68,6 +70,7 @@ def _run(
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
     for args in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "base"]):
         subprocess.run(["git", *args], cwd=repo, check=True)
+    lock.write_text("as installing the tools left it")
     env = {
         **os.environ,
         "PATH": f"{bin_dir}:{os.environ['PATH']}",
@@ -84,6 +87,7 @@ def _run(
     )
     assert clean.stdout == ""
     body, patch = (out / "body.md").read_text(), (out / "pins.patch").read_text()
+    assert "mise.lock" not in patch
     assert (tmp_path / "output").read_text() == f"moved={'true' if patch else 'false'}\n"
     return body, patch, (out / "failed").read_text()
 

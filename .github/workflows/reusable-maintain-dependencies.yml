@@ -231,6 +231,7 @@ jobs:
               commit()
               return None
 
+          put_back()  # installing the tools can rewrite mise.lock
           base = git("rev-parse", "HEAD").strip()
           declared, moved, waiting, failed = entries(), [], [], []
           for pin in json.loads((OUT / "status.json").read_text()):

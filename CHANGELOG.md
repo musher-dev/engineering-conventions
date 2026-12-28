@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.9](https://github.com/musher-dev/engineering-conventions/compare/v0.11.8...v0.11.9) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** let the undeclared pins' command read its producers ([#234](https://github.com/musher-dev/engineering-conventions/issues/234)) ([1b6d27e](https://github.com/musher-dev/engineering-conventions/commit/1b6d27edd496b36b555a84c3adb3886a379e2bba))
+
 ## [0.11.8](https://github.com/musher-dev/engineering-conventions/compare/v0.11.7...v0.11.8) (2026-12-28)
 
 

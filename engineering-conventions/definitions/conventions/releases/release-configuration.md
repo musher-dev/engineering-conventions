@@ -5,7 +5,7 @@ summary: >-
   A repository that publishes versioned outputs releases them with
   release-please in manifest mode, configured in .github/release-please/. It
   tags vX.Y.Z, or <component>/vX.Y.Z when it releases several packages; opens
-  one release pull request per package with one title; drafts each release
+  one release pull request per package, or per declared set, with one title; drafts each release
   with its tag; bumps 0.x versions explicitly; shows in its changelog exactly
   the commits that cut a release; and keeps no one-off override.
 status: draft
@@ -76,7 +76,7 @@ requirements:
       engine: conftest
       package: conventions.checks.releases.configuration
   - id: REL-06
-    title: "Each package gets its own release pull request, titled chore(release): release${component} ${version}"
+    title: "Release pull requests are titled chore(release): release${component} ${version}, one per package or declared set"
     status: proposed
     severity: warning
     since: 0.6.2
@@ -172,6 +172,16 @@ A repository with several packages sets `"tag-separator": "/"` and `"separate-pu
     "schemas/blueprint": { "component": "blueprint" },
     "schemas/listing": { "component": "listing" }
   }
+}
+```
+
+Packages that release as a set, because they pin each other's exact versions, share one release pull request instead
+([REL-06](#rel-06)):
+
+```json
+{
+  "separate-pull-requests": false,
+  "group-pull-request-title-pattern": "chore(release): release ${branch}"
 }
 ```
 
@@ -305,17 +315,28 @@ Checked by: conftest · Severity: warning · Since: 0.6.2
 
 ### REL-06
 
-**Each package gets its own release pull request, titled `chore(release): release${component} ${version}`.**
+**Release pull requests are titled `chore(release): release${component} ${version}`, one per package or declared set.**
 
 The release pull request's title becomes the commit on the default branch when it squash-merges, so it is the line
 every history and every changelog shows. release-please substitutes `${component}` with a space and the component, or
 with nothing for a single package, so the one pattern reads `chore(release): release 1.4.2` and
 `chore(release): release blueprint 1.6.0`. A package released on its own gets its own pull request
-(`separate-pull-requests: true`), so a change to one does not wait for another's review. The title's type and scope
-must pass the repository's commit rules, or the release pull request is the one pull request that cannot merge.
+(`separate-pull-requests: true`), so a change to one does not wait for another's review.
+
+That reason does not hold for packages that pin each other's exact versions: releasing one means releasing the others,
+and separate pull requests have to merge in dependency order. Such packages release as a **set**, from one pull request.
+The config declares it by setting `group-pull-request-title-pattern` beside `separate-pull-requests: false`
+([decision 0056](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0056-packages-that-pin-each-other-release-as-a-set.md)).
+The pattern starts with `chore(release):` and includes `${branch}`: release-please finds the merged pull request by
+matching its title against the pattern, and with no placeholder it never matches and tags nothing. Each package keeps
+its own version, tag and release.
+
+Every title's type and scope must pass the repository's commit rules, or the release pull request is the one pull
+request that cannot merge.
 
 The check reports a package whose effective `pull-request-title-pattern` is not the pattern above; a config with
-several packages that does not set `separate-pull-requests: true`; and a `.config/commits/committed.toml` whose
+several packages that neither sets `separate-pull-requests: true` nor declares a set; a set whose title pattern
+release-please cannot read back or that is not `chore(release)`; and a `.config/commits/committed.toml` whose
 `allowed_types` list leaves out `chore` or whose `allowed_scopes` list leaves out `release`.
 
 **Correct:**
@@ -324,10 +345,18 @@ several packages that does not set `separate-pull-requests: true`; and a `.confi
 { "pull-request-title-pattern": "chore(release): release${component} ${version}" }
 ```
 
+```json
+{ "separate-pull-requests": false, "group-pull-request-title-pattern": "chore(release): release ${branch}" }
+```
+
 **Incorrect:**
 
 ```json
 { "pull-request-title-pattern": "chore${scope}: release${component} ${version}" }
+```
+
+```json
+{ "separate-pull-requests": false, "group-pull-request-title-pattern": "chore(release): release packages" }
 ```
 
 Checked by: conftest · Severity: warning · Since: 0.6.2

@@ -201,6 +201,41 @@ test_rel_06_release_pull_requests if {
 	count(messages(results_accepting, "REL-06")) == 0
 }
 
+release_set(pattern) := object.union(several, {
+	"separate-pull-requests": false,
+	"group-pull-request-title-pattern": pattern,
+})
+
+set_manifest := manifest({"schemas/blueprint": "1.0.0", "schemas/listing": "1.0.0"})
+
+test_rel_06_a_declared_release_set if {
+	titled := release_set("chore(release): release schemas from ${branch}")
+	results := checks.findings with input as [config(titled), set_manifest] with data.conventions.index as td.index
+	count(results) == 0
+	implicit := object.remove(release_set("chore(release): release ${branch}"), ["separate-pull-requests"])
+	results_implicit := checks.findings with input as [config(implicit), set_manifest]
+		with data.conventions.index as td.index
+	count(results_implicit) == 0
+}
+
+test_rel_06_an_undeclared_release_set if {
+	undeclared := object.union(several, {"separate-pull-requests": false})
+	results := checks.findings with input as [config(undeclared), set_manifest] with data.conventions.index as td.index
+	found := messages(results, "REL-06")
+	count(found) == 1
+	has(found, `declare it with "group-pull-request-title-pattern": "chore(release): release ${branch}"`)
+}
+
+test_rel_06_a_release_set_with_an_unreadable_title if {
+	unnamed := release_set("chore(release): release schemas")
+	results := checks.findings with input as [config(unnamed), set_manifest] with data.conventions.index as td.index
+	has(messages(results, "REL-06"), "tags nothing")
+	unscoped := release_set("chore: release ${branch}")
+	results_unscoped := checks.findings with input as [config(unscoped), set_manifest]
+		with data.conventions.index as td.index
+	has(messages(results_unscoped, "REL-06"), "tags nothing")
+}
+
 test_rel_07_drafts if {
 	published := object.remove(single, ["draft", "force-tag-creation"])
 	results := checks.findings with input as [config(published), one_manifest] with data.conventions.index as td.index

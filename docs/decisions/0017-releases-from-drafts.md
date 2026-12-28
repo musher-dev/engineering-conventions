@@ -5,7 +5,7 @@ status: accepted
 deciders: ["@justinmerrell"]
 supersedes: []
 amends: ["0005", "0014"]
-amended_by: ["0054"]
+amended_by: ["0054", "0056"]
 ---
 
 # 0017 — Repositories release with release-please from a draft, and tag vX.Y.Z or \<component\>/vX.Y.Z

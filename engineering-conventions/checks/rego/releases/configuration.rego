@@ -3,9 +3,10 @@
 # description: >-
 #   A repository that publishes versioned outputs releases them with
 #   release-please, configured in .github/release-please/: tags vX.Y.Z or
-#   <component>/vX.Y.Z, one titled release pull request per package, drafts
-#   with their tag, explicit 0.x bumps, a changelog that shows what releases,
-#   and no one-off overrides left behind.
+#   <component>/vX.Y.Z, titled release pull requests, one per package
+#   unless the config declares a release set, drafts with their tag,
+#   explicit 0.x bumps, a changelog that shows what releases, and no one-off
+#   overrides left behind.
 # scope: package
 # custom:
 #   convention: EC-0024
@@ -22,6 +23,22 @@ import data.conventions.lib.steps
 versioned_kinds := {"bundle", "cli", "library"}
 
 title_pattern := "chore(release): release${component} ${version}"
+
+# The title of the one release pull request of a declared release set.
+# release-please finds the merged pull request again by matching its title
+# against this pattern, and one without ${branch} never matches, so it tags
+# nothing.
+set_title_prefix := "chore(release): "
+
+set_title_example := "chore(release): release ${branch}"
+
+declares_set if is_string(rp.config["group-pull-request-title-pattern"])
+
+set_title_conforms if {
+	pattern := rp.config["group-pull-request-title-pattern"]
+	startswith(pattern, set_title_prefix)
+	contains(pattern, "${branch}")
+}
 
 # REL-01
 findings contains lib.finding("REL-01", files.outputs_path, message) if {
@@ -261,10 +278,29 @@ findings contains lib.finding("REL-06", rp.config_path, message) if {
 findings contains lib.finding("REL-06", rp.config_path, message) if {
 	rp.several
 	object.get(rp.config, "separate-pull-requests", false) != true
-	message := concat(" ", [
-		"the config releases several packages in one pull request; set \"separate-pull-requests\": true",
-		"so each package is reviewed and released on its own",
-	])
+	not declares_set
+	message := sprintf(
+		concat(" ", [
+			"the config releases several packages in one pull request; set \"separate-pull-requests\": true",
+			"so each package is reviewed and released on its own, or, when the packages release as a set,",
+			"declare it with \"group-pull-request-title-pattern\": %q",
+		]),
+		[set_title_example],
+	)
+}
+
+findings contains lib.finding("REL-06", rp.config_path, message) if {
+	rp.several
+	object.get(rp.config, "separate-pull-requests", false) != true
+	declares_set
+	not set_title_conforms
+	message := sprintf(
+		concat(" ", [
+			"the release set's \"group-pull-request-title-pattern\" is %q; start it with %q and include",
+			"${branch}, such as %q, or release-please cannot find the merged pull request and tags nothing",
+		]),
+		[rp.config["group-pull-request-title-pattern"], set_title_prefix, set_title_example],
+	)
 }
 
 findings contains lib.finding("REL-06", path, message) if {

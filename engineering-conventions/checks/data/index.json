@@ -15197,7 +15197,7 @@
           "severity": "warning",
           "since": "0.6.2",
           "status": "proposed",
-          "title": "Each package gets its own release pull request, titled chore(release): release${component} ${version}",
+          "title": "Release pull requests are titled chore(release): release${component} ${version}, one per package or declared set",
           "waivable": true
         },
         "REL-07": {

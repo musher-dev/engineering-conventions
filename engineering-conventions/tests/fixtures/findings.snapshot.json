@@ -1082,6 +1082,7 @@
   "rel-05-component-tag": [
     [".github/release-please/config.json", "REL-05", "warning", "the release-please config tags the only package with its component; set \"include-component-in-tag\": false so tags read vX.Y.Z", true]
   ],
+  "rel-06-passes-release-set": [],
   "rel-06-release-title": [
     [".github/release-please/config.json", "REL-06", "warning", "the release-please config titles release pull requests \"chore: release ${version}\"; set \"pull-request-title-pattern\": \"chore(release): release${component} ${version}\" so every release pull request reads the same", true]
   ],

@@ -237,7 +237,7 @@
           "$ref": "common.schema.json#/definitions/nonEmptyString"
         },
         "mirrored_in": {
-          "description": "Files, relative to the schema's directory, that repeat its local_default and must agree with it.",
+          "description": "Files, relative to the schema's directory, that repeat its local_default. Nothing compares them.",
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "common.schema.json#/definitions/nonEmptyString" }

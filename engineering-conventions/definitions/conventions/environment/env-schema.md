@@ -14,9 +14,7 @@ summary: >-
   binding after the program that reads it. The deployment environment
   reaches a process only as MUSHER_ENVIRONMENT and never appears in a
   name, a vendor's prefix holds only that vendor's names, and a shared stem
-  such as _LOG_LEVEL keeps its registered values. The dev container's
-  schema declares every variable its stacks read, and the stacks and files
-  a binding names agree with it.
+  such as _LOG_LEVEL keeps its registered values.
 status: draft
 topic: environment
 applies_to:
@@ -256,27 +254,30 @@ requirements:
       package: conventions.checks.environment.env_shared
   - id: ENVS-32
     title: Every variable a dev container stack reads is a binding in the dev container's environment schema
-    status: proposed
+    status: retired
     severity: warning
     since: 0.9.1
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.environment.env_stacks
     aliases: ["development-container:ENV-03"]
   - id: ENVS-33
     title: Every stack a binding lists in consumers exists and reads it
-    status: proposed
+    status: retired
     severity: warning
     since: 0.9.1
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.environment.env_stacks
     aliases: ["development-container:ENV-04", "development-container:ENV-03"]
   - id: ENVS-34
     title: Every file a binding is mirrored_in exists and repeats its local_default
-    status: proposed
+    status: retired
     severity: warning
     since: 0.9.1
+    replaced_by: []
     validation:
       engine: conftest
       package: conventions.checks.environment.env_stacks
@@ -299,10 +300,6 @@ format is the one `musher-dev/platform` and `musher-dev/development-container` a
 either repository defines is part of it, and a schema from either validates unchanged.
 
 A vendored copy under `contracts/vendor/` is another repository's schema; ENVS-03 to ENVS-19 do not read it.
-
-ENVS-32 and ENVS-33 read the dev container's schema, `.devcontainer/env.schema.yaml`, beside the compose files under
-`.devcontainer/`, at any depth. A stack is named for the directory that holds its compose file. ENVS-34 reads every schema
-and the files its bindings are `mirrored_in`.
 
 Checks that need the code are out of scope: that the code reads only declared variables, that every binding has a
 reader, and that a generated settings module is current. They stay with each product's own tooling.
@@ -398,10 +395,10 @@ against it.
 | `source` | no | `code-default`, `env-file`, `infisical`, `ci-secret`, `vendor` or `host` |
 | `path` | no | The secret-store path, when not the schema's `infisical.path` |
 | `consumer` | no | The part of the product that reads it: `api`, `workers`, `client` (the browser) or `server` |
-| `consumers` | no | The dev-environment stacks that read it, each by its name (ENVS-33) |
+| `consumers` | no | The dev-environment stacks that read it, each by its name. Nothing checks it |
 | `roles` | no | The host roles whose rendered environment file carries it |
 | `group` | no | A heading the rendered environment file groups it under |
-| `mirrored_in` | no | Files, relative to the schema's directory, that repeat its `local_default` and must agree with it (ENVS-34) |
+| `mirrored_in` | no | Files, relative to the schema's directory, that repeat its `local_default`. Nothing compares them |
 | `nested` | no | Groups it into a nested settings model: `group`, `sub`, `field`, `model` (ENVS-13) |
 | `grammar_exempt`, `grammar_exempt_reason` | no | The grammar does not apply, and why |
 | `python_field_name` | no | The generated Python field name, when the natural one would collide |
@@ -1310,99 +1307,30 @@ Checked by: conftest · Severity: warning · Since: 0.9.0
 
 **Every variable a dev container stack reads is a binding in the dev container's environment schema.**
 
-Docker Compose fills an unset `${VAR}` with its default, or with nothing, and says so only in a warning nobody reads.
-A stack that reads a variable its schema does not declare gets no line in the generated `.env`, so a password
-renamed in the compose file but not in the schema quietly falls back to the default, and the stack and the code that
-connects to it disagree. The check reads every string value of every compose file under `.devcontainer/`, top-level
-`name:` and `x-` extensions included, when `.devcontainer/env.schema.yaml` exists. It finds `${VAR}` in each form
-Compose interpolates (`${VAR:-default}`, `${VAR-default}`, `${VAR:?error}`, `${VAR?error}`, `${VAR:+value}`,
-`${VAR+value}`), including one inside another's default, and skips `$$`, which is a literal dollar sign. A name
-the schema lets through in `vendor_passthrough` counts as declared, and so does `COMPOSE_PROJECT_NAME`, which Compose
-sets itself.
+Retired after 0.11.5 with nothing to replace it. It compared the dev container's schema with the compose stacks under
+`.devcontainer/`, and no repository keeps stacks there any more: a service's stack lives beside the service.
+[Decision 0051](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0051-dev-containers-are-governed-in-one-repository.md)
+kept it only while they did.
 
-**Correct:**
-
-```yaml
-# .devcontainer/env.schema.yaml
-bindings:
-  POSTGRES_PASSWORD: {type: string, sensitivity: secret, local_default: postgres, consumers: [postgres], ...}
-# .devcontainer/stacks/postgres/compose.yaml
-services:
-  postgres:
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-```
-
-**Incorrect:**
-
-```yaml
-# .devcontainer/stacks/postgres/compose.yaml: the schema declares POSTGRES_PASSWORD, not POSTGRES_SECRET
-services:
-  postgres:
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_SECRET:-postgres}
-```
-
-Checked by: conftest · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-03
+Checked by: nothing (retired) · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-03
 
 ### ENVS-33
 
 **Every stack a binding lists in consumers exists and reads it.**
 
-`consumers` says which stacks a variable configures, so a tool can tell a developer which values matter for the
-stacks they run. An entry that names no stack, or a stack that stopped reading the variable, points them at a value
-that changes nothing. Each entry in a binding's `consumers` in `.devcontainer/env.schema.yaml` is a stack's
-name, the directory that holds its compose file, and a compose file
-in that directory reads the variable as ENVS-32 finds it.
+Retired after 0.11.5 with nothing to replace it, for the reason in [ENVS-32](#envs-32). The format still accepts
+`consumers`.
 
-**Correct:**
-
-```yaml
-POSTGRES_DB: {type: string, local_default: app, consumers: [postgres, azimutt], ...}
-# .devcontainer/stacks/postgres/compose.yaml and .devcontainer/stacks/azimutt/compose.yaml both read ${POSTGRES_DB}
-```
-
-**Incorrect:**
-
-```yaml
-POSTGRES_DB: {type: string, local_default: app, consumers: [postgresql], ...}  # the stack is postgres
-REDIS_PASSWORD: {type: string, consumers: [redis], ...}  # .devcontainer/stacks/redis/compose.yaml never reads it
-```
-
-Checked by: conftest · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-04, ENV-03 (in part)
+Checked by: nothing (retired) · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-04, ENV-03 (in part)
 
 ### ENVS-34
 
 **Every file a binding is mirrored_in exists and repeats its local_default.**
 
-Some files cannot read the environment, such as a collector's config that takes credentials literally, so they repeat
-a binding's `local_default`. `mirrored_in` names them so the two cannot drift apart unnoticed: when one changes and
-the other does not, the local stack fails to log in. Each path is relative to the schema's directory and stays inside
-it, without `..`; the file exists, and its text contains the `local_default` exactly. A string is compared as it is,
-and any other value as the generated `.env` writes it before quoting: `15432` as `15432`, `true` as `true`. A binding
-with `mirrored_in` has a `local_default`. A file larger than the 256 KiB the runner embeds is not compared.
+Retired after 0.11.5 with nothing to replace it, for the reason in [ENVS-32](#envs-32): the files it compared were the
+stacks' own configuration. The format still accepts `mirrored_in`.
 
-**Correct:**
-
-```yaml
-# .devcontainer/env.schema.yaml
-MINIO_OBS_ROOT_USER:
-  local_default: minioadmin
-  mirrored_in: [stacks/observability/config/loki-config.yaml]
-  ...
-# .devcontainer/stacks/observability/config/loki-config.yaml contains: access_key_id: minioadmin
-```
-
-**Incorrect:**
-
-```yaml
-MINIO_OBS_ROOT_USER:
-  local_default: obsadmin  # loki-config.yaml still says minioadmin
-  mirrored_in: [stacks/observability/config/loki-config.yaml]
-  ...
-```
-
-Checked by: conftest · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-05
+Checked by: nothing (retired) · Severity: warning · Since: 0.9.1 · Formerly: development-container ENV-05
 
 ## References
 

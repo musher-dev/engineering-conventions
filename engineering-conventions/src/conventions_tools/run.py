@@ -332,15 +332,14 @@ def _parse_schema(repo: Path, relative: str) -> str | None:
     return parsed.stdout if parsed.returncode == 0 else None
 
 
-def derive(repo: Path, relative: str, program: Path, parsed: str | None = None) -> object | None:
+def derive(repo: Path, relative: str, program: Path) -> object | None:
     """What bin/env-contract.jq derives from an environment schema, or None.
 
     The schema is read by conftest, as bin/conventions reads it, so both
     runners give the checks the same document. A schema that does not parse
     derives nothing; ENVS-03 and the parse report say why.
     """
-    if parsed is None:
-        parsed = _parse_schema(repo, relative)
+    parsed = _parse_schema(repo, relative)
     if parsed is None:
         return None
     derived = subprocess.run(
@@ -353,28 +352,6 @@ def derive(repo: Path, relative: str, program: Path, parsed: str | None = None) 
     if derived.returncode != 0 or not derived.stdout.strip():
         return None
     return cast("object", json.loads(derived.stdout))
-
-
-def mirrored_files(schema: str, parsed: str) -> set[str]:
-    """The files a schema's bindings are mirrored_in (ENVS-34), from the repository root.
-
-    Each is resolved against the schema's directory with . and empty segments
-    dropped; one that is absolute or has a .. segment is left out, as
-    bin/mirrors.jq and environment/env_stacks.rego resolve them.
-    """
-    try:
-        document: object = json.loads(parsed)
-    except json.JSONDecodeError:
-        return set()
-    directory = schema.split("/")[:-1]
-    found: set[str] = set()
-    for binding in as_map(as_map(document).get("bindings")).values():
-        for entry in as_list(as_map(binding).get("mirrored_in")):
-            if not isinstance(entry, str) or entry.startswith("/") or ".." in entry.split("/"):
-                continue
-            segments = [s for s in [*directory, *entry.split("/")] if s not in {"", "."}]
-            found.add("/".join(segments))
-    return found
 
 
 DECLARATION = ".repo/conventions.toml"
@@ -488,23 +465,11 @@ def inventory_document(
         if chosen.digests.search(relative)
     }
     derived: dict[str, object] = {}
-    mirrored: set[str] = set()
     for relative in files:
         if not chosen.env_schemas.search(relative):
             continue
-        schema = _parse_schema(repo, relative)
-        if schema is None:
-            continue
-        if (document := derive(repo, relative, chosen.derivation, schema)) is not None:
+        if (document := derive(repo, relative, chosen.derivation)) is not None:
             derived[relative] = document
-        mirrored |= mirrored_files(relative, schema)
-    held = set(files)
-    texts |= {
-        relative: (repo / relative).read_text(encoding="utf-8", errors="replace")
-        for relative in sorted(mirrored & held)
-        if not chosen.texts.search(relative)
-        and (repo / relative).stat().st_size <= chosen.text_limit
-    }
     hostnames: dict[str, object] = {}
     for domain in hostname_domains(repo, files, chosen):
         hostnames[domain] = hostname_mentions(repo, domain, chosen)

@@ -31,6 +31,7 @@ itself once the required checks pass.**
   always wait.
 - A pin that fails is put back and the others move. An entry's `held` field, a reason, keeps a pin where it is.
 - The sync runs with read access. A second job, which runs nothing from the repository, holds the write token.
+- When nothing is left to move, the workflow closes the pull request an earlier run left open, unless it is a draft.
 - The badges stay. So does the person who moves the conventions pin, because that pin changes what the checks ask for.
 
 ## Consequences

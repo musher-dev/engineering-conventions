@@ -373,9 +373,16 @@ check also accepts the name [GHA-07](workflow-files.md#gha-07) derives from the 
 is wrong gets one GHA-07 finding rather than one GHA-12 finding per job. While the filename itself must change, this
 half of the check waits.
 
-A repository that commits no rulesets has no required contexts, and may still name its aggregate
-`<Workflow> / Required`, and the job of a single-job workflow `<Workflow> / <Subject>`: the organization's rulesets
-may require either by that name, and the repository cannot show which. Every job name also needs a Subject: an empty
+A repository that commits no rulesets shows no required contexts, so these names may still lead with the workflow's:
+
+- the two contexts the organization's ruleset requires of every repository, `Validate / Required` and
+  `Validate Pull Request / Title`, however many jobs their workflows have;
+- an aggregate, `<Workflow> / Required`;
+- the job of a single-job workflow, `<Workflow> / <Subject>`.
+
+The organization's rulesets may require the last two by that name, and the repository cannot show which.
+
+Every job name also needs a Subject: an empty
 segment such as `/ Lint` is reported.
 
 The Subject and Check segments are written, not derived, so their casing is a review matter: capitalize the Subject's

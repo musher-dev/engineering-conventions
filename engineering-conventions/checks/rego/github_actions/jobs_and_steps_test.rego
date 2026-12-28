@@ -137,6 +137,19 @@ test_gha_12_single_job_workflow_is_allowed_only_without_rulesets if {
 	reads_twice("title", "Validate Pull Request / Title", "Title") in messages(found_with_rules, "GHA-12")
 }
 
+test_gha_12_an_organization_context_is_allowed_beside_other_jobs if {
+	workflow := {"name": "Validate Pull Request", "on": "pull_request", "jobs": {
+		"retitle": {"name": "Validate Pull Request / Retitle"},
+		"title": {"name": "Validate Pull Request / Title", "needs": ["retitle"]},
+	}}
+	docs := [wf("validate-pull-request.yml", workflow)]
+	found := jobs_and_steps.findings with input as docs with data.conventions.index as td.index
+	messages(found, "GHA-12") == {reads_twice("retitle", "Validate Pull Request / Retitle", "Retitle")}
+	with_rules := array.concat(docs, [rules(["Other"])])
+	found_with_rules := jobs_and_steps.findings with input as with_rules with data.conventions.index as td.index
+	reads_twice("title", "Validate Pull Request / Title", "Title") in messages(found_with_rules, "GHA-12")
+}
+
 test_gha_12_repeats_either_workflow_name if {
 	workflow := {"name": "CI", "on": "push", "jobs": {"a": {"name": "CI / Lint"}, "b": {"name": "Validate / Types"}}}
 	found := jobs_and_steps.findings with input as [wf("validate.yml", workflow)] with data.conventions.index as td.index

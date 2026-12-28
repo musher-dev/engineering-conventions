@@ -1,0 +1,52 @@
+name: Validate Pull Request
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  retitle:
+    name: Title / Dependabot subject case
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      pull-requests: write # gh pr edit retitles the pull request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Set up the title by lowercasing its subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr edit --title "build(deps): bump the actions"
+  title:
+    name: Validate Pull Request / Title
+    needs: retitle
+    if: always()
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Set up the tools
+        id: setup_tools
+        uses: ./.github/actions/setup-tools
+        with:
+          tool-version: "1.0.0"
+      - name: Check the title passes committed
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | committed --config .config/commits/committed.toml --commit-file -
+      - name: Check the title has a scope
+        uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          requireScope: true
+          subjectPattern: ^[a-z].+$

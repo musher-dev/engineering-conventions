@@ -603,6 +603,7 @@
   "gha-12-entry-point-job-name": [
     [".github/workflows/validate.yml", "GHA-12", "warning", "job \"lint\" is named \"Validate / Lint\", but GitHub already shows the workflow name before the job's, so it reads twice; rename it to \"Lint\" (only a required-check job leads with its workflow's name)", true]
   ],
+  "gha-12-passes-organization-context": [],
   "gha-13-called-job-name": [
     [".github/workflows/reusable-build-image.yml", "GHA-13", "warning", "job \"build\" is named \"Reusable Build Image / Build\" in a workflow callable through workflow_call; GitHub prefixes a called job with its caller's job name, so use a bare name such as \"Build\"", true]
   ],

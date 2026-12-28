@@ -68,9 +68,9 @@ include = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Most of the suite is subprocesses (conftest, the launcher, vale), one fixture
-# repository each, so it spreads across every core; worksteal evens out the
-# slow launcher tests. -n 0 runs it serially, for a debugger.
+# Most of the suite is subprocesses (conftest, the launcher, vale), so it spreads
+# across every core; worksteal evens out the slow launcher tests and hands out
+# neighbouring fixture repositories, which share a conftest run, together. -n 0 runs it serially, for a debugger.
 addopts = [
   "--strict-markers",
   "--strict-config",

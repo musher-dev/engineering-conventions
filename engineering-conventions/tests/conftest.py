@@ -25,7 +25,12 @@ GIT_LOCATION = (
 
 # The tools the suite runs as subprocesses, many times over. Through a mise
 # shim each call re-resolves the toolchain, which costs more than the call.
-TOOLS = ("conftest", "vale", "jq", "check-jsonschema")
+TOOLS = ("conftest", "vale", "jq", "check-jsonschema", "spectral")
+
+# conftest and vale are Go programs that live for about a second, so their
+# garbage collector spends a quarter of conftest's CPU time freeing memory the
+# exit would free. It then runs only once the heap has grown fourfold.
+GO_GARBAGE_COLLECTION = "400"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -49,6 +54,13 @@ def _tools_resolved_once(product: Path) -> Iterator[None]:
     with pytest.MonkeyPatch.context() as patch:
         if directories:
             patch.setenv("PATH", os.pathsep.join([*directories, os.environ.get("PATH", "")]))
+        yield
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _short_lived_go_tools() -> Iterator[None]:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("GOGC", GO_GARBAGE_COLLECTION)
         yield
 
 

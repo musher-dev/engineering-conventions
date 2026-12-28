@@ -13,7 +13,7 @@ from pathlib import Path
 
 from conventions_tools.loading import as_list, as_map, get_str, read_json
 from conventions_tools.paths import fixture_repos_dir, index_file, release_file
-from conventions_tools.run import PARSE_ID, Finding, check
+from conventions_tools.run import PARSE_ID, Finding, Report, check, check_together
 
 FIXTURE_NOW = "2026-09-23T00:00:00Z"
 
@@ -259,17 +259,49 @@ def run_case(
     product: Path, case: Path, recorded: dict[str, list[SnapshotEntry]] | None = None
 ) -> CaseResult:
     """Run one case; with `recorded`, also compare its findings with the snapshot's."""
-    release = case / RELEASE_FILE
-    case_release = release if release.is_file() else None
     with tempfile.TemporaryDirectory() as directory:
         repo = materialize(case, Path(directory) / case.name)
-        report = check(product, repo, FIXTURE_NOW, case_release, repository_of(case))
+        report = check(product, repo, FIXTURE_NOW, _case_release(case), repository_of(case))
+    return _case_result(product, case, report, recorded)
+
+
+def run_cases(
+    product: Path, cases: list[Path], recorded: dict[str, list[SnapshotEntry]] | None = None
+) -> list[CaseResult]:
+    """Run several cases as `run_case` does each, compiling the policies once.
+
+    A case with release data of its own runs alone: conftest reads one release a run.
+    """
+    together = [case for case in cases if _case_release(case) is None]
+    with tempfile.TemporaryDirectory() as directory:
+        repositories = {
+            materialize(case, Path(directory) / case.name): repository_of(case) for case in together
+        }
+        reports = check_together(product, repositories, FIXTURE_NOW) if together else []
+    results = {
+        case: _case_result(product, case, report, recorded)
+        for case, report in zip(together, reports, strict=True)
+    }
+    return [results.get(case) or run_case(product, case, recorded) for case in cases]
+
+
+def _case_release(case: Path) -> Path | None:
+    release = case / RELEASE_FILE
+    return release if release.is_file() else None
+
+
+def _case_result(
+    product: Path,
+    case: Path,
+    report: Report,
+    recorded: dict[str, list[SnapshotEntry]] | None,
+) -> CaseResult:
     findings = [*report.findings, *(error.as_finding() for error in report.errors)]
     snapshot = sorted(
         (finding.path, finding.id, finding.severity, finding.message, finding.enforced)
         for finding in findings
     )
-    problems = finding_problems(product, findings, _release_ref(product, case_release))
+    problems = finding_problems(product, findings, _release_ref(product, _case_release(case)))
     if recorded is not None and case.name not in recorded:
         problems.append(
             f"{SNAPSHOT_FILE} has no entry for this case; "

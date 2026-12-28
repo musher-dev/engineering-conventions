@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.7](https://github.com/musher-dev/engineering-conventions/compare/v0.11.6...v0.11.7) (2026-12-28)
+
+
+### Features
+
+* **ci:** move the pins a declaration cannot hold, too ([#230](https://github.com/musher-dev/engineering-conventions/issues/230)) ([22e9f95](https://github.com/musher-dev/engineering-conventions/commit/22e9f954ede6ba9a8bd5fb04a651615a7c8bc601))
+
 ## [0.11.6](https://github.com/musher-dev/engineering-conventions/compare/v0.11.5...v0.11.6) (2026-12-28)
 
 

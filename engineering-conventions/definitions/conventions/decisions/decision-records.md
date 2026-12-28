@@ -2,8 +2,8 @@
 id: EC-0021
 title: Decision records
 summary: >-
-  A repository's decision records live in one directory, docs/decisions/ by
-  default, as NNNN-kebab-slug records numbered without gaps. Each carries
+  A repository's decision records live in one directory, docs/decisions/ or
+  docs/adr/ by default, as NNNN-kebab-slug records numbered without gaps. Each carries
   frontmatter valid against the decision schema, links to the records it
   supersedes or amends in both directions, has Context, Decision,
   Consequences and Enforcement sections, and is linked from the directory's
@@ -13,6 +13,7 @@ topic: decisions
 applies_to:
   paths:
     - docs/decisions/**
+    - docs/adr/**
     - .repo/conventions.toml
 created: 2026-09-28
 owners:
@@ -145,6 +146,10 @@ docs/decisions/
 └── 0001-use-one-queue-for-background-work.md
 ```
 
+A repository that keeps no Markdown in `docs/decisions/` has its records read from `docs/adr/`, the other common name,
+in the same form. A repository that names the directory differently would otherwise skip every requirement here without
+being told.
+
 A repository that keeps its records elsewhere, or as pages of a documentation site, says so in its conventions
 declaration, `.repo/conventions.toml` ([EC-0001](../adoption/conventions-declaration.md)):
 
@@ -158,7 +163,7 @@ page = "+page.md"
 
 | Field | Meaning | Default |
 | --- | --- | --- |
-| `path` | The directory that holds the records, relative to the repository root. Its last segment is `decisions` or `adrs`: the runner reads Markdown as text only under a directory with one of those names. | `docs/decisions` |
+| `path` | The directory that holds the records, relative to the repository root. Its last segment is `decisions`, `adr` or `adrs`: the runner reads Markdown as text only under a directory with one of those names. | `docs/decisions`, or `docs/adr` when only that holds Markdown |
 | `form` | `file`: each record is `<path>/NNNN-slug.md`, and the index is `<path>/README.md`. `directory`: each record is `<path>/NNNN-slug/<page>`, and the index is `<path>/<page>`, which suits a site generator that routes a directory to a page. | `file` |
 | `page` | In the `directory` form, the file each record's directory holds, and the index's name. | `README.md` |
 

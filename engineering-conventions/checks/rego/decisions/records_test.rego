@@ -106,6 +106,27 @@ test_dec_01_directory_form_default_page if {
 		with data.conventions.index as td.index
 }
 
+adr_texts := {"docs/adr/README.md": index_linking(["0001-first"]), "docs/adr/0001-first.md": conforming}
+
+test_docs_adr_is_found_without_a_declaration if {
+	count(records.findings) == 0 with input as repository(adr_texts, []) with data.conventions.index as td.index
+	bare := object.union(adr_texts, {"docs/adr/0001-first.md": "# Bare\n"})
+	result := records.findings with input as repository(bare, []) with data.conventions.index as td.index
+	["DEC-02", "docs/adr/0001-first.md"] in td.pairs(result)
+	["DEC-06", "docs/adr/0001-first.md"] in td.pairs(result)
+}
+
+test_docs_adr_is_not_read_beside_docs_decisions if {
+	texts := standard({"docs/adr/0001-first.md": "# Bare\n"})
+	count(records.findings) == 0 with input as repository(texts, []) with data.conventions.index as td.index
+}
+
+test_docs_adr_is_not_read_when_another_path_is_declared if {
+	declared := td.declaration({"decisions": {"path": "docs/decisions"}})
+	docs := array.concat(repository({"docs/adr/0001-first.md": "# Bare\n"}, []), [declared])
+	count(records.findings) == 0 with input as docs with data.conventions.index as td.index
+}
+
 test_dec_02_missing_and_unparseable_frontmatter if {
 	result := records.findings with input as repository(
 		standard({

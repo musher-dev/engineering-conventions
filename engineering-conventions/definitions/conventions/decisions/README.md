@@ -23,7 +23,7 @@ It adopts the decision-record checks of `musher-dev/platform`, DC-10 to DC-16.
 
 | What | Default | Declared in `.repo/conventions.toml` |
 | --- | --- | --- |
-| Directory | `docs/decisions/` | `[decisions] path` |
+| Directory | `docs/decisions/`, else `docs/adr/` | `[decisions] path` |
 | Record | `NNNN-kebab-slug.md` | `form = "directory"`: `NNNN-kebab-slug/<page>` |
 | Index | `README.md` | the `page` in the `directory` form |
 | Frontmatter | `title`, `date`, `status`; optional `deciders`, `consulted`, `informed`, `supersedes`, `superseded_by`, `amends`, `amended_by` | |

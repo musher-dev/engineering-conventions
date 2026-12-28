@@ -1,3 +1,3 @@
-# The runner reads records only under a directory named decisions or adrs.
+# The runner reads records only under a directory named decisions, adr or adrs.
 [decisions]
 path = "docs/records"

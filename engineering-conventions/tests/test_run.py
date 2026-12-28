@@ -328,6 +328,7 @@ def test_selection_is_read_from_the_launcher(product: Path) -> None:
         ".claude/agents/review/security.md",
         "docs/decisions/0001-x.md",
         "docs/adrs/0001-x/+page.md",
+        "docs/adr/0001-x.md",
         ".nvmrc",
         "api/.python-version",
         ".config/README.md",

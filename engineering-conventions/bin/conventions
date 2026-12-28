@@ -214,7 +214,7 @@ TEXTS="${TEXTS}|"'^\.claude/rules/.+\.md$'
 TEXTS="${TEXTS}|"'(^|/)\.claude/skills/[^/]+/SKILL\.md$'
 TEXTS="${TEXTS}|"'(^|/)\.claude/agents/.+\.md$'
 TEXTS="${TEXTS}|"'^\.config/README\.md$'
-TEXTS="${TEXTS}|"'(^|/)(decisions|adrs)/.+\.md$'
+TEXTS="${TEXTS}|"'(^|/)(decisions|adrs?)/.+\.md$'
 TEXTS="${TEXTS}|"'(^|/)\.(trivyignore|gitleaksignore|nvmrc|node-version|python-version|tool-versions)$'
 TEXTS="${TEXTS}|"'^\.config/(.+/)?(trivyignore|gitleaksignore)$'
 # The configuration in .config/ itself, whatever its format, for the files it

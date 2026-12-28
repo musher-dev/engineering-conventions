@@ -97,14 +97,14 @@
       }
     },
     "decisions": {
-      "description": "Where the repository keeps its decision records, when not in docs/decisions/ as one NNNN-slug.md file each (EC-0021).",
+      "description": "Where the repository keeps its decision records, when not in docs/decisions/ or docs/adr/ as one NNNN-slug.md file each (EC-0021).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "path": {
-          "description": "The directory that holds the records, relative to the repository root, e.g. docs/adrs. Its last segment is decisions or adrs, the names the runner reads records from. Defaults to docs/decisions.",
+          "description": "The directory that holds the records, relative to the repository root, e.g. docs/adrs. Its last segment is decisions, adr or adrs, the names the runner reads records from. Defaults to docs/decisions, or to docs/adr when only that holds Markdown.",
           "type": "string",
-          "pattern": "^([^/*?\\[\\]]+/)*(decisions|adrs)$"
+          "pattern": "^([^/*?\\[\\]]+/)*(decisions|adrs?)$"
         },
         "form": {
           "description": "file: each record is <path>/NNNN-slug.md and the index is <path>/README.md. directory: each record is <path>/NNNN-slug/<page> and the index is <path>/<page>. Defaults to file.",

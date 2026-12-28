@@ -707,6 +707,14 @@ When the `engineering-conventions` badge says a release is out, change the versi
 run `mise lock`, or accept Renovate's pull request that does. Read
 the release notes first: what each kind of release can change is in [versioning](versioning.md).
 
+### Upgrading past 0.11.5
+
+Decision records in `docs/adr/` are now checked when `docs/decisions/` holds none
+([EC-0021](../engineering-conventions/definitions/conventions/decisions/decision-records.md#where-the-records-are)).
+They were skipped silently, so a repository that keeps them there can see DEC-01 to DEC-07 for the first time, as
+warnings. In the pull request that upgrades, fix what they report, or waive each requirement the records differ on,
+with `paths = ["docs/adr/**"]`.
+
 ### Upgrading to 0.11.0
 
 0.11.0 retires the dev container requirements and reads every compose file

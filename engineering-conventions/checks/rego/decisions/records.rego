@@ -18,14 +18,29 @@ import data.conventions.lib.schema
 import data.conventions.lib.text
 
 # Where the records are: `[decisions]` in the conventions declaration, or
-# docs/decisions/ with one NNNN-slug.md file per record.
+# docs/decisions/ with one NNNN-slug.md file per record, or docs/adr/ in a
+# repository that keeps no docs/decisions/.
 default config := {}
 
 config := files.declaration.decisions if is_object(files.declaration.decisions)
 
 default directory := "docs/decisions"
 
-directory := config.path if is_string(config.path)
+directory := config.path if declares_path
+
+directory := "docs/adr" if {
+	not declares_path
+	not holds_markdown("docs/decisions")
+	holds_markdown("docs/adr")
+}
+
+declares_path if is_string(config.path)
+
+holds_markdown(parent) if {
+	some path in files.repository_files
+	startswith(path, concat("", [parent, "/"]))
+	endswith(path, ".md")
+}
 
 default form := "file"
 

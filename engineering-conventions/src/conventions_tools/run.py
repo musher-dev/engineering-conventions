@@ -14,9 +14,10 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import cast
 
@@ -47,6 +48,10 @@ LAUNCHER_NUMBER = re.compile(r"^(?P<name>[A-Z_]+)=(?P<value>[0-9]+)$")
 REPOSITORY_NAME = re.compile(r"(?:[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+")
 # How conftest names the file it could not parse when it aborts.
 CONFTEST_PARSE_ERROR = re.compile(r"parse configurations: (?P<reason>.*), path: (?P<path>\S+)\s*$")
+
+
+# What `conftest parse` printed, by its command line and the content of the file.
+_PARSED: dict[tuple[tuple[str, ...], bytes], subprocess.CompletedProcess[str]] = {}
 
 
 class RunnerError(Exception):
@@ -300,14 +305,22 @@ def conftest_reason(error: str) -> str:
     return "conftest cannot parse it: " + re.sub(r" $", "", reason)
 
 
+def _conftest_parse(repo: Path, relative: str, *arguments: str) -> subprocess.CompletedProcess[str]:
+    """`conftest parse` of one file, run once for each name and content.
+
+    `check_together` meets the same devcontainer.json in every repository.
+    """
+    command = (_conftest(), "parse", *arguments, relative)
+    key = (command, (repo / relative).read_bytes())
+    if key not in _PARSED:
+        _PARSED[key] = subprocess.run(
+            command, cwd=repo, capture_output=True, text=True, check=False
+        )
+    return _PARSED[key]
+
+
 def _preparse(repo: Path, parser: str, relative: str) -> tuple[object, str | None]:
-    completed = subprocess.run(
-        [_conftest(), "parse", "--combine", "--parser", parser, relative],
-        cwd=repo,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    completed = _conftest_parse(repo, relative, "--combine", "--parser", parser)
     if completed.returncode != 0:
         return None, conftest_reason(completed.stderr)
     # --combine gives each file as {path, contents}, the shape conftest test reads.
@@ -326,9 +339,7 @@ def _jq() -> str:
 
 def _parse_schema(repo: Path, relative: str) -> str | None:
     """An environment schema as conftest parse prints it, or None when it does not parse."""
-    parsed = subprocess.run(
-        [_conftest(), "parse", relative], cwd=repo, capture_output=True, text=True, check=False
-    )
+    parsed = _conftest_parse(repo, relative)
     return parsed.stdout if parsed.returncode == 0 else None
 
 
@@ -520,19 +531,25 @@ def _policy_args(policies: Path) -> list[str]:
     return [arg for path in files for arg in ("-p", str(path))]
 
 
+def _policy_command(product: Path, scratch: Path, release: Path | None, *flags: str) -> list[str]:
+    """`conftest test` with the policies and data every run reads, before its inputs."""
+    data = [index_file(product), scratch / "runtime.json"]
+    if release is not None:
+        data.append(release)
+    command = [_conftest(), "test", *flags, *_policy_args(rego_dir(product))]
+    for path in data:
+        command += ["-d", str(path)]
+    return [*command, "-o", "json", "--no-color"]
+
+
 def conftest_command(
     product: Path,
     scratch: Path,
     files: list[str],
     release: Path | None = None,
 ) -> list[str]:
-    data = [index_file(product), scratch / "runtime.json"]
-    if release is not None:
-        data.append(release)
-    command = [_conftest(), "test", "--combine", *_policy_args(rego_dir(product))]
-    for path in data:
-        command += ["-d", str(path)]
-    return [*command, "-o", "json", "--no-color", *files, str(scratch / "inventory.json")]
+    command = _policy_command(product, scratch, release, "--combine")
+    return [*command, *files, str(scratch / "inventory.json")]
 
 
 def _finding_from_result(result: dict[str, object], bucket: str) -> Finding:
@@ -558,17 +575,26 @@ def _finding_from_result(result: dict[str, object], bucket: str) -> Finding:
 
 
 def parse_conftest_output(stdout: str) -> list[Finding]:
+    return [finding for _, found in _results_by_file(stdout) for finding in found]
+
+
+def _results_by_file(stdout: str) -> list[tuple[str, list[Finding]]]:
+    """Each entry of conftest's JSON output: the file it judged, and its findings."""
     try:
         results = cast("object", json.loads(stdout))
     except json.JSONDecodeError as error:
         raise RunnerError(f"conftest output is not JSON: {stdout[:500]!r}") from error
-    findings: list[Finding] = []
-    for entry in map(as_map, as_list(results)):
-        for bucket in ("failures", "warnings"):
-            findings.extend(
-                _finding_from_result(as_map(item), bucket) for item in as_list(entry.get(bucket))
-            )
-    return findings
+    return [
+        (
+            get_str(entry, "filename"),
+            [
+                _finding_from_result(as_map(item), bucket)
+                for bucket in ("failures", "warnings")
+                for item in as_list(entry.get(bucket))
+            ],
+        )
+        for entry in map(as_map, as_list(results))
+    ]
 
 
 class UnparsableInputError(RunnerError):
@@ -589,28 +615,24 @@ class RunData:
     inventory: dict[str, object] | None = None
 
 
-def run_conftest(product: Path, repo: Path, files: list[str], data: RunData) -> list[Finding]:
+def _require_policies(product: Path) -> None:
     if not index_file(product).is_file():
         raise RunnerError(f"{index_file(product)} is missing; run `conventions generate`")
     if not rego_dir(product).is_dir():
         raise RunnerError(f"{rego_dir(product)} is missing")
-    with tempfile.TemporaryDirectory(prefix="conventions-") as temp:
-        scratch = Path(temp)
-        runtime = {"conventions": {"runtime": {"now": data.now}}}
-        (scratch / "runtime.json").write_text(json.dumps(runtime), encoding="utf-8")
-        document = data.inventory or inventory_document(
-            repo, inventory(repo), data.repository, selection(product)
-        )
-        (scratch / "inventory.json").write_text(json.dumps(document), encoding="utf-8")
-        completed = subprocess.run(
-            conftest_command(product, scratch, files, data.release),
-            cwd=repo,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    # conftest exits 1 both when it reports failures and when it cannot load
-    # the policies or inputs; only the first prints results on stdout.
+
+
+def _write_runtime(scratch: Path, now: str) -> None:
+    runtime = {"conventions": {"runtime": {"now": now}}}
+    (scratch / "runtime.json").write_text(json.dumps(runtime), encoding="utf-8")
+
+
+def _require_results(completed: subprocess.CompletedProcess[str], files: list[str]) -> None:
+    """Raise unless conftest printed results, naming the file it could not parse if one stopped it.
+
+    conftest exits 1 both when it reports failures and when it cannot load
+    the policies or inputs; only the first prints results on stdout.
+    """
     unparsed = CONFTEST_PARSE_ERROR.search(completed.stderr.strip())
     if not completed.stdout.strip() and unparsed and unparsed["path"] in files:
         reason = " ".join(unparsed["reason"].split())
@@ -622,6 +644,25 @@ def run_conftest(product: Path, repo: Path, files: list[str], data: RunData) -> 
             f"conftest exited {completed.returncode}: "
             f"{completed.stderr.strip() or completed.stdout.strip()}"
         )
+
+
+def run_conftest(product: Path, repo: Path, files: list[str], data: RunData) -> list[Finding]:
+    _require_policies(product)
+    with tempfile.TemporaryDirectory(prefix="conventions-") as temp:
+        scratch = Path(temp)
+        _write_runtime(scratch, data.now)
+        document = data.inventory or inventory_document(
+            repo, inventory(repo), data.repository, selection(product)
+        )
+        (scratch / "inventory.json").write_text(json.dumps(document), encoding="utf-8")
+        completed = subprocess.run(
+            conftest_command(product, scratch, files, data.release),
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    _require_results(completed, files)
     return parse_conftest_output(completed.stdout)
 
 
@@ -630,6 +671,16 @@ def _release(product: Path, release: Path | None) -> Path | None:
     if release is not None:
         return release.resolve()
     return release_file(product) if release_file(product).is_file() else None
+
+
+@dataclass(frozen=True)
+class Gathered:
+    """What a check reads from a repository before conftest judges it."""
+
+    repo: Path
+    files: list[str]
+    errors: list[ParseError]
+    data: RunData
 
 
 def check(
@@ -645,10 +696,79 @@ def check(
     which REPO-16 and the release checks read; None leaves it unknown. It is never read from the
     environment here (see `repository_name`).
     """
+    gathered = _gather(product, repo, now, _release(product, release), repository)
+
+    def evaluate(files: list[str]) -> list[Finding]:
+        return run_conftest(product, gathered.repo, files, gathered.data)
+
+    findings, skipped = _without_unparsable(gathered.files, evaluate)
+    return Report(sort_findings(findings), sorted(gathered.errors + skipped))
+
+
+def check_together(
+    product: Path, repositories: Mapping[Path, str | None], now: str
+) -> list[Report]:
+    """Check several repositories, each under its given name, in one conftest run.
+
+    Most of a check's time is conftest compiling the policies, once per run.
+    Here `conftest parse --combine` reads each repository's files into the
+    document `conftest test --combine` would judge, and one `conftest test`
+    judges them all, each on its own. The reports are those `check` gives, in
+    the order of `repositories`.
+    """
+    _require_policies(product)
+    release = _release(product, None)
+    with tempfile.TemporaryDirectory(prefix="conventions-") as temp:
+        scratch = Path(temp)
+        _write_runtime(scratch, now)
+        errors: dict[str, list[ParseError]] = {}
+        for number, (repo, repository) in enumerate(repositories.items()):
+            gathered = _gather(product, repo, now, release, repository)
+            combined, skipped = _without_unparsable(gathered.files, partial(_combine, gathered))
+            document = scratch / f"repository-{number}.json"
+            # conftest judges each item of a file that holds an array on its
+            # own, so the array of files is the one item of another array.
+            document.write_text(f"[{combined}]", encoding="utf-8")
+            errors[str(document)] = gathered.errors + skipped
+        completed = subprocess.run(
+            [*_policy_command(product, scratch, release), *errors],
+            cwd=scratch,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    _require_results(completed, [])
+    found = dict(_results_by_file(completed.stdout))
+    if found.keys() != errors.keys():
+        raise RunnerError(f"conftest judged {sorted(found)}, not {sorted(errors)}")
+    return [
+        Report(sort_findings(found[document]), sorted(problems))
+        for document, problems in errors.items()
+    ]
+
+
+def _combine(gathered: Gathered, files: list[str]) -> str:
+    """The document `conftest test --combine` judges for these files and the inventory."""
+    with tempfile.TemporaryDirectory(prefix="conventions-") as temp:
+        inventory_path = Path(temp) / "inventory.json"
+        inventory_path.write_text(json.dumps(gathered.data.inventory), encoding="utf-8")
+        completed = subprocess.run(
+            [_conftest(), "parse", "--combine", *files, str(inventory_path)],
+            cwd=gathered.repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    _require_results(completed, files)
+    return completed.stdout
+
+
+def _gather(
+    product: Path, repo: Path, now: str, release: Path | None, repository: str | None
+) -> Gathered:
     repo = repo.resolve()
     if not repo.is_dir():
         raise RunnerError(f"{repo} is not a directory")
-    release = _release(product, release)
     listed = inventory(repo)
     chosen = selection(product)
     files = input_files(repo, listed, chosen)
@@ -665,14 +785,12 @@ def check(
         ParseError(get_str(item, "path"), get_str(item, "reason"))
         for item in map(as_map, as_list(as_map(document["conventions_inventory"]).get("unparsed")))
     ]
-    data = RunData(now, release, name, document)
-    findings, skipped = _conftest_findings(product, repo, files, data)
-    return Report(sort_findings(findings), sorted(errors + skipped))
+    return Gathered(repo, files, errors, RunData(now, release, name, document))
 
 
-def _conftest_findings(
-    product: Path, repo: Path, files: list[str], data: RunData
-) -> tuple[list[Finding], list[ParseError]]:
+def _without_unparsable[T](
+    files: list[str], conftest: Callable[[list[str]], T]
+) -> tuple[T, list[ParseError]]:
     """Run conftest, leaving out any file it refuses to parse.
 
     The runner's own parse catches almost every such file first; this covers
@@ -682,7 +800,7 @@ def _conftest_findings(
     skipped: list[ParseError] = []
     while True:
         try:
-            return run_conftest(product, repo, remaining, data), skipped
+            return conftest(remaining), skipped
         except UnparsableInputError as unparsable:
             skipped.append(unparsable.error)
             remaining.remove(unparsable.error.path)

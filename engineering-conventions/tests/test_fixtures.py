@@ -1,20 +1,24 @@
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 from conventions_tools.fixtures import (
     FIXTURE_NOW,
+    RELEASE_FILE,
     REMOVED_FILE,
     SNAPSHOT_FILE,
+    CaseResult,
     SnapshotEntry,
     case_dirs,
     finding_problems,
     materialize,
     read_snapshot,
     run_case,
+    run_cases,
 )
 from conventions_tools.paths import product_dir
-from conventions_tools.run import PARSE_ID, Finding, check, fails
+from conventions_tools.run import PARSE_ID, Finding, RunnerError, check, check_together, fails
 
 CASES = case_dirs(product_dir())
 
@@ -29,12 +33,66 @@ def recorded(product: Path) -> dict[str, list[SnapshotEntry]]:
     return read_snapshot(product)
 
 
+# How many cases share one conftest run. A larger batch compiles the policies
+# fewer times, but leaves more to repeat when another worker takes over part of it.
+BATCH = 16
+
+
+@pytest.fixture(scope="session")
+def result_of(
+    request: pytest.FixtureRequest, product: Path, recorded: dict[str, list[SnapshotEntry]]
+) -> Callable[[Path], CaseResult]:
+    """Run a case with its neighbours, of those selected, and keep all their results."""
+    nodes = {item.name for item in request.session.items}
+    selected = [case for case in CASES if f"test_fixture_repository[{case.name}]" in nodes]
+    results: dict[Path, CaseResult] = {}
+
+    def result(case: Path) -> CaseResult:
+        if case not in results:
+            start = selected.index(case) // BATCH * BATCH
+            batch = selected[start : start + BATCH]
+            try:
+                results.update(zip(batch, run_cases(product, batch, recorded), strict=True))
+            except (RunnerError, OSError):
+                # A case that stops the run fails by itself, not its neighbours.
+                results[case] = run_case(product, case, recorded)
+        return results[case]
+
+    return result
+
+
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.name)
-def test_fixture_repository(
-    product: Path, case: Path, recorded: dict[str, list[SnapshotEntry]]
-) -> None:
-    result = run_case(product, case, recorded)
+def test_fixture_repository(case: Path, result_of: Callable[[Path], CaseResult]) -> None:
+    result = result_of(case)
     assert result.passed, result.report()
+
+
+def test_cases_run_together_match_cases_run_alone(
+    product: Path, recorded: dict[str, list[SnapshotEntry]]
+) -> None:
+    # One with findings, one with none, one whose declaration is invalid and
+    # one with release data of its own.
+    names = {"clean", "gha-07-display-name", "adopt-02-invalid-declaration"}
+    cases = [case for case in CASES if case.name in names or (case / RELEASE_FILE).is_file()]
+    assert len(cases) > len(names)
+    alone = [run_case(product, case, recorded) for case in cases]
+    assert run_cases(product, cases, recorded) == alone
+
+
+def test_a_file_only_conftest_refuses_leaves_the_other_repositories_checked(
+    product: Path, tmp_path: Path
+) -> None:
+    clean = product / "tests" / "fixtures" / "repos" / "clean"
+    refused = materialize(clean, tmp_path / "refused")
+    # The runner's own YAML parser accepts a null key.
+    (refused / ".github" / "workflows" / "validate.yml").write_text("{a: 1, ~: 2}\n")
+    repositories = {refused: None, materialize(clean, tmp_path / "clean"): None}
+    alone = [check(product, repo, FIXTURE_NOW) for repo in repositories]
+    assert [[error.path for error in report.errors] for report in alone] == [
+        [".github/workflows/validate.yml"],
+        [],
+    ]
+    assert check_together(product, repositories, FIXTURE_NOW) == alone
 
 
 def test_the_snapshot_names_only_cases_that_exist(

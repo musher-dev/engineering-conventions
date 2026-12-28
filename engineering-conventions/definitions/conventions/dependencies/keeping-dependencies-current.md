@@ -238,9 +238,12 @@ jobs:
 ```
 
 `sync-command` is how this repository's `deps:sync` moves one pin to one release; it runs with `REPOSITORY`, `OUTPUT`
-and `VERSION` set. The default title, `build(deps)`, cuts no release. Pass a `fix(deps)` title only where the
-repository must release to deliver a new pin, and never in two repositories that pin each other: each release would
-start the other's.
+and `VERSION` set. `other-pins-command` moves the pins that `.repo/dependencies.toml` cannot declare yet, such as a
+`.ref` file with a DEPS-07 waiver. The default title, `build(deps)`, cuts no release. Pass a `fix(deps)` title only
+where the repository must release to deliver a new pin, and never in two repositories that pin each other: each
+release would start the other's. A producer that releases many times a day costs its consumer a pull request each
+time: leave `repository_dispatch` out, or start the job only for the producer that matters, with an `if` on
+`github.event.client_payload.repository`.
 
 ## Requirements
 

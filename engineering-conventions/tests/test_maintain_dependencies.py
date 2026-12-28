@@ -22,7 +22,7 @@ r, v = os.environ["REPOSITORY"], os.environ["VERSION"]
 p = pathlib.Path(".repo/dependencies.toml")
 old = rf'(repository = "{r}"\\noutput = "contracts"\\nversion = )"[^"]+"'
 p.write_text(re.sub(old, rf'\\1"{v}"', p.read_text()))
-d = pathlib.Path(f"app/contracts/vendor/{r}/contracts")
+d = pathlib.Path(f"app/contracts/vendor/{r.removeprefix('.')}/contracts")
 if d.is_dir():
     (d / "release.json").write_text(v)
     if r == "changes": (d / "a.json").write_text(v.split(".")[0])
@@ -31,7 +31,7 @@ PY
 
 
 def _run(
-    tmp_path: Path, pins: list[tuple[str, str, str, str]], extra: str = ""
+    tmp_path: Path, pins: list[tuple[str, str, str, str]], extra: str = "", others: str = ""
 ) -> tuple[str, str, str]:
     """Run the step over (repository, pinned, latest in major, latest) pins."""
     steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["sync"]["steps"]
@@ -56,11 +56,13 @@ def _run(
             }
         )
         if name != "fetched":
-            vendor = repo / f"app/contracts/vendor/{name}/contracts"
+            vendor = repo / f"app/contracts/vendor/{name.removeprefix('.')}/contracts"
             vendor.mkdir(parents=True)
             (vendor / "a.json").write_text(pinned.split(".", maxsplit=1)[0])
             (vendor / "release.json").write_text(pinned)
     (repo / ".repo/dependencies.toml").write_text(declaration)
+    lock = repo / "mise.lock"
+    lock.write_text("as committed")
     (tmp_path / "status.json").write_text(json.dumps(status))
     for tool, body in (("conventions", f"cat {tmp_path}/status.json"), ("task", "exit 0")):
         (bin_dir / tool).write_text(f"#!/bin/sh\n{body}\n")
@@ -68,12 +70,14 @@ def _run(
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
     for args in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "base"]):
         subprocess.run(["git", *args], cwd=repo, check=True)
+    lock.write_text("as installing the tools left it")
     env = {
         **os.environ,
         "PATH": f"{bin_dir}:{os.environ['PATH']}",
         "OUT": str(out),
         "RUNNER_TEMP": str(tmp_path),
         "SYNC_COMMAND": SYNC,
+        "OTHER_PINS_COMMAND": others,
         "GITHUB_OUTPUT": str(tmp_path / "output"),
         "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
     }
@@ -83,6 +87,7 @@ def _run(
     )
     assert clean.stdout == ""
     body, patch = (out / "body.md").read_text(), (out / "pins.patch").read_text()
+    assert "mise.lock" not in patch
     assert (tmp_path / "output").read_text() == f"moved={'true' if patch else 'false'}\n"
     return body, patch, (out / "failed").read_text()
 
@@ -92,6 +97,7 @@ def _run(
     [
         (("same", "1.0.0", "1.2.0", "1.2.0"), "same contracts: 1.0.0 to 1.2.0"),
         (("same", "1.0.0", "1.2.0", "3.0.0"), "same contracts: 1.0.0 to 3.0.0"),
+        ((".same", "1.0.0", "1.2.0", "3.0.0"), ".same contracts: 1.0.0 to 3.0.0"),
         (("changes", "1.0.0", "1.2.0", "3.0.0"), "changes contracts: 1.0.0 to 1.2.0"),
         (("fetched", "1.0.0", "1.2.0", "3.0.0"), "fetched contracts: 1.0.0 to 1.2.0"),
     ],
@@ -125,6 +131,22 @@ def test_a_held_pin_stays_and_says_why(tmp_path: Path) -> None:
     )
     assert "same contracts stays at 1.0.0, held: breaks sign-in" in body
     assert (patch, failed) == ("", "")
+
+
+def test_the_undeclared_pins_move_too(tmp_path: Path) -> None:
+    pins = [("same", "1.0.0", "1.0.0", "1.0.0")]
+    body, patch, failed = _run(tmp_path, pins, others="echo 2.0.0 > agent.ref")
+    assert "- the undeclared pins, in `agent.ref`" in body
+    assert "+2.0.0" in patch
+    assert not failed
+
+
+def test_undeclared_pins_that_fail_are_put_back(tmp_path: Path) -> None:
+    pins = [("same", "1.0.0", "1.1.0", "1.1.0")]
+    body, patch, failed = _run(tmp_path, pins, others="echo 2.0.0 > agent.ref; exit 1")
+    assert "- same contracts: 1.0.0 to 1.1.0" in body
+    assert "agent.ref" not in patch
+    assert failed == "the undeclared pins: the sync failed (1)"
 
 
 def test_nothing_to_move(tmp_path: Path) -> None:

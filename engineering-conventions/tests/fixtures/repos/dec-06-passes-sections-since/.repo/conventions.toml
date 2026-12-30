@@ -1,0 +1,12 @@
+profile = "base-repo"
+waivers = []
+
+[conventions]
+version = "0.1.0"
+
+# Record 0000 was accepted before the sections were required, and is not edited.
+[decisions]
+sections_since = "0001"
+
+[layout]
+product = "platform-api"

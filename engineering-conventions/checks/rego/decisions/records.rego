@@ -6,7 +6,10 @@
 #   uniquely and without gaps (DEC-03), link to each other in both
 #   directions (DEC-04), have the MADR sections (DEC-05) and an Enforcement
 #   section (DEC-06), and are all linked from the directory's index (DEC-07).
-#   Nothing fires in a repository without a decisions directory.
+#   Nothing fires in a repository without a decisions directory. The
+#   declaration may name the first record held to DEC-05 and DEC-06, and the
+#   repository's own check that holds the metadata in place of DEC-02 and
+#   DEC-04 (decision 0057).
 # scope: package
 # custom:
 #   convention: EC-0021
@@ -99,9 +102,36 @@ first := min(used_numbers)
 
 pad(digits) := concat("", [substring("0000", 0, 4 - count(digits)), digits])
 
+# The first record held to the sections (DEC-05, DEC-06): every record, unless
+# the declaration names a later one.
+default sections_since := "0000"
+
+sections_since := config.sections_since if {
+	is_string(config.sections_since)
+	regex.match(`^[0-9]{4}$`, config.sections_since)
+}
+
+held_to_sections contains path if {
+	some path, _ in record_names
+	number(path) >= sections_since
+}
+
+# The declaration names the repository's own check that holds the records'
+# metadata. A blank name names none, so it changes nothing.
+metadata_is_own if {
+	is_string(config.metadata_checked_by)
+	trim_space(config.metadata_checked_by) != ""
+}
+
+# The records whose frontmatter is read (DEC-02, DEC-04).
+held_to_frontmatter contains path if {
+	not metadata_is_own
+	some path, _ in record_names
+}
+
 # Each record's frontmatter, when it parses to a mapping.
 frontmatters[path] := parsed if {
-	some path, _ in record_names
+	some path in held_to_frontmatter
 	parsed := text.frontmatter(files.texts[path])
 	is_object(parsed)
 }
@@ -201,19 +231,19 @@ findings contains lib.finding("DEC-01", path, message) if {
 
 # DEC-02: frontmatter that is missing, is not YAML, or fails the schema.
 findings contains lib.finding("DEC-02", path, no_frontmatter) if {
-	some path, _ in record_names
+	some path in held_to_frontmatter
 	not text.has_frontmatter(files.texts[path])
 }
 
 findings contains lib.finding("DEC-02", path, unparsed_frontmatter) if {
-	some path, _ in record_names
+	some path in held_to_frontmatter
 	body := files.texts[path]
 	text.has_frontmatter(body)
 	not text.frontmatter(body)
 }
 
 findings contains lib.finding("DEC-02", path, schema.summary_of(problems, "the frontmatter")) if {
-	some path, _ in record_names
+	some path in held_to_frontmatter
 	problems := schema.problems_of(
 		[text.frontmatter(files.texts[path])],
 		data.conventions.index.decision_schema,
@@ -305,9 +335,9 @@ findings contains lib.finding("DEC-04", path, message) if {
 	)
 }
 
-# DEC-05
+# DEC-05: the required sections.
 findings contains lib.finding("DEC-05", path, message) if {
-	some path, _ in record_names
+	some path in held_to_sections
 	body := files.texts[path]
 	some section in required_sections
 	not has_section(body, section)
@@ -317,14 +347,28 @@ findings contains lib.finding("DEC-05", path, message) if {
 	)
 }
 
+# DEC-05: sections_since leaves out records that exist, never ones still to
+# be written, so it is at most the next record's number.
+findings contains lib.finding("DEC-05", files.declaration_path, message) if {
+	next := max(used_numbers) + 1
+	to_number(sections_since) > next
+	message := sprintf(
+		concat(" ", [
+			"[decisions] sections_since is %s, but the next decision record is %s; set it to the",
+			"first record that has the required sections, or to the next one when none has them",
+		]),
+		[sections_since, pad(format_int(next, 10))],
+	)
+}
+
 # DEC-06: the Enforcement section exists and says something.
 findings contains lib.finding("DEC-06", path, no_enforcement) if {
-	some path, _ in record_names
+	some path in held_to_sections
 	not has_section(files.texts[path], "Enforcement")
 }
 
 findings contains lib.finding("DEC-06", path, empty_enforcement) if {
-	some path, _ in record_names
+	some path in held_to_sections
 	body := files.texts[path]
 	has_section(body, "Enforcement")
 	not enforcement_stated(body)

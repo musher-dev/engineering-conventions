@@ -170,6 +170,27 @@ page = "+page.md"
 In either form, `template.md` (or a `template/` directory) is a template, not a record. In the `directory` form, other
 files inside a record's directory, such as images, are not checked.
 
+## Records that keep another form
+
+Some differences are lasting. A repository that never edits an accepted record cannot add a section to one, and a
+repository may keep its records' metadata in a form of its own that a check of its own holds. A waiver is for a
+deviation that will be fixed, and expires, so a repository declares these instead
+([decision 0057](https://github.com/musher-dev/engineering-conventions/blob/main/docs/decisions/0057-lasting-differences-in-decision-records-are-declared.md)):
+
+```toml
+# .repo/conventions.toml
+[decisions]
+sections_since = "0088"
+metadata_checked_by = "task check:adr"
+```
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| `sections_since` | The number, quoted, of the first record held to DEC-05 and DEC-06. The records before it are left as they were accepted. It is at most the next record's number, so it never leaves out a record still to be written; DEC-05 reports a later one. | every record is held |
+| `metadata_checked_by` | The repository's own check that holds each record's status, date and links, as a reader would run or find it. DEC-02 and DEC-04 read frontmatter, so neither applies while it is set: the named check answers for both. ADOPT-02 reports a blank name. | DEC-02 and DEC-04 apply |
+
+DEC-01, DEC-03 and DEC-07 apply to every record either way.
+
 ## The record
 
 ```markdown
@@ -246,7 +267,8 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: platform 
 
 The frontmatter is what tools read: an index generator, the link checks of DEC-04, a search for every accepted
 decision. A missing status, an unquoted number or a field MADR renamed is a value those tools cannot use. One finding
-reports the first problem and how many more there are.
+reports the first problem and how many more there are. A repository that keeps this metadata in another form
+[names the check that holds it](#records-that-keep-another-form), and this requirement does not apply.
 
 **Correct:**
 
@@ -305,7 +327,9 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: platform 
 A reader of an old decision must learn that it no longer holds, and a reader of the new one must find what it
 replaced. When only one side records the link, whichever record the reader starts from may be the one that says
 nothing. A record listed in `superseded_by` has status `superseded`; the schema (DEC-02) requires `superseded_by` once
-the status is `superseded`. The finding is on the record that lacks the link, the file to change.
+the status is `superseded`. The finding is on the record that lacks the link, the file to change. The links are read
+from frontmatter, so where `metadata_checked_by` names the repository's own check, that check holds them instead
+([above](#records-that-keep-another-form)).
 
 **Correct:**
 
@@ -340,7 +364,8 @@ Checked by: conftest · Severity: warning · Since: 0.6.0 · Formerly: platform 
 These are the parts that make a record worth keeping: the forces that made a decision necessary, the decision
 itself, and what it costs. A record without its context cannot be re-evaluated when the context changes, and one
 without consequences hides the price that was accepted. Each is a level-2 heading that starts with the word, so
-`## Context and Problem Statement` counts as Context.
+`## Context and Problem Statement` counts as Context. Records accepted before a repository required these sections are
+left out with [`sections_since`](#records-that-keep-another-form).
 
 **Correct:**
 
@@ -368,7 +393,8 @@ A decision that nothing checks is kept only as long as people remember it. The `
 check that holds the decision (a requirement ID, a test, a lint rule, a CI job) and what it fails on, or says
 `review-only` and what a reviewer looks for. `review-only` is an honest answer; an empty or missing section is not.
 The check finds the section and that it is not empty; the reviewer checks that it names a real check. A repository
-whose older records predate the section waives this requirement for them by path.
+whose older records predate the section, and are not edited, names the first record that has it in
+[`sections_since`](#records-that-keep-another-form).
 
 **Correct:**
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.11](https://github.com/musher-dev/engineering-conventions/compare/v0.11.10...v0.11.11) (2026-12-30)
+
+
+### Features
+
+* **conventions:** declare lasting differences in decision records ([#239](https://github.com/musher-dev/engineering-conventions/issues/239)) ([c1630b8](https://github.com/musher-dev/engineering-conventions/commit/c1630b8d7714dd416076a93d7f08eaf8c2466b4b))
+
 ## [0.11.10](https://github.com/musher-dev/engineering-conventions/compare/v0.11.9...v0.11.10) (2026-12-28)
 
 

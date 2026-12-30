@@ -1,0 +1,5 @@
+[
+  { "id": "ADOPT-02", "path": ".repo/conventions.toml", "severity": "warning" },
+  { "id": "DEC-02", "path": "docs/decisions/0000-keep-decision-records.md", "severity": "warning" },
+  { "id": "DEC-02", "path": "docs/decisions/0001-use-one-queue.md", "severity": "warning" }
+]

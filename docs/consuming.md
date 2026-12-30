@@ -628,6 +628,17 @@ form = "directory"
 page = "+page.md"
 ```
 
+**Decision records that keep another form.** Two differences last, so they are declared rather than waived: records
+accepted before the required sections, which are not edited, and metadata in a form other than frontmatter that a check
+of the repository's own holds
+([EC-0021](../engineering-conventions/definitions/conventions/decisions/decision-records.md#records-that-keep-another-form)):
+
+```toml
+[decisions]
+sections_since = "0088"                  # DEC-05 and DEC-06 apply from this record on
+metadata_checked_by = "task check:adr"   # holds what DEC-02 and DEC-04 would
+```
+
 **Fix filenames before names.** A workflow's `name:` (GHA-07), the workflow prefix of a required-check job (GHA-12) and
 an action's `name:` (GHA-22) are derived from a filename or directory. While GHA-01, GHA-05, GHA-20 or GHA-21 asks for a
 file to be renamed, the derived-name checks wait, so a first run can show fewer name findings than the second. Rename
@@ -707,13 +718,20 @@ When the `engineering-conventions` badge says a release is out, change the versi
 run `mise lock`, or accept Renovate's pull request that does. Read
 the release notes first: what each kind of release can change is in [versioning](versioning.md).
 
+### Upgrading past 0.11.10
+
+A waiver of DEC-02, DEC-04, DEC-05 or DEC-06 for a difference that will never be fixed can go: declare it with
+`sections_since` or `metadata_checked_by` in `[decisions]`
+([EC-0021](../engineering-conventions/definitions/conventions/decisions/decision-records.md#records-that-keep-another-form)).
+Remove the waiver in the same pull request, or ADOPT-06 reports it. Nothing new is reported otherwise.
+
 ### Upgrading past 0.11.5
 
 Decision records in `docs/adr/` are now checked when `docs/decisions/` holds none
 ([EC-0021](../engineering-conventions/definitions/conventions/decisions/decision-records.md#where-the-records-are)).
 They were skipped silently, so a repository that keeps them there can see DEC-01 to DEC-07 for the first time, as
-warnings. In the pull request that upgrades, fix what they report, or waive each requirement the records differ on,
-with `paths = ["docs/adr/**"]`.
+warnings. In the pull request that upgrades, fix what they report. Declare a difference that lasts
+([above](#upgrading-past-01110)), and waive one that will be fixed, with `paths = ["docs/adr/**"]`.
 
 ### Upgrading to 0.11.0
 

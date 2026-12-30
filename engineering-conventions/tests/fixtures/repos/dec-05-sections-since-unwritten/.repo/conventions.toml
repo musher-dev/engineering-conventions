@@ -1,0 +1,12 @@
+profile = "base-repo"
+waivers = []
+
+[conventions]
+version = "0.1.0"
+
+# The next record is 0002, so this would leave out records nobody has written.
+[decisions]
+sections_since = "0010"
+
+[layout]
+product = "platform-api"

@@ -310,7 +310,13 @@
   "dec-02-frontmatter": [
     ["docs/decisions/0001-use-one-queue.md", "DEC-02", "warning", "`status`: status must be one of the following: \"proposed\", \"accepted\", \"rejected\", \"deprecated\", \"superseded\".", true]
   ],
+  "dec-02-own-metadata-unchecked": [
+    [".repo/conventions.toml", "ADOPT-02", "warning", "`decisions.metadata_checked_by`: Does not match pattern '\\S'. (1 more problem in the declaration)", true],
+    ["docs/decisions/0000-keep-decision-records.md", "DEC-02", "warning", "the decision record has no frontmatter; start it with a --- block holding at least title, date and status", true],
+    ["docs/decisions/0001-use-one-queue.md", "DEC-02", "warning", "the decision record has no frontmatter; start it with a --- block holding at least title, date and status", true]
+  ],
   "dec-02-passes-docs-adr": [],
+  "dec-02-passes-own-metadata": [],
   "dec-03-gap": [
     ["docs/decisions/0003-later.md", "DEC-03", "warning", "no decision record is numbered 0002, the number before 0003; a record is never deleted, so restore it (a withdrawn decision stays, with status rejected or deprecated), or renumber this record if it is new", true]
   ],
@@ -320,7 +326,14 @@
   "dec-05-sections": [
     ["docs/decisions/0001-use-one-queue.md", "DEC-05", "warning", "the decision record has no `## Consequences` section; add it (Context, Decision and Consequences are required)", true]
   ],
+  "dec-05-sections-since-unwritten": [
+    [".repo/conventions.toml", "DEC-05", "warning", "[decisions] sections_since is 0010, but the next decision record is 0002; set it to the first record that has the required sections, or to the next one when none has them", true]
+  ],
   "dec-06-enforcement": [
+    ["docs/decisions/0001-use-one-queue.md", "DEC-06", "warning", "the decision record has no `## Enforcement` section; add one naming the check that holds the decision, or saying review-only and what a reviewer looks for", true]
+  ],
+  "dec-06-passes-sections-since": [],
+  "dec-06-sections-since": [
     ["docs/decisions/0001-use-one-queue.md", "DEC-06", "warning", "the decision record has no `## Enforcement` section; add one naming the check that holds the decision, or saying review-only and what a reviewer looks for", true]
   ],
   "dec-07-unlinked-record": [

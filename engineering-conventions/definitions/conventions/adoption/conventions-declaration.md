@@ -216,7 +216,7 @@ ADOPT-02 reports.
 | `visibility` | no | The repository's visibility on GitHub: `public`, `private` or `internal`. A repository that omits it is treated as public by [REL-18](../releases/release-workflows.md#rel-18). |
 | `layout` | REPO-14 | Where the product lives: `product`, `products` and `root_exceptions`, described in [EC-0018](../repository/layout.md#declaring-the-product). |
 | `vocabulary.display_forms` | no | Extra display forms, keyed by lowercase token. They add to the release's display forms and cannot change one the release defines. |
-| `decisions` | no | Where the repository keeps its decision records, when not in `docs/decisions/` or `docs/adr/` as one `NNNN-slug.md` file each: `path`, `form` and `page`, described in [EC-0021](../decisions/decision-records.md#where-the-records-are). |
+| `decisions` | no | Where the repository keeps its decision records, when not in `docs/decisions/` or `docs/adr/` as one `NNNN-slug.md` file each: `path`, `form` and `page`, described in [EC-0021](../decisions/decision-records.md#where-the-records-are). Also how the records differ for good: `sections_since` and `metadata_checked_by`, described in [EC-0021](../decisions/decision-records.md#records-that-keep-another-form). |
 | `hostnames` | no | The hosts under each of the organization's domains the files may mention, one `[[hostnames]]` table per domain with `domain` and `hosts`, described in [EC-0049](../repository/hostnames.md#declaring-the-hosts). |
 | `adoption` | no | A staged adoption: the families enforced until a date, described below. |
 | `waivers` | no | A list of waivers, described below. |

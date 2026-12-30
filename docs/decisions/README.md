@@ -69,6 +69,7 @@ decisions about why Musher exists and what it designs are in `musher-dev/pelorus
 | [0054](0054-a-release-pull-request-merges-itself.md) | A release pull request merges itself once its checks pass, unless someone holds it | accepted |
 | [0055](0055-pins-move-in-one-pull-request-that-merges-itself.md) | A repository's pins move in one pull request that merges itself | accepted |
 | [0056](0056-packages-that-pin-each-other-release-as-a-set.md) | Packages release from their own pull requests, and those that pin each other release as a set | accepted |
+| [0057](0057-lasting-differences-in-decision-records-are-declared.md) | Lasting differences in a repository's decision records are declared, not waived | accepted |
 
 ## Writing a decision
 

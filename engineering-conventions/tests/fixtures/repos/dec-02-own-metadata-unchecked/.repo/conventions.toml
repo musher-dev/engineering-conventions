@@ -1,0 +1,12 @@
+profile = "base-repo"
+waivers = []
+
+[conventions]
+version = "0.1.0"
+
+# The records state status, date and links in a list under the title.
+[decisions]
+metadata_checked_by = ""
+
+[layout]
+product = "platform-api"

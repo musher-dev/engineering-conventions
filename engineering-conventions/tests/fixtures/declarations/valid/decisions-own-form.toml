@@ -1,0 +1,5 @@
+# Records whose metadata a check of the repository's own holds, and whose
+# earlier ones, accepted before the sections were required, are not edited.
+[decisions]
+sections_since = "0088"
+metadata_checked_by = "task check:adr"

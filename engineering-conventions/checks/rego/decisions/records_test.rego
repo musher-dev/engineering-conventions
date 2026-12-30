@@ -326,6 +326,77 @@ test_dec_06_enforcement_at_the_end if {
 		with data.conventions.index as td.index
 }
 
+# A record with neither frontmatter nor the sections later records have.
+early := "# 0000 — A decision\n\n- **Status:** Accepted\n\n## Context\n\n## Decision\n"
+
+decisions(settings, texts) := array.concat(
+	repository(standard(texts), []),
+	[td.declaration({"decisions": settings})],
+)
+
+test_sections_since_leaves_out_earlier_records if {
+	texts := {"docs/decisions/0000-charter.md": early, "docs/decisions/0001-use-a-queue.md": early}
+	result := records.findings with input as decisions({"sections_since": "0001"}, texts)
+		with data.conventions.index as td.index
+	{pair | some pair in td.pairs(result); pair[0] != "DEC-02"} == {
+		["DEC-05", "docs/decisions/0001-use-a-queue.md"],
+		["DEC-06", "docs/decisions/0001-use-a-queue.md"],
+	}
+}
+
+test_sections_since_the_next_record if {
+	texts := {"docs/decisions/0000-charter.md": early, "docs/decisions/0001-use-a-queue.md": early}
+	result := records.findings with input as decisions({"sections_since": "0002"}, texts)
+		with data.conventions.index as td.index
+	td.ids(result) == {"DEC-02"}
+}
+
+test_sections_since_a_record_still_to_be_written if {
+	result := records.findings with input as decisions({"sections_since": "0010"}, {})
+		with data.conventions.index as td.index
+	td.pairs(result) == {["DEC-05", ".repo/conventions.toml"]}
+	messages(result, "DEC-05") == {concat(" ", [
+		"[decisions] sections_since is 0010, but the next decision record is 0002; set it to the",
+		"first record that has the required sections, or to the next one when none has them",
+	])}
+}
+
+# ADOPT-02 reports the value; until it is fixed, every record is held.
+test_sections_since_not_a_number_changes_nothing if {
+	every value in ["1", "latest", 1] {
+		result := records.findings with input as decisions(
+			{"sections_since": value},
+			{"docs/decisions/0000-charter.md": early},
+		)
+			with data.conventions.index as td.index
+		["DEC-06", "docs/decisions/0000-charter.md"] in td.pairs(result)
+	}
+}
+
+test_metadata_checked_by_stands_in_for_frontmatter if {
+	texts := {"docs/decisions/0001-use-a-queue.md": record({"supersedes": ["0000"], "owner": "x"})}
+	undeclared := records.findings with input as decisions({}, texts) with data.conventions.index as td.index
+	td.pairs(undeclared) == {
+		["DEC-02", "docs/decisions/0001-use-a-queue.md"],
+		["DEC-04", "docs/decisions/0000-charter.md"],
+	}
+	count(records.findings) == 0 with input as decisions({"metadata_checked_by": "task check:adr"}, texts)
+		with data.conventions.index as td.index
+}
+
+# ADOPT-02 reports a value that names no check; until it names one, the
+# frontmatter is read.
+test_metadata_checked_by_nothing_changes_nothing if {
+	every value in ["", "  ", true] {
+		result := records.findings with input as decisions(
+			{"metadata_checked_by": value},
+			{"docs/decisions/0000-charter.md": early},
+		)
+			with data.conventions.index as td.index
+		["DEC-02", "docs/decisions/0000-charter.md"] in td.pairs(result)
+	}
+}
+
 test_dec_07_missing_index if {
 	result := records.findings with input as changed({"docs/decisions/README.md": null})
 		with data.conventions.index as td.index

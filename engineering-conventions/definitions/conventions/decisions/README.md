@@ -26,5 +26,5 @@ It adopts the decision-record checks of `musher-dev/platform`, DC-10 to DC-16.
 | Directory | `docs/decisions/`, else `docs/adr/` | `[decisions] path` |
 | Record | `NNNN-kebab-slug.md` | `form = "directory"`: `NNNN-kebab-slug/<page>` |
 | Index | `README.md` | the `page` in the `directory` form |
-| Frontmatter | `title`, `date`, `status`; optional `deciders`, `consulted`, `informed`, `supersedes`, `superseded_by`, `amends`, `amended_by` | |
-| Sections | `## Context`, `## Decision`, `## Consequences`, `## Enforcement` | |
+| Frontmatter | `title`, `date`, `status`; optional `deciders`, `consulted`, `informed`, `supersedes`, `superseded_by`, `amends`, `amended_by` | `metadata_checked_by`: the repository's own check, when the metadata is not frontmatter |
+| Sections | `## Context`, `## Decision`, `## Consequences`, `## Enforcement` | `sections_since`: the first record that must have them |
